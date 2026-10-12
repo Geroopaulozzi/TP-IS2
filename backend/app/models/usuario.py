@@ -1,0 +1,18 @@
+from sqlalchemy import Enum, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.db.database import Base
+from app.models.enums import Rol
+
+
+class Usuario(Base):
+    __tablename__ = "usuarios"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(50), unique=True)
+    nombre: Mapped[str] = mapped_column(String(100))
+    # Nunca la contraseña en texto plano: el hash lo genera el login (S2-01)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    rol: Mapped[Rol] = mapped_column(Enum(Rol))
+
+    reservas: Mapped[list["Reserva"]] = relationship(back_populates="usuario")

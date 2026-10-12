@@ -1,8 +1,9 @@
 from fastapi import FastAPI
 
+from app import models  # noqa: F401  (registra los modelos en Base.metadata)
 from app.db.database import Base, engine
 
-# Crea las tablas de los modelos registrados en app/models (por ahora ninguno)
+# Crea las tablas de los modelos registrados en app/models
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Proyecto Reserva API")
