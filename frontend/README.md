@@ -63,6 +63,8 @@ tests/                # Tests con Vitest
 
 ### Agregar una pantalla
 
+Los bocetos de cada pantalla, con lo que tiene que mostrar en PC y en celular, están en [`docs/wireframes.html`](../docs/wireframes.html) (abrir en el navegador).
+
 1. Crear `src/pages/MiPantallaPage.jsx`.
 2. Agregar la ruta en [`src/App.jsx`](src/App.jsx): `<Route path="mi-ruta" element={<MiPantallaPage />} />`.
 3. Si va en la barra superior, agregar el link en [`src/components/Layout.jsx`](src/components/Layout.jsx).

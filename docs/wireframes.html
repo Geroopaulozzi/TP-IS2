@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Wireframes Proyecto Reserva</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --surface-2: #eef1f8;
+    --text: #1b2236;
+    --muted: #5b6480;
+    --border: #d9deea;
+    --brand: #4a67b3;
+    --brand-strong: #34509c;
+    --brand-soft: #e3e9f7;
+    --hero: #4a67b3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #11151f;
+      --surface: #1a2030;
+      --surface-2: #222a3d;
+      --text: #e6e9f2;
+      --muted: #9aa3bb;
+      --border: #2f3850;
+      --brand: #7d97e0;
+      --brand-strong: #a5b8ee;
+      --brand-soft: #243055;
+      --hero: #26386b;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #11151f;
+    --surface: #1a2030;
+    --surface-2: #222a3d;
+    --text: #e6e9f2;
+    --muted: #9aa3bb;
+    --border: #2f3850;
+    --brand: #7d97e0;
+    --brand-strong: #a5b8ee;
+    --brand-soft: #243055;
+    --hero: #26386b;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 64px; }
+
+  header.hero { background: var(--hero); color: #fff; padding: 36px 16px 28px; }
+  .hero .inner { max-width: 1080px; margin: 0 auto; }
+  .eyebrow { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; margin: 0 0 6px; }
+  .hero h1 { margin: 0 0 10px; font-size: clamp(28px, 5vw, 40px); line-height: 1.1; }
+  .hero p { margin: 0; max-width: 720px; font-size: 17px; opacity: .95; }
+
+  nav.toc { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--border); }
+  nav.toc ul { max-width: 1080px; margin: 0 auto; padding: 0 16px; list-style: none; display: flex; gap: 4px; overflow-x: auto; }
+  nav.toc a { display: block; padding: 12px 10px; white-space: nowrap; color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; }
+  nav.toc a:hover { color: var(--brand-strong); }
+
+  section { margin-top: 48px; }
+  h2 { font-size: 24px; margin: 0 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .tag {
+    display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px;
+    background: var(--brand-soft); color: var(--brand-strong); margin-right: 4px;
+  }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .card p { margin: 0 0 8px; }
+  .card p:last-child { margin: 0; }
+
+  /* Marcos de dispositivo */
+  .screens { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .frame-wrap { flex: 1 1 560px; min-width: 0; }
+  .frame-wrap.phone-wrap { flex: 0 0 auto; }
+  .cap { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 8px; }
+  .cap .state { font-weight: 400; }
+
+  .desktop { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #fff; }
+  .desktop .bar { height: 28px; background: #e6e6e6; display: flex; align-items: center; gap: 6px; padding: 0 10px; }
+  .desktop .bar i { width: 9px; height: 9px; border-radius: 50%; background: #bdbdbd; }
+  .desktop .bar .url { margin-left: 10px; background: #fff; border-radius: 4px; padding: 0 8px; font-size: 11px; color: #777; line-height: 18px; }
+  .desktop-scroll { overflow-x: auto; }
+  .desktop .wf { min-width: 620px; min-height: 360px; }
+
+  .phone { width: 252px; border: 9px solid #2b2b2b; border-radius: 30px; overflow: hidden; background: #fff; }
+  .phone .notch { height: 16px; background: #2b2b2b; width: 90px; margin: 0 auto; border-radius: 0 0 10px 10px; }
+  .phone .wf { min-height: 440px; }
+
+  /* Elementos del boceto (siempre en gris, como en papel) */
+  .wf { position: relative; background: #fff; color: #3a3a3a; font-size: 12px; line-height: 1.4; }
+  .wf-top { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 8px 12px; border-bottom: 1.5px solid #bbb; background: #f2f2f2; }
+  .wf-brand { font-weight: 800; font-size: 14px; }
+  .wf-nav { display: flex; gap: 4px; }
+  .wf-nav span { padding: 3px 8px; border-radius: 4px; }
+  .wf-nav span.on { background: #dcdcdc; font-weight: 700; }
+  .wf-user { margin-left: auto; display: flex; align-items: center; gap: 8px; color: #555; }
+  .wf-tabs { display: flex; border-bottom: 1.5px solid #bbb; }
+  .wf-tabs span { flex: 1; text-align: center; padding: 7px 0; }
+  .wf-tabs span.on { font-weight: 700; border-bottom: 3px solid #555; }
+  .wf-body { padding: 14px; }
+  .wf h5 { font-size: 15px; margin: 0 0 10px; }
+  .wf .muted { color: #888; }
+
+  .fld { margin-bottom: 9px; }
+  .fld label { display: block; font-size: 10.5px; font-weight: 700; color: #555; margin-bottom: 2px; }
+  .in { border: 1.5px solid #999; border-radius: 4px; height: 28px; padding: 0 8px; display: flex; align-items: center; color: #888; background: #fff; }
+  .in.sel::after { content: "▾"; margin-left: auto; }
+  .in.bad { border-color: #b33; }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; min-width: 0; }
+  .chk { display: flex; gap: 12px; }
+  .chk span::before { content: "☐ "; }
+  .chk span.on::before { content: "☑ "; }
+
+  .wbtn { display: inline-flex; align-items: center; justify-content: center; height: 30px; padding: 0 12px; border-radius: 4px; background: #555; color: #fff; font-weight: 700; white-space: nowrap; }
+  .wbtn.ghost { background: #fff; color: #444; border: 1.5px solid #888; }
+  .wbtn.block { display: flex; width: 100%; }
+  .wbtn.sm { height: 24px; padding: 0 8px; font-size: 11px; }
+  .link { text-decoration: underline; color: #555; }
+
+  .wcard { border: 1.5px solid #bbb; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; background: #fff; }
+  .res { display: flex; align-items: center; gap: 10px; }
+  .res .info { flex: 1; min-width: 0; }
+  .res b { display: block; font-size: 13px; }
+  .pill { display: inline-block; border: 1px solid #aaa; border-radius: 10px; padding: 0 6px; font-size: 10.5px; margin: 2px 3px 0 0; }
+  .alert { border: 1.5px dashed; padding: 6px 8px; border-radius: 4px; margin-bottom: 10px; }
+  .alert.err { border-color: #b33; color: #b33; }
+  .alert.ok { border-color: #2a7a5a; color: #2a7a5a; }
+  .side { display: grid; grid-template-columns: 190px 1fr; gap: 16px; }
+  .panel { border: 1.5px solid #ccc; border-radius: 6px; padding: 10px; background: #fafafa; }
+  .center { max-width: 280px; margin: 30px auto; }
+
+  .wtable { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  .wtable th, .wtable td { text-align: left; padding: 6px 5px; border-bottom: 1px solid #ccc; }
+  .wtable th { font-size: 10.5px; color: #666; text-transform: uppercase; }
+  .overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, .35); display: flex; align-items: center; justify-content: center; }
+  .dialog { background: #fff; border-radius: 6px; padding: 14px; width: 280px; border: 1.5px solid #888; }
+  .dialog p { margin: 0 0 12px; }
+
+  /* Notas */
+  .notes { margin-top: 16px; }
+  .notes h3 { font-size: 16px; margin: 0 0 8px; }
+  .notes ul { margin: 0; padding-left: 20px; font-size: 15px; }
+  .notes li { margin: 4px 0; }
+  .notes .tag { font-size: 11px; padding: 1px 6px; }
+
+  /* Flujo */
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .step { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-weight: 600; font-size: 14px; }
+  .arrow { color: var(--muted); font-weight: 700; }
+
+  footer { margin-top: 56px; color: var(--muted); font-size: 13px; text-align: center; }
+
+  @media print { nav.toc { display: none; } section { break-inside: avoid; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="inner">
+    <p class="eyebrow">Ingeniería de Software 2 · S1-06</p>
+    <h1>Wireframes</h1>
+    <p>Bocetos de las cuatro pantallas principales, en PC y en celular. Muestran qué hay en cada pantalla y dónde va, no el diseño final: los colores y estilos los define el frontend.</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Pantallas">
+  <ul>
+    <li><a href="#flujo">Flujo</a></li>
+    <li><a href="#login">Login</a></li>
+    <li><a href="#busqueda">Búsqueda</a></li>
+    <li><a href="#nueva">Nueva reserva</a></li>
+    <li><a href="#mis">Mis reservas</a></li>
+  </ul>
+</nav>
+
+<div class="wrap">
+
+  <!-- FLUJO -->
+  <section id="flujo">
+    <h2>Flujo entre pantallas</h2>
+    <p class="sub">El recorrido principal de la demo.</p>
+    <div class="card">
+      <div class="flow">
+        <span class="step">Login</span><span class="arrow">→</span>
+        <span class="step">Buscar aulas</span><span class="arrow">→</span>
+        <span class="step">Nueva reserva</span><span class="arrow">→</span>
+        <span class="step">Mis reservas</span>
+      </div>
+      <div class="notes">
+        <ul>
+          <li>Sin sesión iniciada, cualquier pantalla redirige al login. <span class="tag">HU-01</span></li>
+          <li>Después de entrar, la primera pantalla es la búsqueda. <span class="tag">HU-01</span></li>
+          <li>La barra superior está en todas las pantallas menos el login: "Buscar aulas", "Mis reservas", el nombre y rol del usuario, y "Salir". En el celular, las dos secciones pasan a pestañas debajo de la barra. <span class="tag">HU-13</span></li>
+          <li>Después de confirmar una reserva se puede ir a "Mis reservas" o volver a buscar.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOGIN -->
+  <section id="login">
+    <h2>Login</h2>
+    <p class="sub"><span class="tag">HU-01</span> <span class="tag">HU-13</span> · Tarea S2-05</p>
+    <div class="screens">
+      <div class="frame-wrap">
+        <p class="cap">PC · 1280 px <span class="state">· estado: datos incorrectos</span></p>
+        <div class="desktop">
+          <div class="bar"><i></i><i></i><i></i><span class="url">localhost:5173/login</span></div>
+          <div class="desktop-scroll"><div class="wf">
+            <div class="wf-top"><span class="wf-brand">Reserva</span></div>
+            <div class="wf-body">
+              <div class="center">
+                <h5>Iniciar sesión</h5>
+                <div class="alert err">Usuario o contraseña incorrectos</div>
+                <div class="fld"><label>Usuario</label><div class="in">jperez</div></div>
+                <div class="fld"><label>Contraseña</label><div class="in">••••••••</div></div>
+                <span class="wbtn block">Ingresar</span>
+              </div>
+            </div>
+          </div></div>
+        </div>
+      </div>
+      <div class="frame-wrap phone-wrap">
+        <p class="cap">Celular · 360 px <span class="state">· estado: inicial</span></p>
+        <div class="phone"><div class="notch"></div><div class="wf">
+          <div class="wf-top"><span class="wf-brand">Reserva</span></div>
+          <div class="wf-body">
+            <h5 style="margin-top:30px">Iniciar sesión</h5>
+            <div class="fld"><label>Usuario</label><div class="in"></div></div>
+            <div class="fld"><label>Contraseña</label><div class="in"></div></div>
+            <span class="wbtn block">Ingresar</span>
+          </div>
+        </div></div>
+      </div>
+    </div>
+    <div class="card notes">
+      <h3>Comportamiento</h3>
+      <ul>
+        <li>Con datos incorrectos aparece un único mensaje que no dice si falló el usuario o la contraseña.</li>
+        <li>El botón "Ingresar" se deshabilita mientras espera la respuesta, para no mandar dos veces.</li>
+        <li>En el celular, los campos y el botón ocupan todo el ancho y tienen al menos 44 px de alto.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- BUSQUEDA -->
+  <section id="busqueda">
+    <h2>Búsqueda de aulas</h2>
+    <p class="sub"><span class="tag">HU-03</span> <span class="tag">HU-04</span> <span class="tag">HU-13</span> · Tarea S2-06</p>
+    <div class="screens">
+      <div class="frame-wrap">
+        <p class="cap">PC · 1280 px <span class="state">· estado: con resultados</span></p>
+        <div class="desktop">
+          <div class="bar"><i></i><i></i><i></i><span class="url">localhost:5173/buscar</span></div>
+          <div class="desktop-scroll"><div class="wf">
+            <div class="wf-top">
+              <span class="wf-brand">Reserva</span>
+              <span class="wf-nav"><span class="on">Buscar aulas</span><span>Mis reservas</span></span>
+              <span class="wf-user">Juan Pérez · Docente <span class="link">Salir</span></span>
+            </div>
+            <div class="wf-body side">
+              <div class="panel">
+                <div class="fld"><label>Fecha *</label><div class="in">03/11/2026</div></div>
+                <div class="row">
+                  <div class="fld"><label>Desde *</label><div class="in sel">10:00</div></div>
+                  <div class="fld"><label>Hasta *</label><div class="in sel">12:00</div></div>
+                </div>
+                <div class="fld"><label>Capacidad mínima</label><div class="in">30</div></div>
+                <div class="fld"><label>Sede</label><div class="in sel">Todas</div></div>
+                <div class="fld"><label>Equipamiento</label><div class="chk"><span class="on">Proyector</span><span>PCs</span></div></div>
+                <span class="wbtn block">Buscar</span>
+              </div>
+              <div>
+                <p class="muted" style="margin:0 0 8px">5 espacios libres · mar 3/11, 10:00 a 12:00</p>
+                <div class="wcard res"><div class="info"><b>Aula 101</b><span class="pill">Aula</span><span class="pill">Paseo Colón</span><span class="pill">40 personas</span><span class="pill">Proyector</span></div><span class="wbtn sm">Reservar</span></div>
+                <div class="wcard res"><div class="info"><b>Aula 201</b><span class="pill">Aula</span><span class="pill">Paseo Colón</span><span class="pill">80 personas</span><span class="pill">Proyector</span></div><span class="wbtn sm">Reservar</span></div>
+                <div class="wcard res"><div class="info"><b>Laboratorio de Computación 1</b><span class="pill">Laboratorio</span><span class="pill">Paseo Colón</span><span class="pill">30 personas</span><span class="pill">Proyector</span><span class="pill">PCs</span></div><span class="wbtn sm">Reservar</span></div>
+                <div class="wcard res"><div class="info"><b>Aula 1</b><span class="pill">Aula</span><span class="pill">Las Heras</span><span class="pill">60 personas</span><span class="pill">Proyector</span></div><span class="wbtn sm">Reservar</span></div>
+              </div>
+            </div>
+          </div></div>
+        </div>
+      </div>
+      <div class="frame-wrap phone-wrap">
+        <p class="cap">Celular · 360 px <span class="state">· estado: con resultados</span></p>
+        <div class="phone"><div class="notch"></div><div class="wf">
+          <div class="wf-top"><span class="wf-brand">Reserva</span><span class="wf-user">JP · <span class="link">Salir</span></span></div>
+          <div class="wf-tabs"><span class="on">Buscar</span><span>Mis reservas</span></div>
+          <div class="wf-body">
+            <div class="fld"><label>Fecha *</label><div class="in">03/11/2026</div></div>
+            <div class="row">
+              <div class="fld"><label>Desde *</label><div class="in sel">10:00</div></div>
+              <div class="fld"><label>Hasta *</label><div class="in sel">12:00</div></div>
+            </div>
+            <div class="wcard" style="background:#fafafa">Más filtros (1) ▾</div>
+            <span class="wbtn block">Buscar</span>
+            <p class="muted" style="margin:10px 0 6px">5 espacios libres</p>
+            <div class="wcard"><b>Aula 101</b><div><span class="pill">Paseo Colón</span><span class="pill">40</span><span class="pill">Proyector</span></div><span class="wbtn block sm" style="margin-top:6px">Reservar</span></div>
+            <div class="wcard"><b>Aula 201</b><div><span class="pill">Paseo Colón</span><span class="pill">80</span><span class="pill">Proyector</span></div></div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+    <div class="card notes">
+      <h3>Comportamiento</h3>
+      <ul>
+        <li>Fecha, desde y hasta son obligatorios. Los horarios se eligen de una lista de 8:00 a 23:00 cada 30 minutos, así no se pueden cargar horarios inválidos. <span class="tag">HU-03</span></li>
+        <li>Si falta un dato o la fecha ya pasó, se marca el campo con el error y no se busca. <span class="tag">HU-03</span></li>
+        <li>Capacidad, sede y equipamiento son opcionales y se combinan. Con varios equipos marcados, solo aparecen los espacios que tienen todos. <span class="tag">HU-04</span></li>
+        <li>Cada resultado muestra nombre, tipo, sede, capacidad y equipamiento, y un botón "Reservar" que lleva a la nueva reserva con la fecha y el horario ya cargados. <span class="tag">HU-03</span> <span class="tag">HU-06</span></li>
+        <li>Sin resultados: "No hay espacios libres para ese horario. Probá con otro horario o con menos filtros." <span class="tag">HU-03</span></li>
+        <li>En el celular, los filtros opcionales quedan plegados en "Más filtros", con la cantidad de filtros activos entre paréntesis. <span class="tag">HU-13</span></li>
+        <li><b>Propuesta:</b> a los alumnos y al centro de estudiantes solo les aparecen salas de estudio y espacios de lectura, porque la interfaz no muestra lo que el rol no puede usar. <span class="tag">HU-02</span> <span class="tag">HU-08</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- NUEVA RESERVA -->
+  <section id="nueva">
+    <h2>Nueva reserva</h2>
+    <p class="sub"><span class="tag">HU-06</span> <span class="tag">HU-07</span> <span class="tag">HU-08</span> · Tareas S3-01 y S3-05</p>
+    <div class="screens">
+      <div class="frame-wrap">
+        <p class="cap">PC · 1280 px <span class="state">· estado: horario ocupado</span></p>
+        <div class="desktop">
+          <div class="bar"><i></i><i></i><i></i><span class="url">localhost:5173/reservar/1</span></div>
+          <div class="desktop-scroll"><div class="wf">
+            <div class="wf-top">
+              <span class="wf-brand">Reserva</span>
+              <span class="wf-nav"><span class="on">Buscar aulas</span><span>Mis reservas</span></span>
+              <span class="wf-user">Juan Pérez · Docente <span class="link">Salir</span></span>
+            </div>
+            <div class="wf-body" style="max-width:460px">
+              <p style="margin:0 0 8px"><span class="link">← Volver a los resultados</span></p>
+              <h5>Nueva reserva</h5>
+              <div class="wcard" style="background:#fafafa"><b>Aula 101</b> · Paseo Colón · 40 personas · Proyector</div>
+              <div class="alert err">El Aula 101 ya está reservada de 10:30 a 12:00. Elegí otro horario u otra aula.</div>
+              <div class="fld"><label>Fecha *</label><div class="in">03/11/2026</div></div>
+              <div class="row">
+                <div class="fld"><label>Desde *</label><div class="in sel bad">10:00</div></div>
+                <div class="fld"><label>Hasta *</label><div class="in sel bad">12:00</div></div>
+              </div>
+              <div class="fld"><label>Cátedra *</label><div class="in">Ingeniería de Software 2</div></div>
+              <div class="fld"><label>Motivo *</label><div class="in sel">Parcial</div></div>
+              <div class="row" style="max-width:300px"><span class="wbtn">Confirmar reserva</span><span class="wbtn ghost">Cancelar</span></div>
+            </div>
+          </div></div>
+        </div>
+      </div>
+      <div class="frame-wrap phone-wrap">
+        <p class="cap">Celular · 360 px <span class="state">· estado: reserva confirmada</span></p>
+        <div class="phone"><div class="notch"></div><div class="wf">
+          <div class="wf-top"><span class="wf-brand">Reserva</span><span class="wf-user">JP · <span class="link">Salir</span></span></div>
+          <div class="wf-tabs"><span class="on">Buscar</span><span>Mis reservas</span></div>
+          <div class="wf-body">
+            <div class="alert ok" style="margin-top:20px"><b>Reserva confirmada ✓</b><br>Aula 101 · Paseo Colón<br>Mar 3/11 · 08:00 a 10:00<br>Parcial · Ingeniería de Software 2</div>
+            <span class="wbtn block" style="margin-bottom:8px">Ver mis reservas</span>
+            <span class="wbtn ghost block">Buscar otra aula</span>
+          </div>
+        </div></div>
+      </div>
+    </div>
+    <div class="card notes">
+      <h3>Comportamiento</h3>
+      <ul>
+        <li>Se llega desde "Reservar" en un resultado: el espacio, la fecha y el horario vienen cargados y se pueden cambiar. <span class="tag">HU-06</span></li>
+        <li>Para docentes, cátedra y motivo son obligatorios. El motivo se elige entre clase especial, parcial, recuperatorio u otro. <span class="tag">HU-06</span></li>
+        <li>Para alumnos y centro de estudiantes no aparece el campo "Cátedra". <span class="tag">HU-08</span></li>
+        <li>Si el horario choca con otra reserva, se muestra con qué horario choca, se marcan los campos de horario y no se crea nada. <span class="tag">HU-07</span></li>
+        <li>Si sale bien, se muestra el resumen de la reserva confirmada con accesos a "Mis reservas" y a una nueva búsqueda. <span class="tag">HU-06</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- MIS RESERVAS -->
+  <section id="mis">
+    <h2>Mis reservas</h2>
+    <p class="sub"><span class="tag">HU-09</span> <span class="tag">HU-10</span> <span class="tag">HU-11</span> · Tareas S3-04, S4-01 y S4-02</p>
+    <div class="screens">
+      <div class="frame-wrap">
+        <p class="cap">PC · 1280 px <span class="state">· estado: confirmando una cancelación</span></p>
+        <div class="desktop">
+          <div class="bar"><i></i><i></i><i></i><span class="url">localhost:5173/mis-reservas</span></div>
+          <div class="desktop-scroll"><div class="wf">
+            <div class="wf-top">
+              <span class="wf-brand">Reserva</span>
+              <span class="wf-nav"><span>Buscar aulas</span><span class="on">Mis reservas</span></span>
+              <span class="wf-user">Juan Pérez · Docente <span class="link">Salir</span></span>
+            </div>
+            <div class="wf-body">
+              <h5>Mis reservas</h5>
+              <table class="wtable">
+                <thead><tr><th>Espacio</th><th>Sede</th><th>Fecha</th><th>Horario</th><th>Motivo</th><th></th></tr></thead>
+                <tbody>
+                  <tr><td>Aula 101</td><td>Paseo Colón</td><td>Mar 3/11</td><td>08:00 a 10:00</td><td>Parcial</td><td><span class="link">Modificar</span> · <span class="link">Cancelar</span></td></tr>
+                  <tr><td>Lab. de Computación 1</td><td>Paseo Colón</td><td>Jue 5/11</td><td>14:00 a 16:00</td><td>Clase especial</td><td><span class="link">Modificar</span> · <span class="link">Cancelar</span></td></tr>
+                  <tr><td>Aula 3</td><td>Las Heras</td><td>Lun 16/11</td><td>18:00 a 21:00</td><td>Recuperatorio</td><td><span class="link">Modificar</span> · <span class="link">Cancelar</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="overlay"><div class="dialog">
+              <p><b>¿Cancelar esta reserva?</b><br>Aula 101 · Mar 3/11 · 08:00 a 10:00</p>
+              <div class="row"><span class="wbtn ghost">Volver</span><span class="wbtn">Sí, cancelar</span></div>
+            </div></div>
+          </div></div>
+        </div>
+      </div>
+      <div class="frame-wrap phone-wrap">
+        <p class="cap">Celular · 360 px <span class="state">· estado: listado</span></p>
+        <div class="phone"><div class="notch"></div><div class="wf">
+          <div class="wf-top"><span class="wf-brand">Reserva</span><span class="wf-user">JP · <span class="link">Salir</span></span></div>
+          <div class="wf-tabs"><span>Buscar</span><span class="on">Mis reservas</span></div>
+          <div class="wf-body">
+            <div class="wcard"><b>Aula 101</b><div class="muted">Paseo Colón</div><div>Mar 3/11 · 08:00 a 10:00</div><div class="muted">Parcial</div>
+              <div class="row" style="margin-top:6px"><span class="wbtn ghost sm">Modificar</span><span class="wbtn ghost sm">Cancelar</span></div></div>
+            <div class="wcard"><b>Lab. de Computación 1</b><div class="muted">Paseo Colón</div><div>Jue 5/11 · 14:00 a 16:00</div><div class="muted">Clase especial</div>
+              <div class="row" style="margin-top:6px"><span class="wbtn ghost sm">Modificar</span><span class="wbtn ghost sm">Cancelar</span></div></div>
+            <div class="wcard"><b>Aula 3</b><div class="muted">Las Heras</div><div>Lun 16/11 · 18:00 a 21:00</div></div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+    <div class="card notes">
+      <h3>Comportamiento</h3>
+      <ul>
+        <li>Muestra las reservas futuras del usuario, ordenadas por fecha. En PC es una tabla y en el celular, una tarjeta por reserva. <span class="tag">HU-09</span> <span class="tag">HU-13</span></li>
+        <li>Sin reservas: "Todavía no tenés reservas", con un botón para ir a buscar. <span class="tag">HU-09</span></li>
+        <li>"Cancelar" pide confirmación en un diálogo. Al confirmar, la reserva desaparece de la lista. <span class="tag">HU-10</span></li>
+        <li>"Modificar" abre el mismo formulario que la nueva reserva, con los datos cargados. Es prioridad <i>Debería</i>: si no llegamos, el botón no se muestra. <span class="tag">HU-11</span></li>
+        <li>El administrador ve las reservas de todos, con una columna más para el usuario que reservó. <span class="tag">HU-09</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>Proyecto Reserva · Ingeniería de Software 2 · Wireframes (S1-06)</footer>
+</div>
+
+</body>
+</html>

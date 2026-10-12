@@ -89,7 +89,7 @@ Más detalle de cada parte en [backend/README.md](backend/README.md) y [frontend
 | Repo base, flujo de git, backlog | Listo |
 | Modelo de datos y datos de prueba | Listo |
 | Proyecto del frontend (React + Vite) | Listo |
-| Wireframes | Pendiente (S1-06) |
+| Wireframes | Listo |
 | Login, roles y búsqueda | Sprint 2 |
 | Reservas y solapamientos | Sprint 3 |
 
@@ -102,8 +102,27 @@ docs/
 ├── planificacion.html   # Planificación de los 4 sprints y reparto de tareas (abrir en el navegador)
 ├── backlog.md           # Historias de usuario, criterios de aceptación y reglas de negocio
 ├── resumen-diseno.md    # Resumen de diseño: decisiones y por qué las tomamos
+├── wireframes.html      # Bocetos de las pantallas en PC y celular (abrir en el navegador)
 └── modelo-datos.md      # Diagrama entidad-relación de la base
 ```
+
+Los `.html` se abren en el navegador. Desde la raíz del repo:
+
+```bash
+# Linux
+xdg-open docs/planificacion.html
+xdg-open docs/wireframes.html
+
+# macOS
+open docs/planificacion.html
+open docs/wireframes.html
+
+# Windows (PowerShell o cmd)
+start docs\planificacion.html
+start docs\wireframes.html
+```
+
+Los `.md` se leen bien directamente en GitHub. En VS Code, `Ctrl+Shift+V` abre la vista previa (para ver el diagrama de `modelo-datos.md` hace falta la extensión *Markdown Preview Mermaid Support*).
 
 Antes de empezar a programar, leé [CONTRIBUTING.md](CONTRIBUTING.md): ramas, commits y pull requests.
 

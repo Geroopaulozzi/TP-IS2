@@ -43,4 +43,5 @@ Reglas cortas para no pisarnos entre los cinco. El proyecto es una demo local, a
 
 - Planificación y reparto de tareas: [`docs/planificacion.html`](docs/planificacion.html)
 - Historias de usuario y criterios de aceptación: [`docs/backlog.md`](docs/backlog.md)
+- Bocetos de las pantallas: [`docs/wireframes.html`](docs/wireframes.html)
 - Resumen de diseño: [`docs/resumen-diseno.md`](docs/resumen-diseno.md). Si tomás una decisión nueva, agregala ahí.
