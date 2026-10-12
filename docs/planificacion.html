@@ -20,7 +20,6 @@
     --s3: #c27a1a;
     --s4: #8a4fb0;
     --close: #c0443d;
-    --today: #c0443d;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -38,7 +37,6 @@
       --s3: #e3a24b;
       --s4: #b788d6;
       --close: #ec7a72;
-      --today: #ec7a72;
     }
   }
   :root[data-theme="dark"] {
@@ -56,7 +54,6 @@
     --s3: #e3a24b;
     --s4: #b788d6;
     --close: #ec7a72;
-    --today: #ec7a72;
   }
 
   * { box-sizing: border-box; }
@@ -140,7 +137,6 @@
     grid-template-columns: 170px repeat(9, minmax(64px, 1fr));
     min-width: 760px;
     font-size: 13px;
-    position: relative;
   }
   .gantt .h {
     padding: 8px 6px; color: var(--muted); font-weight: 600; text-align: center;
@@ -166,14 +162,6 @@
   .b-s1 { background: var(--s1); } .b-s2 { background: var(--s2); }
   .b-s3 { background: var(--s3); } .b-s4 { background: var(--s4); }
   .b-close { background: var(--close); }
-  .today-line {
-    position: absolute; top: 0; bottom: 0; width: 2px; background: var(--today);
-    pointer-events: none;
-  }
-  .today-line span {
-    position: absolute; top: -2px; left: 4px;
-    font-size: 11px; font-weight: 700; color: var(--today); white-space: nowrap;
-  }
 
   /* Sprints */
   .sprint { border-left: 5px solid var(--c); margin-top: 20px; }
@@ -680,7 +668,7 @@
 </div>
 
 <script>
-  // Marca el sprint en curso y dibuja la línea de "hoy" en el cronograma.
+  // Marca el sprint en curso.
   (function () {
     var today = new Date();
     today.setHours(12, 0, 0, 0);
@@ -690,33 +678,6 @@
       var end = new Date(el.dataset.end + "T23:59:59");
       if (today >= start && today <= end) el.classList.add("current");
     });
-
-    var gantt = document.getElementById("gantt");
-    var first = new Date("2026-10-01T00:00:00");
-    var last = new Date("2026-11-30T23:59:59");
-    if (!gantt || today < first || today > last) return;
-
-    // 8 semanas de 7 días + 5 días de cierre, repartidos en 9 columnas
-    var days = (today - first) / 86400000;
-    var col = days < 56 ? days / 7 : 8 + (days - 56) / 5;
-
-    function place() {
-      var old = gantt.querySelector(".today-line");
-      if (old) old.remove();
-      var headers = gantt.querySelectorAll(".h");
-      var firstCol = headers[1], lastCol = headers[9];
-      var left = firstCol.offsetLeft;
-      var width = lastCol.offsetLeft + lastCol.offsetWidth - left;
-      var line = document.createElement("div");
-      line.className = "today-line";
-      line.style.left = (left + width * (col / 9)) + "px";
-      var label = document.createElement("span");
-      label.textContent = "Hoy";
-      line.appendChild(label);
-      gantt.appendChild(line);
-    }
-    place();
-    window.addEventListener("resize", place);
   })();
 </script>
 </body>
