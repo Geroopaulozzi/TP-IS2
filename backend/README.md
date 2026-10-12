@@ -11,7 +11,6 @@ cd backend
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
 python -m app.db.seed
 ```
 
@@ -77,30 +76,4 @@ Para agregar un modelo nuevo: crear su archivo en `app/models/` e importarlo en 
 
 ## Decisiones de diseño
 
-### Base de datos
-
-- **SQLite** porque es un archivo local: no hay que instalar ni levantar un servidor de base de datos, y alcanza para una demo.
-- **SQLAlchemy 2.0** como ORM, con el estilo `Mapped[...]` (tipado). La ubicación de la base sale de la variable de entorno `DATABASE_URL` (por defecto, `reserva.db` en `backend/`).
-- **Sin migraciones (Alembic).** Las tablas se crean al levantar la app con `create_all`, y si cambian se recrean con el seed. Para una demo local alcanza, y nos ahorra una herramienta más.
-
-### Modelo de datos
-
-El diagrama completo está en [`docs/modelo-datos.md`](../docs/modelo-datos.md).
-
-- **Tipo de espacio, rol y estado de reserva son `enum`** ([`enums.py`](app/models/enums.py)) y no tablas aparte, porque son valores fijos.
-- **Equipamiento es una tabla con relación muchos a muchos** (`espacio_equipamiento`), porque un espacio tiene varios equipos y la búsqueda filtra por "tiene todos estos".
-- **La reserva guarda `fecha`, `hora_inicio` y `hora_fin` por separado.** Las reservas no cruzan la medianoche, y la búsqueda filtra por fecha.
-- **Cancelar no borra:** la reserva pasa a `estado = cancelada`. Las consultas de búsqueda y de solapamientos tienen que filtrar por `estado = confirmada`.
-- **`catedra` es opcional**, porque solo la completan los docentes (RF2).
-- **Validaciones en la base:** capacidad mayor a 0, `hora_fin` posterior a `hora_inicio`, username único y nombre de espacio único dentro de su sede. Igual se validan también en la API para dar mensajes claros.
-- **Índice en `reservas(espacio_id, fecha)`**, porque la búsqueda y el control de solapamientos consultan siempre por espacio y fecha (RNF2).
-
-### Regla de solapamiento
-
-Dos reservas confirmadas del mismo espacio y la misma fecha se solapan si:
-
-```
-inicio_A < fin_B  y  inicio_B < fin_A
-```
-
-Con esta comparación estricta, una reserva de 8 a 10 y otra de 10 a 12 no se solapan. La lógica va en `app/services/` (S3-02) y la usa también la búsqueda (S2-03).
+Por qué SQLite, SQLAlchemy, sin migraciones, cómo está armado el modelo y la regla de solapamiento: ver [docs/resumen-diseno.md](../docs/resumen-diseno.md).

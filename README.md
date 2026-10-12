@@ -6,39 +6,81 @@ Sistema para gestionar y optimizar la asignación de espacios físicos (aulas, l
 
 Equipo: Jonathan, Flor, Lucia, Jose y Geronimo.
 
-## Cómo levantarlo
-
 Todo corre en una sola computadora: no hay deploy ni servicios en la nube.
 
-**Requisitos:** Python 3.10 o superior y Node.js 20.19 o superior.
+## Requisitos
 
-Se necesitan dos terminales, una para el backend y otra para el frontend.
+- Python 3.10 o superior (`python3 --version`)
+- Node.js 20.19 o superior (`node --version`)
 
-**Terminal 1 · backend:**
+## 1. Instalar (una sola vez)
 
 ```bash
+# Backend
 cd backend
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
 python -m app.db.seed          # crea la base local con datos de prueba
-uvicorn app.main:app --reload --port 8010  # levanta la API en http://localhost:8010
+cd ..
+
+# Frontend
+cd frontend
+npm install
+cd ..
 ```
 
-**Terminal 2 · frontend:**
+## 2. Testear
+
+```bash
+# Backend
+cd backend
+source venv/bin/activate
+pytest
+cd ..
+
+# Frontend
+cd frontend
+npm test
+cd ..
+```
+
+Ninguno de los dos necesita tener nada levantado.
+
+## 3. Levantar
+
+Se necesitan dos terminales abiertas al mismo tiempo.
+
+**Terminal 1 · backend** (API en http://localhost:8010):
+
+```bash
+cd backend
+source venv/bin/activate
+uvicorn app.main:app --reload --port 8010
+```
+
+**Terminal 2 · frontend** (app en http://localhost:5173):
 
 ```bash
 cd frontend
-npm install
-npm run dev                    # levanta la app en http://localhost:5173
+npm run dev
 ```
 
-Abrí http://localhost:5173 en el navegador. En http://localhost:8010/docs se pueden probar los endpoints de la API directamente.
+Abrí http://localhost:5173 en el navegador. La pantalla de inicio dice si el frontend se conectó con el backend. En http://localhost:8010/docs se pueden probar los endpoints de la API directamente.
 
-Los comandos `venv`, `pip install`, `cp` y `npm install` se corren una sola vez. Las próximas veces alcanza con `source venv/bin/activate` + `uvicorn app.main:app --reload --port 8010` en el backend y `npm run dev` en el frontend.
+Para cortar cualquiera de los dos: `Ctrl+C` en su terminal.
 
-Más detalle en [backend/README.md](backend/README.md) y [frontend/README.md](frontend/README.md).
+## Después de un `git pull`
+
+```bash
+cd backend && source venv/bin/activate
+pip install -r requirements.txt   # si cambió requirements.txt
+python -m app.db.seed             # si cambiaron los modelos (borra y recarga la base)
+cd ../frontend
+npm install                       # si cambió package.json
+```
+
+Más detalle de cada parte en [backend/README.md](backend/README.md) y [frontend/README.md](frontend/README.md).
 
 ## Estado
 
@@ -53,21 +95,17 @@ Más detalle en [backend/README.md](backend/README.md) y [frontend/README.md](fr
 
 El detalle por tarea y responsable está en [docs/planificacion.html](docs/planificacion.html).
 
-## Decisiones de diseño
+## Documentación
 
-Resumen de lo que fuimos decidiendo y por qué. El detalle está en los documentos enlazados.
+```
+docs/
+├── planificacion.html   # Planificación de los 4 sprints y reparto de tareas (abrir en el navegador)
+├── backlog.md           # Historias de usuario, criterios de aceptación y reglas de negocio
+├── resumen-diseno.md    # Resumen de diseño: decisiones y por qué las tomamos
+└── modelo-datos.md      # Diagrama entidad-relación de la base
+```
 
-- **Demo local, sin nube.** El objetivo es mostrar el sistema funcionando al profesor desde una computadora. Por eso usamos una base SQLite (un archivo, sin instalar un servidor) y no hay deploy.
-- **Backend y frontend separados.** El backend es una API REST en Python + FastAPI. El frontend es una app web que la consume. Así se puede trabajar en paralelo y la API se prueba sola desde `/docs`.
-- **Frontend en React + Vite, con JavaScript y CSS común.** Es lo más usado y documentado, sin TypeScript ni librerías de estilos para no sumar cosas que aprender. El frontend llama a `/api/...` y Vite lo reenvía al backend, así que no hace falta configurar CORS. Ver [frontend/README.md](frontend/README.md).
-- **Buenas prácticas sin sobredimensionar.** Rama por tarea, pull request revisado por otro integrante y tests para la lógica importante (búsqueda, solapamientos, permisos). Ver [CONTRIBUTING.md](CONTRIBUTING.md).
-- **Modelo de datos** ([docs/modelo-datos.md](docs/modelo-datos.md)):
-  - Cinco entidades: sede, espacio, equipamiento, usuario y reserva.
-  - El tipo de espacio y el rol son valores fijos (columnas), no tablas.
-  - El equipamiento es una tabla aparte, porque un espacio puede tener varios equipos y la búsqueda filtra por ellos.
-  - Cancelar una reserva no la borra, la marca como cancelada.
-  - Dos reservas del mismo espacio se solapan si sus horarios se pisan aunque sea un minuto. Las contiguas (una termina a las 10:00 y la otra empieza a las 10:00) no se solapan.
-- **Reglas de negocio** ([docs/backlog.md](docs/backlog.md)): horario de 8 a 23 en bloques de 30 minutos y qué puede reservar cada rol. Algunas están marcadas como *propuesta* hasta confirmarlas en la planning del Sprint 2.
+Antes de empezar a programar, leé [CONTRIBUTING.md](CONTRIBUTING.md): ramas, commits y pull requests.
 
 ## Estructura del repo
 
@@ -75,9 +113,4 @@ Resumen de lo que fuimos decidiendo y por qué. El detalle está en los document
 backend/    # API en Python + FastAPI, base de datos local (SQLite)
 frontend/   # Interfaz web en React + Vite
 docs/       # Documentación del proyecto
-  ├── planificacion.html   # Planificación de los 4 sprints y reparto de tareas (abrir en el navegador)
-  ├── backlog.md           # Historias de usuario y criterios de aceptación
-  └── modelo-datos.md      # Diagrama entidad-relación de la base
 ```
-
-Antes de empezar a programar, leé [CONTRIBUTING.md](CONTRIBUTING.md): ramas, commits y pull requests.

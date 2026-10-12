@@ -97,10 +97,4 @@ Los colores y medidas están en variables al principio del archivo. Si una panta
 
 ## Decisiones de diseño
 
-- **React + Vite.** React es lo más usado para armar pantallas con componentes reutilizables y tiene mucha documentación. Vite levanta el proyecto en segundos y recarga al instante.
-- **JavaScript, no TypeScript.** Es más simple para un equipo con distintos niveles, y como se evalúa la demo y no el código, el tipado aporta poco.
-- **CSS común con variables, sin librerías.** No hay nada nuevo que aprender. Lo responsive (RNF3) se resuelve con estilos pensados primero para celular (*mobile first*) y `@media` para pantallas grandes.
-- **React Router** para pasar de una pantalla a otra (login, búsqueda, reservas) sin recargar la página.
-- **Proxy de Vite en lugar de CORS.** El frontend llama a `/api/...` y Vite lo reenvía al backend. Para el navegador es todo el mismo sitio, así que el backend no necesita configurar CORS.
-- **Un solo cliente de API** (`services/api.js`). Así el manejo de errores y, más adelante, el token de la sesión (S2-05) se resuelven en un solo lugar.
-- **Tests solo para el código con lógica** (Vitest), como el cliente de la API y el proxy. Las pantallas que solo muestran contenido no se testean. La lógica importante (búsqueda, solapamientos, permisos) está en el backend y se testea ahí.
+Por qué React, JavaScript, CSS común, el proxy y qué se testea: ver [docs/resumen-diseno.md](../docs/resumen-diseno.md).

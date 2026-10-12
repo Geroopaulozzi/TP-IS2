@@ -50,13 +50,7 @@ La relación entre espacio y equipamiento es muchos a muchos y se guarda en la t
 
 ## Decisiones
 
-- **Tipos de espacio y roles como columnas `enum`**, no como tablas aparte. Son valores fijos que no cambian durante el uso, y así las consultas son más simples.
-- **El equipamiento sí es una tabla**, porque un espacio puede tener varios equipos y la búsqueda filtra por los que tiene (HU-04: si elijo varios, tiene que tener todos).
-- **La reserva guarda fecha, hora de inicio y hora de fin por separado.** Las reservas no cruzan la medianoche (horario de 8 a 23), así que alcanza con eso, y la búsqueda filtra por fecha.
-- **Solapamiento** (HU-07): dos reservas confirmadas del mismo espacio y la misma fecha se solapan si `inicio_A < fin_B` y `inicio_B < fin_A`. Con esa comparación, las reservas contiguas no se pisan.
-- **Cancelar no borra:** la reserva pasa a estado `cancelada` y deja de contar para los solapamientos y la búsqueda.
-- **Índice en `reservas(espacio_id, fecha)`**, porque la búsqueda y el control de solapamientos consultan siempre por espacio y fecha (RNF2).
-- **Reservas periódicas** (HU-12, prioridad *Podría*): no están en el modelo todavía. Si llegamos, se agrega un `serie_id` opcional en `reservas` para agrupar las de una misma serie.
+Por qué está armado así (enums, equipamiento, cancelación, índices, regla de solapamiento): ver [resumen-diseno.md](resumen-diseno.md#modelo-de-datos).
 
 ## Datos de prueba
 

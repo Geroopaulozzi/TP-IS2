@@ -1,0 +1,61 @@
+# Resumen de diseño · Proyecto Reserva
+
+Qué fuimos decidiendo y por qué. Cuando se tome una decisión nueva, se agrega acá.
+
+## General
+
+- **Demo local, sin nube.** El objetivo es mostrar el sistema funcionando al profesor desde una computadora. No hay deploy ni servicios externos.
+- **Backend y frontend separados.** El backend es una API REST y el frontend es una app web que la consume. Así se puede trabajar en paralelo, y la API se prueba sola desde http://localhost:8010/docs.
+- **Puertos fijos:** el backend corre en el **8010** y el frontend en el **5173**.
+- **Buenas prácticas sin sobredimensionar.** Rama por tarea, pull request revisado por otro integrante y tests para el código con lógica. Ver [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+## Backend
+
+- **Python + FastAPI.** Genera sola la documentación interactiva de la API (`/docs`) y valida los datos de entrada con Pydantic.
+- **SQLite** porque es un archivo local: no hay que instalar ni levantar un servidor de base de datos, y alcanza para una demo. Cada integrante tiene su propia `reserva.db` (no se sube al repo).
+- **SQLAlchemy 2.0** como ORM, con el estilo `Mapped[...]` (tipado). La ubicación de la base sale de la variable de entorno `DATABASE_URL` (por defecto, `reserva.db` en `backend/`).
+- **Sin migraciones (Alembic).** Las tablas se crean al levantar la app con `create_all`, y si cambian se recrean con el script de datos de prueba. Para una demo local alcanza, y nos ahorra una herramienta más.
+- **Datos de prueba en un script** (`python -m app.db.seed`) que recrea la base desde cero, así todos tenemos los mismos datos y la demo es reproducible.
+
+## Modelo de datos
+
+El diagrama está en [modelo-datos.md](modelo-datos.md).
+
+- **Cinco entidades:** sede, espacio, equipamiento, usuario y reserva.
+- **Tipo de espacio, rol y estado de reserva son `enum`** (columnas con valores fijos) y no tablas aparte, porque no cambian durante el uso y así las consultas son más simples.
+- **El equipamiento sí es una tabla**, con relación muchos a muchos (`espacio_equipamiento`), porque un espacio puede tener varios equipos y la búsqueda filtra por "tiene todos estos" (HU-04).
+- **La reserva guarda `fecha`, `hora_inicio` y `hora_fin` por separado.** Las reservas no cruzan la medianoche (horario de 8 a 23), y la búsqueda filtra por fecha.
+- **Cancelar no borra:** la reserva pasa a `estado = cancelada` y deja de contar para la búsqueda y los solapamientos. Las consultas tienen que filtrar por `estado = confirmada`.
+- **`catedra` es opcional**, porque solo la completan los docentes (RF2).
+- **Validaciones en la base:** capacidad mayor a 0, `hora_fin` posterior a `hora_inicio`, username único y nombre de espacio único dentro de su sede. Igual se validan también en la API para dar mensajes claros.
+- **Índice en `reservas(espacio_id, fecha)`**, porque la búsqueda y el control de solapamientos consultan siempre por espacio y fecha (RNF2).
+- **Reservas periódicas** (HU-12, prioridad *Podría*): no están en el modelo todavía. Si llegamos, se agrega un `serie_id` opcional en `reservas` para agrupar las de una misma serie.
+
+### Regla de solapamiento
+
+Dos reservas confirmadas del mismo espacio y la misma fecha se solapan si:
+
+```
+inicio_A < fin_B  y  inicio_B < fin_A
+```
+
+Con esta comparación estricta, una reserva de 8 a 10 y otra de 10 a 12 no se solapan. La lógica va en `backend/app/services/` (S3-02) y la usa también la búsqueda (S2-03).
+
+## Frontend
+
+- **React + Vite.** React es lo más usado para armar pantallas con componentes reutilizables y tiene mucha documentación. Vite levanta el proyecto en segundos y recarga al instante.
+- **JavaScript, no TypeScript.** Es más simple para un equipo con distintos niveles, y como se evalúa la demo y no el código, el tipado aporta poco.
+- **CSS común con variables, sin librerías.** No hay nada nuevo que aprender. Lo responsive (RNF3) se resuelve con estilos pensados primero para celular (*mobile first*) y `@media` para pantallas grandes.
+- **React Router** para pasar de una pantalla a otra (login, búsqueda, reservas) sin recargar la página.
+- **Proxy de Vite en lugar de CORS.** El frontend llama a `/api/...` y Vite lo reenvía al backend en el 8010. Para el navegador es todo el mismo sitio, así que el backend no necesita configurar CORS.
+- **Un solo cliente de API** (`src/services/api.js`). Así el manejo de errores y, más adelante, el token de la sesión (S2-05) se resuelven en un solo lugar.
+
+## Tests
+
+- **Backend: pytest**, con una base en memoria que se crea vacía en cada test, para no tocar la `reserva.db` de nadie.
+- **Frontend: Vitest**, que se integra con Vite. El backend se simula, así que los tests no necesitan nada levantado.
+- **Se testea el código con lógica**, no todo. La lógica importante (búsqueda, solapamientos, permisos) está en el backend y se testea ahí. En el frontend se testea el cliente de la API y el proxy, no las pantallas que solo muestran contenido.
+
+## Reglas de negocio
+
+Están en las reglas generales del [backlog](backlog.md): tipos de espacio, horario de 8 a 23 en bloques de 30 minutos, qué cuenta como solapamiento y qué puede reservar cada rol. Algunas están marcadas como *propuesta* hasta confirmarlas en la planning del Sprint 2.
