@@ -224,6 +224,29 @@
 
   .placeholder { color: var(--muted); font-style: italic; }
 
+  .who {
+    display: inline-block; font-size: 12px; font-weight: 600; white-space: nowrap;
+    padding: 2px 8px; border-radius: 999px;
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+  }
+  .who + .who { margin-left: 4px; }
+  .done { color: var(--s2); font-weight: 700; font-size: 12px; white-space: nowrap; }
+  td.who-col { white-space: nowrap; }
+
+  .note {
+    margin-top: 16px; padding: 14px 16px; border-radius: 12px;
+    background: var(--brand-soft); border: 1px solid var(--border);
+  }
+  .note h3 { margin: 0 0 6px; color: var(--brand-strong); }
+  .note p { margin: 0; }
+
+  .people { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  .person h3 { margin: 0 0 8px; }
+  .person .lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin: 10px 0 4px; }
+  .person .lbl.s1 { color: var(--s1); } .person .lbl.s2 { color: var(--s2); }
+  .person ul { margin: 0; padding-left: 18px; font-size: 14px; }
+  .person li { margin: 3px 0; }
+
   footer { margin-top: 56px; color: var(--muted); font-size: 13px; text-align: center; }
 
   @media print {
@@ -244,7 +267,8 @@
       <span class="fact">Entrega: lunes 30 de noviembre</span>
       <span class="fact">8 semanas · 4 sprints + cierre</span>
       <span class="fact">Backend: Python + FastAPI</span>
-      <span class="fact">Base de datos local</span>
+      <span class="fact">Demo local, sin nube</span>
+      <span class="fact">Equipo: 5 desarrolladores</span>
     </div>
   </div>
 </header>
@@ -254,6 +278,7 @@
     <li><a href="#resumen">Resumen</a></li>
     <li><a href="#cronograma">Cronograma</a></li>
     <li><a href="#sprints">Sprints</a></li>
+    <li><a href="#equipo">Equipo y reparto</a></li>
     <li><a href="#trazabilidad">Trazabilidad</a></li>
     <li><a href="#metodologia">Metodología</a></li>
     <li><a href="#dod">Definición de terminado</a></li>
@@ -298,6 +323,10 @@
           <li><span class="tag">RNF3</span> <b>Usabilidad:</b> la interfaz se usa desde PC o celular sin problemas de visualización.</li>
         </ul>
       </div>
+    </div>
+    <div class="note">
+      <h3>Alcance: demo local</h3>
+      <p>El resultado es una demo que se muestra al profesor corriendo en una sola computadora: backend con FastAPI, frontend en modo desarrollo y base SQLite local con datos de prueba. No hay deploy ni servicios en la nube. Se evalúa el producto funcionando, no el código, así que seguimos buenas prácticas (ramas, pull requests, tests de la lógica importante) pero sin sobredimensionar: lo que no aporta a la demo no se hace.</p>
     </div>
   </section>
 
@@ -360,15 +389,15 @@
       <h4>Historias y tareas</h4>
       <div class="table-scroll">
         <table>
-          <thead><tr><th>ID</th><th>Ítem</th><th>Requisito</th></tr></thead>
+          <thead><tr><th>ID</th><th>Ítem</th><th>Requisito</th><th>Responsable</th></tr></thead>
           <tbody>
-            <tr><td class="num">S1-01</td><td>Armar el repositorio base (backend FastAPI, carpeta frontend, docs, .gitignore, READMEs).</td><td>—</td></tr>
-            <tr><td class="num">S1-02</td><td>Definir el flujo de trabajo en git: ramas, pull requests y revisión entre pares.</td><td>—</td></tr>
-            <tr><td class="num">S1-03</td><td>Decidir el stack del frontend (candidato: Vite) y crear el proyecto.</td><td>RNF3</td></tr>
-            <tr><td class="num">S1-04</td><td>Diseñar el modelo de datos: aulas, sedes, equipamiento, usuarios, roles y reservas (diagrama entidad-relación).</td><td>RF1–RF3</td></tr>
-            <tr><td class="num">S1-05</td><td>Configurar la base de datos local y un script con datos de prueba (aulas, sedes, equipamiento).</td><td>—</td></tr>
-            <tr><td class="num">S1-06</td><td>Bocetar (wireframes) las pantallas principales: login, búsqueda, nueva reserva y mis reservas.</td><td>RNF3</td></tr>
-            <tr><td class="num">S1-07</td><td>Armar el backlog completo con historias de usuario y criterios de aceptación.</td><td>—</td></tr>
+            <tr><td class="num">S1-01</td><td>Armar el repositorio base (backend FastAPI, carpeta frontend, docs, .gitignore, READMEs). <span class="done">✓ Hecho</span></td><td>—</td><td class="who-col"><span class="who">Geronimo</span></td></tr>
+            <tr><td class="num">S1-02</td><td>Definir el flujo de trabajo en git (ramas, pull requests, revisión entre pares) y anotarlo en el README.</td><td>—</td><td class="who-col"><span class="who">Geronimo</span></td></tr>
+            <tr><td class="num">S1-03</td><td>Decidir el stack del frontend (candidato: Vite), crear el proyecto y dejar el cliente de la API en <code>services/</code>.</td><td>RNF3</td><td class="who-col"><span class="who">Jose</span></td></tr>
+            <tr><td class="num">S1-04</td><td>Diseñar el modelo de datos: aulas, sedes, equipamiento, usuarios, roles y reservas (diagrama entidad-relación).</td><td>RF1–RF3</td><td class="who-col"><span class="who">Lucia</span></td></tr>
+            <tr><td class="num">S1-05</td><td>Pasar el modelo a SQLAlchemy y armar un script con datos de prueba para la demo (sedes, aulas, equipamiento).</td><td>—</td><td class="who-col"><span class="who">Jonathan</span></td></tr>
+            <tr><td class="num">S1-06</td><td>Bocetar (wireframes) las pantallas principales: login, búsqueda, nueva reserva y mis reservas, en PC y celular.</td><td>RNF3</td><td class="who-col"><span class="who">Flor</span></td></tr>
+            <tr><td class="num">S1-07</td><td>Armar el backlog completo con historias de usuario y criterios de aceptación.</td><td>—</td><td class="who-col"><span class="who">Geronimo</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -376,7 +405,7 @@
       <h4>Plan semanal</h4>
       <div class="weeks">
         <div class="week"><div class="wk">Semana 1 · 1–7 oct</div>
-          <ul><li>Sprint planning y reparto de roles</li><li>Repo base y entorno de cada integrante</li><li>Reglas de trabajo en git</li><li>Primer borrador del modelo de datos</li></ul></div>
+          <ul><li>Sprint planning y reparto de tareas</li><li>Repo base y entorno de cada integrante</li><li>Reglas de trabajo en git</li><li>Primer borrador del modelo de datos (Lucia, con Jonathan)</li></ul></div>
         <div class="week"><div class="wk">Semana 2 · 8–14 oct</div>
           <ul><li>Decisión del stack del frontend</li><li>Modelo de datos cerrado, base local y datos de prueba</li><li>Wireframes y backlog priorizado</li><li>Review y retro del sprint</li></ul></div>
       </div>
@@ -394,15 +423,16 @@
       <h4>Historias y tareas</h4>
       <div class="table-scroll">
         <table>
-          <thead><tr><th>ID</th><th>Historia / tarea</th><th>Requisito</th></tr></thead>
+          <thead><tr><th>ID</th><th>Historia / tarea</th><th>Requisito</th><th>Responsable</th></tr></thead>
           <tbody>
-            <tr><td class="num">S2-01</td><td>Como usuario, quiero iniciar sesión con usuario y contraseña para acceder al sistema.</td><td>RNF1</td></tr>
-            <tr><td class="num">S2-02</td><td>Definir los roles (docente, alumno, centro de estudiantes, administrador) y restringir el acceso según el rol.</td><td>RNF1</td></tr>
-            <tr><td class="num">S2-03</td><td>Como usuario, quiero buscar aulas por fecha y franja horaria para ver cuáles están libres.</td><td>RF1</td></tr>
-            <tr><td class="num">S2-04</td><td>Como usuario, quiero filtrar por capacidad mínima, sede y equipamiento (proyector, PCs).</td><td>RF1</td></tr>
-            <tr><td class="num">S2-05</td><td>Pantallas de login y de búsqueda con listado de resultados.</td><td>RF1 · RNF3</td></tr>
-            <tr><td class="num">S2-06</td><td>Medir el tiempo de respuesta de la búsqueda y optimizar las consultas (índices) si hace falta.</td><td>RNF2</td></tr>
-            <tr><td class="num">S2-07</td><td>Tests automáticos de login y de búsqueda.</td><td>—</td></tr>
+            <tr><td class="num">S2-01</td><td>Como usuario, quiero iniciar sesión con usuario y contraseña para acceder al sistema (backend: usuarios, contraseña hasheada, endpoint de login con token).</td><td>RNF1</td><td class="who-col"><span class="who">Jonathan</span></td></tr>
+            <tr><td class="num">S2-02</td><td>Definir los roles (docente, alumno, centro de estudiantes, administrador), restringir el acceso según el rol y cargar un usuario de prueba por rol para la demo.</td><td>RNF1</td><td class="who-col"><span class="who">Geronimo</span></td></tr>
+            <tr><td class="num">S2-03</td><td>Como usuario, quiero buscar aulas por fecha y franja horaria para ver cuáles están libres.</td><td>RF1</td><td class="who-col"><span class="who">Lucia</span></td></tr>
+            <tr><td class="num">S2-04</td><td>Como usuario, quiero filtrar por capacidad mínima, sede y equipamiento (proyector, PCs).</td><td>RF1</td><td class="who-col"><span class="who">Lucia</span></td></tr>
+            <tr><td class="num">S2-05</td><td>Pantalla de login y manejo de la sesión en el frontend (guardar el token, rutas protegidas, cerrar sesión).</td><td>RNF1 · RNF3</td><td class="who-col"><span class="who">Jose</span></td></tr>
+            <tr><td class="num">S2-06</td><td>Pantalla de búsqueda con filtros y listado de resultados, conectada a la API.</td><td>RF1 · RNF3</td><td class="who-col"><span class="who">Flor</span></td></tr>
+            <tr><td class="num">S2-07</td><td>Medir el tiempo de respuesta de la búsqueda con la base local cargada y agregar índices si hace falta.</td><td>RNF2</td><td class="who-col"><span class="who">Geronimo</span></td></tr>
+            <tr><td class="num">S2-08</td><td>Tests de punta a punta del backend: login, permisos por rol y búsqueda con filtros.</td><td>—</td><td class="who-col"><span class="who">Jonathan</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -410,9 +440,9 @@
       <h4>Plan semanal</h4>
       <div class="weeks">
         <div class="week"><div class="wk">Semana 3 · 15–21 oct</div>
-          <ul><li>Sprint planning</li><li>Backend de usuarios, login y roles</li><li>Endpoint de búsqueda con filtros</li><li>Pantalla de login</li></ul></div>
+          <ul><li>Sprint planning</li><li>Backend de usuarios, login y roles (Jonathan, Geronimo)</li><li>Endpoint de búsqueda con filtros (Lucia)</li><li>Pantalla de login (Jose) y maqueta de búsqueda (Flor)</li></ul></div>
         <div class="week"><div class="wk">Semana 4 · 22–28 oct</div>
-          <ul><li>Pantalla de búsqueda conectada a la API</li><li>Medición de rendimiento (&lt; 2 s)</li><li>Tests</li><li>Review (demo de búsqueda) y retro</li></ul></div>
+          <ul><li>Pantalla de búsqueda conectada a la API (Flor, con Lucia)</li><li>Medición de rendimiento (&lt; 2 s) (Geronimo)</li><li>Tests de punta a punta (Jonathan)</li><li>Review (demo de búsqueda) y retro</li></ul></div>
       </div>
       <div class="deliverable"><b>Entregable:</b> login por rol y búsqueda de aulas disponibles con todos los filtros, funcionando de punta a punta.</div>
     </article>
@@ -467,9 +497,9 @@
             <tr><td class="num">S4-02</td><td>Como usuario, quiero modificar una reserva (revalidando solapamientos).</td><td>RF3</td></tr>
             <tr><td class="num">S4-03</td><td>Como docente, quiero crear reservas periódicas (por ejemplo, todos los martes del cuatrimestre).</td><td>RF2 · RF3</td></tr>
             <tr><td class="num">S4-04</td><td>Revisar todas las pantallas en celular y PC y corregir los problemas de visualización.</td><td>RNF3</td></tr>
-            <tr><td class="num">S4-05</td><td>Prueba de rendimiento final de la búsqueda con un volumen realista de datos.</td><td>RNF2</td></tr>
+            <tr><td class="num">S4-05</td><td>Prueba de rendimiento final de la búsqueda con un volumen realista de datos en la base local.</td><td>RNF2</td></tr>
             <tr><td class="num">S4-06</td><td>Completar la cobertura de tests y corregir bugs pendientes.</td><td>—</td></tr>
-            <tr><td class="num">S4-07</td><td>Documentación: instalación, manual de uso y arquitectura.</td><td>—</td></tr>
+            <tr><td class="num">S4-07</td><td>Documentación: README para levantar todo en local y guion de la demo.</td><td>—</td></tr>
           </tbody>
         </table>
       </div>
@@ -493,11 +523,58 @@
       <p class="goal"><b>Objetivo:</b> congelar funcionalidades, preparar la demo y entregar.</p>
       <div class="weeks">
         <div class="week"><div class="wk">26–29 nov</div>
-          <ul><li>Congelamiento de código: solo correcciones</li><li>Ensayo de la demo con datos de prueba</li><li>Revisión final de la documentación</li></ul></div>
+          <ul><li>Congelamiento de código: solo correcciones</li><li>Ensayo de la demo en la computadora que se va a usar para presentar</li><li>Revisión final de la documentación</li></ul></div>
         <div class="week"><div class="wk">Lunes 30 nov</div>
           <ul><li><b>Entrega del proyecto</b></li><li>Presentación y demo</li></ul></div>
       </div>
     </article>
+  </section>
+
+  <!-- EQUIPO -->
+  <section id="equipo">
+    <h2>Equipo y reparto</h2>
+    <p class="sub">Tareas de cada integrante en los sprints 1 y 2. Cada uno tiene un ítem grande por sprint y quien no tiene uno grande suma dos chicos. Los tests de cada tarea los escribe quien la hace.</p>
+    <div class="people">
+      <div class="card person">
+        <h3>Jonathan</h3>
+        <div class="lbl s1">Sprint 1</div>
+        <ul><li>S1-05 · Modelos SQLAlchemy y datos de prueba</li></ul>
+        <div class="lbl s2">Sprint 2</div>
+        <ul><li>S2-01 · Login en el backend</li><li>S2-08 · Tests de punta a punta</li></ul>
+      </div>
+      <div class="card person">
+        <h3>Flor</h3>
+        <div class="lbl s1">Sprint 1</div>
+        <ul><li>S1-06 · Wireframes</li></ul>
+        <div class="lbl s2">Sprint 2</div>
+        <ul><li>S2-06 · Pantalla de búsqueda</li></ul>
+      </div>
+      <div class="card person">
+        <h3>Lucia</h3>
+        <div class="lbl s1">Sprint 1</div>
+        <ul><li>S1-04 · Modelo de datos (diagrama ER)</li></ul>
+        <div class="lbl s2">Sprint 2</div>
+        <ul><li>S2-03 · Búsqueda por fecha y horario</li><li>S2-04 · Filtros de búsqueda</li></ul>
+      </div>
+      <div class="card person">
+        <h3>Jose</h3>
+        <div class="lbl s1">Sprint 1</div>
+        <ul><li>S1-03 · Stack y proyecto del frontend</li></ul>
+        <div class="lbl s2">Sprint 2</div>
+        <ul><li>S2-05 · Pantalla de login y sesión</li></ul>
+      </div>
+      <div class="card person">
+        <h3>Geronimo</h3>
+        <div class="lbl s1">Sprint 1</div>
+        <ul><li>S1-01 · Repositorio base ✓</li><li>S1-02 · Flujo de trabajo en git</li><li>S1-07 · Backlog</li></ul>
+        <div class="lbl s2">Sprint 2</div>
+        <ul><li>S2-02 · Roles y permisos</li><li>S2-07 · Rendimiento de la búsqueda</li></ul>
+      </div>
+    </div>
+    <div class="note">
+      <h3>Dependencias a coordinar</h3>
+      <p>Jonathan necesita el modelo de Lucia para S1-05, así que conviene que trabajen juntos. En el Sprint 2, Flor y Jose arrancan con datos de ejemplo y se conectan a la API apenas Lucia y Jonathan tengan los endpoints. Las S2-03 y S2-04 son el mismo endpoint, por eso van juntas.</p>
+    </div>
   </section>
 
   <!-- TRAZABILIDAD -->
@@ -542,9 +619,8 @@
       <div class="card">
         <h3>Roles</h3>
         <ul class="clean">
-          <li><b>Product Owner:</b> <span class="placeholder">a definir</span></li>
-          <li><b>Scrum Master:</b> <span class="placeholder">a definir</span></li>
-          <li><b>Equipo de desarrollo:</b> <span class="placeholder">integrantes a completar</span></li>
+          <li><b>Equipo de desarrollo:</b> Jonathan, Flor, Lucia, Jose y Geronimo.</li>
+          <li><b>Product Owner y Scrum Master:</b> por el momento no hay. Las prioridades y el reparto se deciden entre los cinco en la planning.</li>
         </ul>
         <h4>Herramientas</h4>
         <ul class="clean">
@@ -557,6 +633,7 @@
         <ul class="clean">
           <li><b>Backend:</b> Python + FastAPI</li>
           <li><b>Base de datos:</b> local (SQLite), sin servicios en la nube</li>
+          <li><b>Ejecución:</b> todo corre en una computadora para la demo, sin deploy</li>
           <li><b>Frontend:</b> a definir en el Sprint 1 (candidato: Vite)</li>
           <li><b>Tests:</b> pytest en el backend</li>
         </ul>
@@ -572,10 +649,10 @@
       <ul class="check">
         <li>Cumple los criterios de aceptación de la historia.</li>
         <li>El código está en <code>main</code> mediante un pull request revisado por otro integrante.</li>
-        <li>Tiene tests automáticos y todos pasan.</li>
-        <li>Las pantallas se ven bien en PC y en celular.</li>
+        <li>La lógica importante (búsqueda, solapamientos, permisos) tiene tests y todos pasan.</li>
+        <li>Las pantallas se ven bien en PC y en celular (alcanza con probar con las herramientas de desarrollo del navegador).</li>
         <li>Se mostró funcionando en la review del sprint.</li>
-        <li>La documentación (README, endpoints) está actualizada si hizo falta.</li>
+        <li>Funciona en la máquina de otro integrante siguiendo el README.</li>
       </ul>
     </div>
   </section>
@@ -592,6 +669,7 @@
           <tr><td>La lógica de solapamientos tiene casos borde no contemplados</td><td>Alto</td><td>Tests de casos borde en el Sprint 3, antes de construir la UI encima.</td></tr>
           <tr><td>Parciales y otras materias reducen la disponibilidad del equipo</td><td>Medio</td><td>Planificar con margen y priorizar los requisitos obligatorios. Las reservas periódicas quedan como lo primero a recortar.</td></tr>
           <tr><td>Conflictos de merge al trabajar en paralelo</td><td>Medio</td><td>Ramas cortas, pull requests chicos y estructura de carpetas acordada desde el inicio.</td></tr>
+          <tr><td>La demo no levanta en la computadora de la presentación</td><td>Alto</td><td>Script de datos de prueba reproducible, README probado por otro integrante y ensayo en esa misma computadora.</td></tr>
           <tr><td>Algo falla a último momento antes de la entrega</td><td>Alto</td><td>Semana de cierre (26–30 nov) sin funcionalidades nuevas, solo correcciones y ensayo de la demo.</td></tr>
         </tbody>
       </table>
