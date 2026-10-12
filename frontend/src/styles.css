@@ -1,0 +1,147 @@
+/*
+  Estilos base de toda la app. Mobile first: los estilos generales son para celular
+  y los @media (min-width: ...) agregan cambios para pantallas más grandes (RNF3).
+  Colores y medidas en variables: para cambiar el look, se cambian acá.
+*/
+
+:root {
+  --color-fondo: #f4f6fb;
+  --color-superficie: #ffffff;
+  --color-texto: #1b2236;
+  --color-texto-suave: #5b6480;
+  --color-borde: #d9deea;
+  --color-primario: #4a67b3;
+  --color-primario-oscuro: #34509c;
+  --color-ok: #2f8f83;
+  --color-error: #c0443d;
+
+  --radio: 10px;
+  --espacio: 16px;
+  --alto-control: 44px; /* tamaño mínimo cómodo para tocar en el celular */
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+h1 { font-size: 26px; line-height: 1.2; margin: 0 0 8px; }
+h2 { font-size: 18px; margin: 0 0 8px; }
+a { color: var(--color-primario); }
+
+/* Layout */
+
+.container {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 var(--espacio);
+}
+
+.page { padding-top: 24px; padding-bottom: 48px; }
+
+.topbar {
+  background: var(--color-primario);
+  color: #fff;
+}
+
+.topbar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  min-height: 56px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.brand {
+  color: #fff;
+  font-weight: 700;
+  font-size: 20px;
+  text-decoration: none;
+}
+
+.nav { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.nav a {
+  color: #fff;
+  text-decoration: none;
+  padding: 8px 10px;
+  border-radius: 6px;
+  opacity: 0.85;
+}
+
+.nav a:hover { opacity: 1; }
+.nav a.active { background: rgba(255, 255, 255, 0.18); opacity: 1; }
+
+/* Componentes */
+
+.card {
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: var(--espacio);
+  margin: var(--espacio) 0;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--alto-control);
+  padding: 0 20px;
+  border: none;
+  border-radius: var(--radio);
+  background: var(--color-primario);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:hover { background: var(--color-primario-oscuro); }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Formularios: un campo = <label> + <input>/<select> dentro de un .field */
+
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.field label { font-weight: 600; font-size: 14px; }
+
+.field input,
+.field select {
+  min-height: var(--alto-control);
+  padding: 0 12px;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+  font: inherit;
+  color: inherit;
+}
+
+.field input:focus,
+.field select:focus {
+  outline: 2px solid var(--color-primario);
+  outline-offset: 1px;
+}
+
+/* Textos */
+
+.muted { color: var(--color-texto-suave); }
+.ok { color: var(--color-ok); font-weight: 600; }
+.error { color: var(--color-error); font-weight: 600; }
+
+/* Pantallas más grandes */
+
+@media (min-width: 768px) {
+  h1 { font-size: 32px; }
+  .page { padding-top: 40px; }
+}

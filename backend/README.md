@@ -20,12 +20,14 @@ Cada vez que abras una terminal nueva, activá el entorno con `source venv/bin/a
 ## Correr en desarrollo
 
 ```bash
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload --port 8010
 ```
 
-- API: http://localhost:8000
-- Docs interactivas (Swagger): http://localhost:8000/docs
-- Chequeo rápido: http://localhost:8000/health tiene que responder `{"status": "ok"}`.
+El backend corre en el puerto **8010**. El frontend lo espera ahí, así que no te olvides del `--port 8010`.
+
+- API: http://localhost:8010
+- Docs interactivas (Swagger): http://localhost:8010/docs
+- Chequeo rápido: http://localhost:8010/health tiene que responder `{"status": "ok"}`.
 - La base `reserva.db` se crea sola en `backend/` al levantar la app (está en `.gitignore`, cada uno tiene la suya).
 
 ## Datos de prueba

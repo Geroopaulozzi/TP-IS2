@@ -10,7 +10,11 @@ Equipo: Jonathan, Flor, Lucia, Jose y Geronimo.
 
 Todo corre en una sola computadora: no hay deploy ni servicios en la nube.
 
-**Requisitos:** Python 3.10 o superior.
+**Requisitos:** Python 3.10 o superior y Node.js 20.19 o superior.
+
+Se necesitan dos terminales, una para el backend y otra para el frontend.
+
+**Terminal 1 · backend:**
 
 ```bash
 cd backend
@@ -19,14 +23,22 @@ source venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
 python -m app.db.seed          # crea la base local con datos de prueba
-uvicorn app.main:app --reload  # levanta la API en http://localhost:8000
+uvicorn app.main:app --reload --port 8010  # levanta la API en http://localhost:8010
 ```
 
-Con la API levantada, en http://localhost:8000/docs se pueden probar los endpoints desde el navegador.
+**Terminal 2 · frontend:**
 
-El frontend todavía no está creado (tarea S1-03). Cuando esté, sus instrucciones van a estar en [frontend/README.md](frontend/README.md).
+```bash
+cd frontend
+npm install
+npm run dev                    # levanta la app en http://localhost:5173
+```
 
-Más detalle (tests, datos de prueba, estructura) en [backend/README.md](backend/README.md).
+Abrí http://localhost:5173 en el navegador. En http://localhost:8010/docs se pueden probar los endpoints de la API directamente.
+
+Los comandos `venv`, `pip install`, `cp` y `npm install` se corren una sola vez. Las próximas veces alcanza con `source venv/bin/activate` + `uvicorn app.main:app --reload --port 8010` en el backend y `npm run dev` en el frontend.
+
+Más detalle en [backend/README.md](backend/README.md) y [frontend/README.md](frontend/README.md).
 
 ## Estado
 
@@ -34,7 +46,8 @@ Más detalle (tests, datos de prueba, estructura) en [backend/README.md](backend
 |---|---|
 | Repo base, flujo de git, backlog | Listo |
 | Modelo de datos y datos de prueba | Listo |
-| Frontend | Sin empezar (S1-03) |
+| Proyecto del frontend (React + Vite) | Listo |
+| Wireframes | Pendiente (S1-06) |
 | Login, roles y búsqueda | Sprint 2 |
 | Reservas y solapamientos | Sprint 3 |
 
@@ -46,6 +59,7 @@ Resumen de lo que fuimos decidiendo y por qué. El detalle está en los document
 
 - **Demo local, sin nube.** El objetivo es mostrar el sistema funcionando al profesor desde una computadora. Por eso usamos una base SQLite (un archivo, sin instalar un servidor) y no hay deploy.
 - **Backend y frontend separados.** El backend es una API REST en Python + FastAPI. El frontend es una app web que la consume. Así se puede trabajar en paralelo y la API se prueba sola desde `/docs`.
+- **Frontend en React + Vite, con JavaScript y CSS común.** Es lo más usado y documentado, sin TypeScript ni librerías de estilos para no sumar cosas que aprender. El frontend llama a `/api/...` y Vite lo reenvía al backend, así que no hace falta configurar CORS. Ver [frontend/README.md](frontend/README.md).
 - **Buenas prácticas sin sobredimensionar.** Rama por tarea, pull request revisado por otro integrante y tests para la lógica importante (búsqueda, solapamientos, permisos). Ver [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Modelo de datos** ([docs/modelo-datos.md](docs/modelo-datos.md)):
   - Cinco entidades: sede, espacio, equipamiento, usuario y reserva.
@@ -59,7 +73,7 @@ Resumen de lo que fuimos decidiendo y por qué. El detalle está en los document
 
 ```
 backend/    # API en Python + FastAPI, base de datos local (SQLite)
-frontend/   # Interfaz web (stack a definir en S1-03, candidato: Vite)
+frontend/   # Interfaz web en React + Vite
 docs/       # Documentación del proyecto
   ├── planificacion.html   # Planificación de los 4 sprints y reparto de tareas (abrir en el navegador)
   ├── backlog.md           # Historias de usuario y criterios de aceptación

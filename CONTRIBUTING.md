@@ -35,7 +35,7 @@ Reglas cortas para no pisarnos entre los cinco. El proyecto es una demo local, a
 
 ## Antes de pedir revisión
 
-- [ ] Los tests del backend pasan (`cd backend && pytest`).
+- [ ] Los tests pasan: `cd backend && pytest` y `cd frontend && npm test`.
 - [ ] Si tocaste pantallas, las probaste en tamaño PC y celular (herramientas de desarrollo del navegador).
 - [ ] Si agregaste algo que hay que instalar o configurar, está en el README correspondiente.
 
