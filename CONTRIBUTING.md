@@ -4,7 +4,7 @@ Reglas cortas para no pisarnos entre los cinco. El proyecto es una demo local, a
 
 ## Ramas
 
-- `main` siempre tiene que levantar y pasar los tests. No se commitea directo a `main`.
+- `main` siempre tiene que levantar y pasar los tests, con al menos **80% de cobertura**. No se commitea directo a `main`.
 - Cada tarea va en su propia rama, creada desde `main` actualizado:
 
   ```bash
@@ -35,7 +35,9 @@ Reglas cortas para no pisarnos entre los cinco. El proyecto es una demo local, a
 
 ## Antes de pedir revisión
 
-- [ ] Los tests pasan: `cd backend && pytest` y `cd frontend && npm test`.
+- [ ] Lo que agregaste tiene sus tests.
+- [ ] Los tests pasan y la cobertura es de al menos 80%: `cd backend && pytest` y `cd frontend && npm test`. Los dos comandos miden la cobertura solos y fallan si no se llega.
+- [ ] En el PR, el check **Tests** de GitHub está en verde.
 - [ ] Si tocaste pantallas, las probaste en tamaño PC y celular (herramientas de desarrollo del navegador).
 - [ ] Si agregaste algo que hay que instalar o configurar, está en el README correspondiente.
 

@@ -21,6 +21,7 @@ def db():
     Base.metadata.create_all(bind=engine)
     with Session(engine) as session:
         yield session
+    engine.dispose()
 
 
 @pytest.fixture(autouse=True)

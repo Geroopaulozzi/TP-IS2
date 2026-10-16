@@ -99,7 +99,16 @@ npm test
 cd ..
 ```
 
-Ninguno de los dos necesita tener nada levantado. Antes de mergear a `main` tienen que pasar los dos.
+Ninguno de los dos necesita tener nada levantado.
+
+Los dos miden también la **cobertura** (qué porcentaje del código ejecutan los tests) y **fallan si baja del 80%**. Es requisito para mergear a `main`. Al final de la salida está el porcentaje y las líneas que faltan cubrir. El detalle archivo por archivo se ve en el navegador:
+
+```bash
+xdg-open backend/htmlcov/index.html     # macOS: open · Windows: start
+xdg-open frontend/coverage/index.html
+```
+
+Además, GitHub corre los tests y la cobertura en cada push a `main` y en cada pull request (pestaña **Actions**, o el check **Tests** del PR).
 
 ## Después de un `git pull`
 

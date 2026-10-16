@@ -124,6 +124,8 @@ Las contraseñas nuevas tienen que tener al menos 8 caracteres, una mayúscula, 
 pytest
 ```
 
+Mide la cobertura en cada corrida y **falla si baja del 80%** (configurado en [`pytest.ini`](pytest.ini)). Al final muestra los archivos que no están cubiertos del todo y qué líneas faltan. El reporte completo queda en `htmlcov/index.html`.
+
 Los tests usan una base en memoria que se crea vacía en cada test, así que no tocan tu `reserva.db`. Los fixtures están en [`tests/conftest.py`](tests/conftest.py):
 
 - `db`: sesión de la base en memoria, vacía.

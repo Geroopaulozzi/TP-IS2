@@ -5,6 +5,11 @@ venv/
 .venv/
 .pytest_cache/
 
+# Reportes de cobertura
+.coverage
+htmlcov/
+coverage/
+
 # Base de datos local
 *.db
 *.sqlite3

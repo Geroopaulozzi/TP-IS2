@@ -425,6 +425,7 @@
             <tr><td class="num">S2-10</td><td>Como persona nueva, quiero registrarme y verificar mi mail para usar el sistema (backend: registro, mail con link de verificación). <span class="done">✓ Hecho</span></td><td>RNF1</td><td class="who-col"><span class="who">Geronimo</span></td></tr>
             <tr><td class="num">S2-11</td><td>Como usuario, quiero recuperar mi contraseña por mail (backend: link para restablecerla). <span class="done">✓ Hecho</span></td><td>RNF1</td><td class="who-col"><span class="who">Geronimo</span></td></tr>
             <tr><td class="num">S2-12</td><td>Pantallas de registro, verificación del mail y recuperar contraseña.</td><td>RNF1 · RNF3</td><td class="who-col"><span class="who">Geronimo</span></td></tr>
+            <tr><td class="num">S2-13</td><td>Medir la cobertura de los tests en backend y frontend, exigir al menos 80% y correr los tests en GitHub en cada pull request. <span class="done">✓ Hecho</span></td><td>—</td><td class="who-col"><span class="who">Geronimo</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -560,7 +561,7 @@
         <div class="lbl s1">Sprint 1</div>
         <ul><li>S1-01 · Repositorio base ✓</li><li>S1-02 · Flujo de trabajo en git ✓</li><li>S1-07 · Backlog ✓</li></ul>
         <div class="lbl s2">Sprint 2</div>
-        <ul><li>S2-02 · Roles y permisos ✓</li><li>S2-07 · Rendimiento de la búsqueda</li><li>S2-09 · Reglas de contraseña ✓</li><li>S2-10 · Registro y verificación del mail ✓</li><li>S2-11 · Recuperar contraseña ✓</li><li>S2-12 · Pantallas de registro y recuperación</li></ul>
+        <ul><li>S2-02 · Roles y permisos ✓</li><li>S2-07 · Rendimiento de la búsqueda</li><li>S2-09 · Reglas de contraseña ✓</li><li>S2-10 · Registro y verificación del mail ✓</li><li>S2-11 · Recuperar contraseña ✓</li><li>S2-12 · Pantallas de registro y recuperación</li><li>S2-13 · Cobertura de tests (80%) ✓</li></ul>
       </div>
     </div>
     <div class="note">
@@ -641,7 +642,7 @@
       <ul class="check">
         <li>Cumple los criterios de aceptación de la historia.</li>
         <li>El código está en <code>main</code> mediante un pull request revisado por otro integrante.</li>
-        <li>La lógica importante (búsqueda, solapamientos, permisos) tiene tests y todos pasan.</li>
+        <li>Lo que se agregó tiene tests, todos pasan y la cobertura es de al menos 80% en backend y frontend (el check <b>Tests</b> del pull request está en verde).</li>
         <li>Las pantallas se ven bien en PC y en celular (alcanza con probar con las herramientas de desarrollo del navegador).</li>
         <li>Se mostró funcionando en la review del sprint.</li>
         <li>Funciona en la máquina de otro integrante siguiendo el README.</li>

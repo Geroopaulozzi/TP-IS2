@@ -16,4 +16,19 @@ export default defineConfig({
       },
     },
   },
+  test: {
+    // Simula el navegador para poder testear las pantallas
+    environment: 'jsdom',
+    setupFiles: ['./tests/setup.js'],
+    coverage: {
+      enabled: true,
+      provider: 'v8',
+      include: ['src/**'],
+      // main.jsx solo monta la app en el HTML
+      exclude: ['src/main.jsx'],
+      reporter: ['text', 'html'],
+      // Requisito del equipo: si la cobertura baja del 80%, npm test falla
+      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    },
+  },
 })

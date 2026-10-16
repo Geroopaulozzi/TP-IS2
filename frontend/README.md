@@ -38,10 +38,15 @@ BACKEND_URL=http://localhost:8011 npm run dev
 npm test
 ```
 
-Los tests usan **Vitest** y no necesitan el backend levantado: el backend se simula. Prueban:
+Mide la cobertura de `src/` en cada corrida y **falla si baja del 80%** (configurado en `test.coverage` de [`vite.config.js`](vite.config.js)). El reporte completo queda en `coverage/index.html`.
+
+Los tests usan **Vitest** y no necesitan el backend levantado: el backend se simula. Las pantallas se prueban con **Testing Library** sobre un navegador simulado (jsdom). Prueban:
 
 - [`tests/api.test.js`](tests/api.test.js): el cliente de la API. Que llame a `/api/...`, que mande el body como JSON y que convierta los errores del backend (y el caso de backend apagado) en un `ApiError`.
 - [`tests/proxy.test.js`](tests/proxy.test.js): que el proxy apunte al backend en el puerto 8010 y saque el `/api` de la ruta.
+- [`tests/pantallas.test.jsx`](tests/pantallas.test.jsx): las rutas y la pantalla de inicio (servidor conectado y sin conexión).
+
+Para testear una pantalla: renderizarla dentro de un `MemoryRouter`, buscar los elementos como los ve el usuario (`screen.getByRole`, `getByText`) y simular el backend con `vi.stubGlobal('fetch', ...)`. Ver `pantallas.test.jsx` como ejemplo.
 
 La otra mitad de la conexión, que el backend responda en `/health`, la prueba el backend en [`tests/test_health.py`](../backend/tests/test_health.py).
 
