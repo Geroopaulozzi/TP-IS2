@@ -61,7 +61,7 @@ cd frontend
 npm run dev
 ```
 
-Abrí http://localhost:5173 en el navegador. La pantalla de inicio dice si el frontend se conectó con el backend. En http://localhost:8010/docs se pueden probar los endpoints de la API directamente.
+Abrí http://localhost:5173 en el navegador y entrá con uno de los usuarios de prueba. Si el login dice "No se pudo conectar con el servidor", el backend no está levantado. En http://localhost:8010/docs se pueden probar los endpoints de la API directamente.
 
 **Terminal 3 · mails, opcional** (casilla en http://localhost:8025):
 
@@ -131,7 +131,8 @@ Más detalle de cada parte en [backend/README.md](backend/README.md) y [frontend
 | Proyecto del frontend (React + Vite) | Listo |
 | Wireframes | Listo |
 | Login, roles, registro y recuperar contraseña (backend) | Listo |
-| Pantallas de login y registro, búsqueda | Sprint 2 |
+| Pantallas de login, registro y recuperar contraseña | Listo |
+| Búsqueda (backend y pantalla) | Sprint 2 |
 | Reservas y solapamientos | Sprint 3 |
 
 El detalle por tarea y responsable está en [docs/planificacion.html](docs/planificacion.html).

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { ApiError, apiFetch, getHealth } from '../src/services/api.js'
+import * as api from '../src/services/api.js'
+import { ApiError, apiFetch } from '../src/services/api.js'
 
 // Reemplaza fetch por uno falso que devuelve la respuesta indicada
 function mockFetch({ status = 200, json } = {}) {
@@ -82,11 +83,68 @@ describe('apiFetch', () => {
   })
 })
 
-describe('getHealth', () => {
-  it('consulta /health del backend', async () => {
-    const fetchFalso = mockFetch({ json: { status: 'ok' } })
+describe('token de la sesión', () => {
+  it('si hay token lo manda en el header Authorization', async () => {
+    const fetchFalso = mockFetch({ json: [] })
+    api.setToken('abc')
 
-    await expect(getHealth()).resolves.toEqual({ status: 'ok' })
-    expect(fetchFalso.mock.calls[0][0]).toBe('/api/health')
+    await apiFetch('/espacios')
+
+    expect(fetchFalso.mock.calls[0][1].headers.Authorization).toBe('Bearer abc')
+    api.borrarToken()
+  })
+
+  it('sin token no manda Authorization', async () => {
+    const fetchFalso = mockFetch({ json: [] })
+
+    await apiFetch('/espacios')
+
+    expect(fetchFalso.mock.calls[0][1].headers.Authorization).toBeUndefined()
+  })
+
+  it('si el backend rechaza el token, lo borra y avisa que se perdió la sesión', async () => {
+    mockFetch({ status: 401, json: { detail: 'Tenés que iniciar sesión' } })
+    api.setToken('vencido')
+    const avisos = []
+    api.onSesionPerdida(() => avisos.push('perdida'))
+
+    await apiFetch('/espacios').catch(() => {})
+
+    expect(api.getToken()).toBeNull()
+    expect(avisos).toEqual(['perdida'])
+  })
+
+  it('funciona aunque el navegador bloquee localStorage', () => {
+    vi.stubGlobal('localStorage', {
+      getItem: () => { throw new Error('bloqueado') },
+      setItem: () => { throw new Error('bloqueado') },
+      removeItem: () => { throw new Error('bloqueado') },
+    })
+
+    expect(() => api.setToken('abc')).not.toThrow()
+    expect(api.getToken()).toBeNull()
+    expect(() => api.borrarToken()).not.toThrow()
+  })
+})
+
+describe('endpoints', () => {
+  it.each([
+    ['login', () => api.login('docente', 'Docente.2026'), 'POST', '/api/auth/login', { username: 'docente', password: 'Docente.2026' }],
+    ['logout', () => api.logout(), 'POST', '/api/auth/logout', undefined],
+    ['getSesion', () => api.getSesion(), 'GET', '/api/auth/me', undefined],
+    ['registrar', () => api.registrar({ username: 'ana' }), 'POST', '/api/auth/registro', { username: 'ana' }],
+    ['verificarMail', () => api.verificarMail('t'), 'POST', '/api/auth/verificar-mail', { token: 't' }],
+    ['reenviarVerificacion', () => api.reenviarVerificacion('a@b.c'), 'POST', '/api/auth/reenviar-verificacion', { email: 'a@b.c' }],
+    ['recuperarPassword', () => api.recuperarPassword('a@b.c'), 'POST', '/api/auth/recuperar-password', { email: 'a@b.c' }],
+    ['restablecerPassword', () => api.restablecerPassword('t', 'X.y12345'), 'POST', '/api/auth/restablecer-password', { token: 't', password: 'X.y12345' }],
+  ])('%s llama a %s', async (_, llamar, metodo, url, body) => {
+    const fetchFalso = mockFetch({ json: {} })
+
+    await llamar()
+
+    const [urlLlamada, opciones] = fetchFalso.mock.calls[0]
+    expect(urlLlamada).toBe(url)
+    expect(opciones.method).toBe(metodo)
+    expect(opciones.body && JSON.parse(opciones.body)).toEqual(body)
   })
 })

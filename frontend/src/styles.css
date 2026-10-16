@@ -133,6 +133,67 @@ a { color: var(--color-primario); }
   outline-offset: 1px;
 }
 
+.btn-block { width: 100%; }
+
+/* Usuario logueado en la barra superior */
+
+.usuario { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.usuario .rol { opacity: 0.8; }
+
+.btn-salir {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 6px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.btn-salir:hover { background: rgba(255, 255, 255, 0.18); }
+
+/* Pantallas de login, registro y recuperar contraseña: columna angosta centrada */
+
+.auth { max-width: 420px; margin: 0 auto; }
+.auth .card { margin-top: 0; }
+
+.links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+/* Mensajes */
+
+.alert {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: var(--radio);
+  font-weight: 600;
+}
+
+.alert-error { background: #fbeceb; color: var(--color-error); }
+.alert-ok { background: #e7f4f2; color: var(--color-ok); }
+
+/* Reglas de la contraseña, se tildan mientras se escribe */
+
+.reglas { list-style: none; margin: 4px 0 0; padding: 0; font-size: 14px; color: var(--color-texto-suave); }
+.reglas .cumple { color: var(--color-ok); }
+
+/* Texto solo para lectores de pantalla */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 /* Textos */
 
 .muted { color: var(--color-texto-suave); }

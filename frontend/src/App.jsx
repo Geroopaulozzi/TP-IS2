@@ -1,19 +1,36 @@
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 
 import Layout from './components/Layout.jsx'
+import RutaProtegida from './components/RutaProtegida.jsx'
+import SoloSinSesion from './components/SoloSinSesion.jsx'
 import BusquedaPage from './pages/BusquedaPage.jsx'
-import InicioPage from './pages/InicioPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import NoEncontradaPage from './pages/NoEncontradaPage.jsx'
+import RecuperarPasswordPage from './pages/RecuperarPasswordPage.jsx'
+import RegistroPage from './pages/RegistroPage.jsx'
+import RestablecerPasswordPage from './pages/RestablecerPasswordPage.jsx'
+import VerificarMailPage from './pages/VerificarMailPage.jsx'
 
-// Una ruta por pantalla. Las pantallas nuevas se agregan acá.
+// Una ruta por pantalla. Las pantallas nuevas se agregan acá:
+// las que necesitan sesión, dentro de <RutaProtegida>.
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<InicioPage />} />
-        <Route path="login" element={<LoginPage />} />
-        <Route path="buscar" element={<BusquedaPage />} />
+        <Route element={<SoloSinSesion />}>
+          <Route path="login" element={<LoginPage />} />
+          <Route path="registro" element={<RegistroPage />} />
+        </Route>
+        {/* Se abren desde los links de los mails, con o sin sesión */}
+        <Route path="verificar-mail" element={<VerificarMailPage />} />
+        <Route path="recuperar-password" element={<RecuperarPasswordPage />} />
+        <Route path="restablecer-password" element={<RestablecerPasswordPage />} />
+
+        <Route element={<RutaProtegida />}>
+          {/* La primera pantalla después de entrar es la búsqueda (HU-01) */}
+          <Route index element={<Navigate to="/buscar" replace />} />
+          <Route path="buscar" element={<BusquedaPage />} />
+        </Route>
         <Route path="*" element={<NoEncontradaPage />} />
       </Route>
     </Routes>

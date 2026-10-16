@@ -2,6 +2,7 @@
 // Las rutas empiezan con /api y el proxy de Vite las manda a http://localhost:8010.
 
 const BASE_URL = '/api'
+const CLAVE_TOKEN = 'reserva.token'
 
 export class ApiError extends Error {
   constructor(status, detail) {
@@ -11,14 +12,49 @@ export class ApiError extends Error {
   }
 }
 
+// Token de la sesión. Se guarda en localStorage para que la sesión siga al recargar la página.
+// El navegador puede bloquear localStorage (modo privado estricto): en ese caso no se recuerda.
+export function getToken() {
+  try {
+    return localStorage.getItem(CLAVE_TOKEN)
+  } catch {
+    return null
+  }
+}
+
+export function setToken(token) {
+  try {
+    localStorage.setItem(CLAVE_TOKEN, token)
+  } catch {
+    // sin localStorage la sesión dura hasta recargar
+  }
+}
+
+export function borrarToken() {
+  try {
+    localStorage.removeItem(CLAVE_TOKEN)
+  } catch {
+    // nada que borrar
+  }
+}
+
+// La sesión (src/context/SesionContext.jsx) se entera por acá cuando el backend
+// rechaza el token (venció o se cerró en otro lado) y vuelve al login.
+let alPerderSesion = () => {}
+
+export function onSesionPerdida(callback) {
+  alPerderSesion = callback
+}
+
 export async function apiFetch(path, { method = 'GET', body, headers = {} } = {}) {
-  // S2-05: acá se agrega el header Authorization con el token de la sesión
+  const token = getToken()
   let response
   try {
     response = await fetch(`${BASE_URL}${path}`, {
       method,
       headers: {
         ...(body !== undefined && { 'Content-Type': 'application/json' }),
+        ...(token && { Authorization: `Bearer ${token}` }),
         ...headers,
       },
       body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -29,12 +65,50 @@ export async function apiFetch(path, { method = 'GET', body, headers = {} } = {}
 
   const data = response.status === 204 ? null : await response.json().catch(() => null)
   if (!response.ok) {
+    if (response.status === 401 && token) {
+      borrarToken()
+      alPerderSesion()
+    }
     // FastAPI devuelve los errores como { "detail": ... }
     throw new ApiError(response.status, data?.detail ?? `Error ${response.status}`)
   }
   return data
 }
 
-export function getHealth() {
-  return apiFetch('/health')
+// Sesión (HU-01, HU-02)
+
+export function login(username, password) {
+  return apiFetch('/auth/login', { method: 'POST', body: { username, password } })
+}
+
+export function logout() {
+  return apiFetch('/auth/logout', { method: 'POST' })
+}
+
+export function getSesion() {
+  return apiFetch('/auth/me')
+}
+
+// Registro y verificación del mail (HU-15)
+
+export function registrar(datos) {
+  return apiFetch('/auth/registro', { method: 'POST', body: datos })
+}
+
+export function verificarMail(token) {
+  return apiFetch('/auth/verificar-mail', { method: 'POST', body: { token } })
+}
+
+export function reenviarVerificacion(email) {
+  return apiFetch('/auth/reenviar-verificacion', { method: 'POST', body: { email } })
+}
+
+// Recuperar la contraseña (HU-16)
+
+export function recuperarPassword(email) {
+  return apiFetch('/auth/recuperar-password', { method: 'POST', body: { email } })
+}
+
+export function restablecerPassword(token, password) {
+  return apiFetch('/auth/restablecer-password', { method: 'POST', body: { token, password } })
 }

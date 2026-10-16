@@ -63,7 +63,12 @@ Con esta comparación estricta, una reserva de 8 a 10 y otra de 10 a 12 no se so
 - **CSS común con variables, sin librerías.** No hay nada nuevo que aprender. Lo responsive (RNF3) se resuelve con estilos pensados primero para celular (*mobile first*) y `@media` para pantallas grandes.
 - **React Router** para pasar de una pantalla a otra (login, búsqueda, reservas) sin recargar la página.
 - **Proxy de Vite en lugar de CORS.** El frontend llama a `/api/...` y Vite lo reenvía al backend en el 8010. Para el navegador es todo el mismo sitio, así que el backend no necesita configurar CORS.
-- **Un solo cliente de API** (`src/services/api.js`). Así el manejo de errores y, más adelante, el token de la sesión (S2-05) se resuelven en un solo lugar.
+- **Un solo cliente de API** (`src/services/api.js`). Así el manejo de errores y el token de la sesión se resuelven en un solo lugar.
+- **Token en `localStorage`.** La sesión sigue al recargar la página o abrir otra pestaña. El cliente de la API lo manda en cada llamada y, si el backend responde 401 (sesión vencida o cerrada), lo borra y la app vuelve al login.
+- **Sesión en un contexto de React** (`SesionContext`), así cualquier pantalla sabe quién está logueado y qué puede hacer sin pasar datos de pantalla en pantalla. Las rutas que necesitan sesión van dentro de `RutaProtegida`, que manda al login y después vuelve a la pantalla que se quería abrir.
+- **Las pantallas preguntan por permisos, no por roles** (`permisos.tipos_reservables`, etc., que manda el backend). Las reglas de qué puede hacer cada rol quedan en un solo lugar.
+- **Reglas de contraseña repetidas en el frontend**, solo para tildarlas mientras se escribe. Quien decide es el backend. Para que no se separen, los tests de las dos listas usan los mismos casos.
+- **Sin pantalla de inicio.** Como en el wireframe, al entrar se va directo a la búsqueda. Si el backend no está levantado, el login lo avisa ("No se pudo conectar con el servidor").
 
 ## Tests
 

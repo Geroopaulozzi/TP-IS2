@@ -21,7 +21,8 @@ npm run dev
 
 - App: http://localhost:5173
 - Los cambios en el código se ven al instante, sin recargar.
-- En la pantalla de inicio, "Estado del sistema" dice si el frontend llega al backend. Si dice que no se pudo conectar, revisá que el backend esté levantado.
+- Sin sesión, la app manda al login. Los usuarios de prueba están en el [README principal](../README.md#usuarios-de-prueba).
+- Si al ingresar dice "No se pudo conectar con el servidor", revisá que el backend esté levantado.
 
 El frontend espera el backend en `http://localhost:8010`. **Si ese puerto está ocupado** por otro programa, levantá el backend en otro puerto y decile al frontend dónde está:
 
@@ -44,9 +45,27 @@ Los tests usan **Vitest** y no necesitan el backend levantado: el backend se sim
 
 - [`tests/api.test.js`](tests/api.test.js): el cliente de la API. Que llame a `/api/...`, que mande el body como JSON y que convierta los errores del backend (y el caso de backend apagado) en un `ApiError`.
 - [`tests/proxy.test.js`](tests/proxy.test.js): que el proxy apunte al backend en el puerto 8010 y saque el `/api` de la ruta.
-- [`tests/pantallas.test.jsx`](tests/pantallas.test.jsx): las rutas y la pantalla de inicio (servidor conectado y sin conexión).
+- [`tests/pantallas.test.jsx`](tests/pantallas.test.jsx): rutas protegidas (sin sesión, al login), sesión guardada y barra superior.
+- [`tests/login.test.jsx`](tests/login.test.jsx): iniciar y cerrar sesión, mensajes de error, mail sin verificar.
+- [`tests/registro.test.jsx`](tests/registro.test.jsx) y [`tests/mails.test.jsx`](tests/mails.test.jsx): registro, verificar el mail, recuperar y restablecer la contraseña.
+- [`tests/password.test.js`](tests/password.test.js): las reglas de contraseña, con los mismos casos que el backend.
 
-Para testear una pantalla: renderizarla dentro de un `MemoryRouter`, buscar los elementos como los ve el usuario (`screen.getByRole`, `getByText`) y simular el backend con `vi.stubGlobal('fetch', ...)`. Ver `pantallas.test.jsx` como ejemplo.
+Para testear una pantalla se usan los helpers de [`tests/helpers.jsx`](tests/helpers.jsx):
+
+```jsx
+import { DOCENTE, conSesion, mockApi, mostrar } from './helpers.jsx'
+
+// Simula el backend: cada ruta con su respuesta. Lo que no está responde 404.
+const fetchFalso = mockApi({
+  ...conSesion(),                                   // /auth/me y /auth/logout de un docente logueado
+  'GET /espacios': { json: [{ id: 1, nombre: 'Aula 101' }] },
+  'POST /reservas': { status: 409, json: { detail: 'Se solapa con otra reserva' } },
+})
+mostrar('/buscar', { token: DOCENTE.token })        // la app completa, con sesión iniciada
+expect(await screen.findByText('Aula 101')).toBeInTheDocument()
+```
+
+Los elementos se buscan como los ve el usuario (`getByRole`, `getByLabelText`, `getByText`) y las acciones se simulan con `userEvent` (escribir, hacer clic).
 
 La otra mitad de la conexión, que el backend responda en `/health`, la prueba el backend en [`tests/test_health.py`](../backend/tests/test_health.py).
 
@@ -59,10 +78,16 @@ src/
 ├── main.jsx          # Punto de entrada: monta la app con el router
 ├── App.jsx           # Rutas: qué pantalla se ve en cada dirección
 ├── styles.css        # Estilos base de toda la app
-├── components/       # Piezas reutilizables (Layout = barra superior + contenido)
-├── pages/            # Una pantalla por archivo (InicioPage, LoginPage, BusquedaPage...)
+├── components/       # Piezas reutilizables
+│   ├── Layout.jsx          # Barra superior (con el usuario y "Salir") + contenido
+│   ├── RutaProtegida.jsx   # Sin sesión, manda al login
+│   └── SoloSinSesion.jsx   # Login y registro: con sesión, manda a la búsqueda
+├── context/
+│   └── SesionContext.jsx   # Quién está logueado y sus permisos (useSesion)
+├── pages/            # Una pantalla por archivo (LoginPage, RegistroPage, BusquedaPage...)
 └── services/
-    └── api.js        # Cliente de la API: todas las llamadas al backend pasan por acá
+    ├── api.js        # Cliente de la API: todas las llamadas al backend pasan por acá
+    └── password.js   # Reglas de contraseña, para mostrarlas mientras se escribe
 tests/                # Tests con Vitest
 ```
 
@@ -71,10 +96,25 @@ tests/                # Tests con Vitest
 Los bocetos de cada pantalla, con lo que tiene que mostrar en PC y en celular, están en [`docs/wireframes.html`](../docs/wireframes.html) (abrir en el navegador).
 
 1. Crear `src/pages/MiPantallaPage.jsx`.
-2. Agregar la ruta en [`src/App.jsx`](src/App.jsx): `<Route path="mi-ruta" element={<MiPantallaPage />} />`.
+2. Agregar la ruta en [`src/App.jsx`](src/App.jsx): `<Route path="mi-ruta" element={<MiPantallaPage />} />`. Si necesita sesión (casi todas), va **dentro** de `<RutaProtegida>`.
 3. Si va en la barra superior, agregar el link en [`src/components/Layout.jsx`](src/components/Layout.jsx).
+4. Agregar sus tests en `tests/` (ver [Tests](#tests)).
 
-Las pantallas de login (S2-05) y búsqueda (S2-06) ya tienen su archivo y su ruta, con un texto de "pendiente". Hay que reemplazar ese contenido.
+La pantalla de búsqueda (S2-06) ya tiene su archivo y su ruta, con un texto de "pendiente". Hay que reemplazar ese contenido.
+
+### Usuario logueado y permisos
+
+```jsx
+import { useSesion } from '../context/SesionContext.jsx'
+
+const { usuario, permisos } = useSesion()
+usuario.nombre, usuario.rol                 // 'docente' | 'alumno' | 'centro_estudiantes' | 'admin'
+permisos.tipos_reservables                  // ej. ['aula', 'laboratorio']
+permisos.reservas_periodicas                // true solo para docentes
+permisos.ve_todas_las_reservas              // true solo para el admin
+```
+
+Para no mostrar opciones que el rol no puede usar (HU-02), se pregunta a `permisos` y no al rol: así las reglas quedan solo en el backend.
 
 ### Llamar a la API
 
@@ -87,7 +127,7 @@ const aulas = await apiFetch('/espacios?capacidad_min=30')
 await apiFetch('/reservas', { method: 'POST', body: { espacio_id: 1, ... } })
 ```
 
-Si el backend responde con error, `apiFetch` tira un `ApiError` con `status` (401, 403, 404...) y el mensaje que mandó FastAPI. Si el backend no responde, el `status` es 0.
+El token de la sesión se manda solo. Si el backend responde con error, `apiFetch` tira un `ApiError` con `status` (401, 403, 404...) y el mensaje que mandó FastAPI, listo para mostrar (`error.message`). Si el backend no responde, el `status` es 0. Si responde 401 porque la sesión venció, además se cierra la sesión y la app vuelve al login.
 
 ### Estilos
 
@@ -98,6 +138,9 @@ Si el backend responde con error, `apiFetch` tira un `ApiError` con `status` (40
 | `card` | Recuadro blanco con borde |
 | `btn` | Botón (sirve en `<button>` y en `<Link>`) |
 | `field` | Campo de formulario: envuelve un `<label>` y su `<input>` o `<select>` |
+| `btn-block` | Botón a todo el ancho |
+| `alert alert-error`, `alert alert-ok` | Mensaje destacado de error (rojo) o de éxito (verde) |
+| `auth` | Columna angosta centrada (login, registro) |
 | `muted`, `ok`, `error` | Texto gris, verde (éxito) o rojo (error) |
 
 Los colores y medidas están en variables al principio del archivo. Si una pantalla necesita estilos propios, van en un `.css` con el mismo nombre que la pantalla, importado desde ella.
