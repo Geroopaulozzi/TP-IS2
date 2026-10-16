@@ -77,6 +77,9 @@ Con esta comparación estricta, una reserva de 8 a 10 y otra de 10 a 12 no se so
 - **Sesión en un contexto de React** (`SesionContext`), así cualquier pantalla sabe quién está logueado y qué puede hacer sin pasar datos de pantalla en pantalla. Las rutas que necesitan sesión van dentro de `RutaProtegida`, que manda al login y después vuelve a la pantalla que se quería abrir.
 - **Las pantallas preguntan por permisos, no por roles** (`permisos.tipos_reservables`, etc., que manda el backend). Las reglas de qué puede hacer cada rol quedan en un solo lugar.
 - **Reglas de contraseña repetidas en el frontend**, solo para tildarlas mientras se escribe. Quien decide es el backend. Para que no se separen, los tests de las dos listas usan los mismos casos.
+- **La búsqueda vive en la URL** (`/buscar?fecha=...&hora_inicio=...`). Al volver de una reserva, recargar o compartir el link, se ven los mismos resultados.
+- **Los horarios se eligen de una lista** de 8:00 a 23:00 cada 30 minutos, como dice el wireframe, así no se pueden cargar horarios inválidos. La fecha, la hora de fin y lo que ya pasó se validan antes de buscar y se marca el campo con el error. El backend vuelve a validar todo.
+- **En el celular los filtros opcionales se pliegan** en "Más filtros (n)", con la cantidad de filtros activos. En PC están siempre a la vista.
 - **Sin pantalla de inicio.** Como en el wireframe, al entrar se va directo a la búsqueda. Si el backend no está levantado, el login lo avisa ("No se pudo conectar con el servidor").
 
 ## Tests

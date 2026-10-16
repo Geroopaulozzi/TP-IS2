@@ -112,3 +112,23 @@ export function recuperarPassword(email) {
 export function restablecerPassword(token, password) {
   return apiFetch('/auth/restablecer-password', { method: 'POST', body: { token, password } })
 }
+
+// Búsqueda (HU-03, HU-04)
+
+// filtros: { fecha, hora_inicio, hora_fin, capacidad_min?, sede_id?, tipo?, equipamiento?: [ids] }
+export function buscarEspacios(filtros) {
+  const params = new URLSearchParams()
+  for (const [clave, valor] of Object.entries(filtros)) {
+    if (Array.isArray(valor)) valor.forEach((v) => params.append(clave, v))
+    else if (valor !== '' && valor !== null && valor !== undefined) params.append(clave, valor)
+  }
+  return apiFetch(`/espacios/disponibles?${params}`)
+}
+
+export function getSedes() {
+  return apiFetch('/sedes')
+}
+
+export function getEquipamiento() {
+  return apiFetch('/equipamiento')
+}

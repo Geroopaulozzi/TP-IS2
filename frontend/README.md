@@ -49,6 +49,7 @@ Los tests usan **Vitest** y no necesitan el backend levantado: el backend se sim
 - [`tests/login.test.jsx`](tests/login.test.jsx): iniciar y cerrar sesión, mensajes de error, mail sin verificar.
 - [`tests/registro.test.jsx`](tests/registro.test.jsx) y [`tests/mails.test.jsx`](tests/mails.test.jsx): registro, verificar el mail, recuperar y restablecer la contraseña.
 - [`tests/password.test.js`](tests/password.test.js): las reglas de contraseña, con los mismos casos que el backend.
+- [`tests/busqueda.test.jsx`](tests/busqueda.test.jsx) y [`tests/horarios.test.js`](tests/horarios.test.js): la pantalla de búsqueda (validación, filtros, resultados) y los horarios de 8 a 23.
 
 Para testear una pantalla se usan los helpers de [`tests/helpers.jsx`](tests/helpers.jsx):
 
@@ -65,7 +66,14 @@ mostrar('/buscar', { token: DOCENTE.token })        // la app completa, con sesi
 expect(await screen.findByText('Aula 101')).toBeInTheDocument()
 ```
 
-Los elementos se buscan como los ve el usuario (`getByRole`, `getByLabelText`, `getByText`) y las acciones se simulan con `userEvent` (escribir, hacer clic).
+Los elementos se buscan como los ve el usuario (`getByRole`, `getByLabelText`, `getByText`) y las acciones se simulan con `userEvent` (escribir, hacer clic). Con `parametrosDe(fetchFalso, '/espacios/disponibles')` se revisa qué parámetros se le mandaron al backend.
+
+Si el test depende del día de hoy, fijá la fecha solo para ese archivo (ver `busqueda.test.jsx`):
+
+```js
+vi.useFakeTimers({ toFake: ['Date'] })
+vi.setSystemTime(new Date(2026, 10, 2, 9, 0))   // lunes 2/11/2026, 9:00
+```
 
 La otra mitad de la conexión, que el backend responda en `/health`, la prueba el backend en [`tests/test_health.py`](../backend/tests/test_health.py).
 
@@ -87,6 +95,8 @@ src/
 ├── pages/            # Una pantalla por archivo (LoginPage, RegistroPage, BusquedaPage...)
 └── services/
     ├── api.js        # Cliente de la API: todas las llamadas al backend pasan por acá
+    ├── espacios.js   # Nombres para mostrar de los tipos de espacio
+    ├── horarios.js   # Horarios de 8 a 23 cada 30 min y formato de fechas
     └── password.js   # Reglas de contraseña, para mostrarlas mientras se escribe
 tests/                # Tests con Vitest
 ```
@@ -100,7 +110,7 @@ Los bocetos de cada pantalla, con lo que tiene que mostrar en PC y en celular, e
 3. Si va en la barra superior, agregar el link en [`src/components/Layout.jsx`](src/components/Layout.jsx).
 4. Agregar sus tests en `tests/` (ver [Tests](#tests)).
 
-La pantalla de búsqueda (S2-06) ya tiene su archivo y su ruta, con un texto de "pendiente". Hay que reemplazar ese contenido.
+El botón "Reservar" de la búsqueda lleva a `/reservar/<id del espacio>?fecha=...&hora_inicio=...&hora_fin=...`. Esa pantalla es la de nueva reserva (S3-05): hay que crear la ruta `reservar/:espacioId` y leer la fecha y el horario de la URL.
 
 ### Usuario logueado y permisos
 

@@ -136,6 +136,8 @@ describe('endpoints', () => {
     ['verificarMail', () => api.verificarMail('t'), 'POST', '/api/auth/verificar-mail', { token: 't' }],
     ['reenviarVerificacion', () => api.reenviarVerificacion('a@b.c'), 'POST', '/api/auth/reenviar-verificacion', { email: 'a@b.c' }],
     ['recuperarPassword', () => api.recuperarPassword('a@b.c'), 'POST', '/api/auth/recuperar-password', { email: 'a@b.c' }],
+    ['getSedes', () => api.getSedes(), 'GET', '/api/sedes', undefined],
+    ['getEquipamiento', () => api.getEquipamiento(), 'GET', '/api/equipamiento', undefined],
     ['restablecerPassword', () => api.restablecerPassword('t', 'X.y12345'), 'POST', '/api/auth/restablecer-password', { token: 't', password: 'X.y12345' }],
   ])('%s llama a %s', async (_, llamar, metodo, url, body) => {
     const fetchFalso = mockFetch({ json: {} })
@@ -146,5 +148,25 @@ describe('endpoints', () => {
     expect(urlLlamada).toBe(url)
     expect(opciones.method).toBe(metodo)
     expect(opciones.body && JSON.parse(opciones.body)).toEqual(body)
+  })
+})
+
+describe('buscarEspacios', () => {
+  it('arma los parámetros: repite equipamiento y omite los filtros vacíos', async () => {
+    const fetchFalso = mockFetch({ json: [] })
+
+    await api.buscarEspacios({
+      fecha: '2026-11-03',
+      hora_inicio: '10:00',
+      hora_fin: '12:00',
+      capacidad_min: '',
+      sede_id: '2',
+      tipo: null,
+      equipamiento: ['1', '2'],
+    })
+
+    expect(fetchFalso.mock.calls[0][0]).toBe(
+      '/api/espacios/disponibles?fecha=2026-11-03&hora_inicio=10%3A00&hora_fin=12%3A00&sede_id=2&equipamiento=1&equipamiento=2',
+    )
   })
 })

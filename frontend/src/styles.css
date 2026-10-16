@@ -183,6 +183,64 @@ a { color: var(--color-primario); }
 .reglas { list-style: none; margin: 4px 0 0; padding: 0; font-size: 14px; color: var(--color-texto-suave); }
 .reglas .cumple { color: var(--color-ok); }
 
+/* Error de un campo del formulario */
+
+.error-campo { color: var(--color-error); font-size: 14px; font-weight: 600; }
+.field [aria-invalid='true'] { border-color: var(--color-error); }
+
+.alert-vacio { background: var(--color-superficie); border: 1px solid var(--color-borde); color: var(--color-texto-suave); }
+
+/* Búsqueda (HU-03, HU-04, HU-13) */
+
+.busqueda-obligatorios { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.busqueda-obligatorios .field:first-child { grid-column: 1 / -1; }
+
+/* En el celular los filtros opcionales quedan plegados en "Más filtros" */
+.busqueda-opcionales { display: none; }
+.busqueda-opcionales.abierto { display: block; }
+
+.toggle-filtros {
+  display: block;
+  margin: 0 0 12px;
+  padding: 8px 0;
+  border: none;
+  background: none;
+  color: var(--color-primario);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.equipos { border: none; padding: 0; margin: 0 0 12px; }
+.equipos legend { font-weight: 600; font-size: 14px; padding: 0; margin-bottom: 4px; }
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--alto-control);
+  margin-right: 16px;
+  cursor: pointer;
+}
+
+.check input { width: 20px; height: 20px; }
+
+.resultados { list-style: none; margin: 0; padding: 0; }
+
+.resultado { display: flex; flex-direction: column; gap: 12px; }
+.resultado h3 { margin: 0; font-size: 18px; }
+.resultado p { margin: 2px 0 0; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 8px 0 0; padding: 0; }
+
+.chips li {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--color-fondo);
+  border: 1px solid var(--color-borde);
+  font-size: 13px;
+}
+
 /* Texto solo para lectores de pantalla */
 
 .sr-only {
@@ -205,4 +263,15 @@ a { color: var(--color-primario); }
 @media (min-width: 768px) {
   h1 { font-size: 32px; }
   .page { padding-top: 40px; }
+
+  /* En PC todos los filtros a la vista, en filas */
+  .busqueda-obligatorios { grid-template-columns: 2fr 1fr 1fr; }
+  .busqueda-obligatorios .field:first-child { grid-column: auto; }
+  .toggle-filtros { display: none; }
+  .busqueda-opcionales,
+  .busqueda-opcionales.abierto { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 12px; }
+  .equipos { grid-column: 1 / -1; }
+  .busqueda .btn-block { width: auto; }
+
+  .resultado { flex-direction: row; align-items: center; justify-content: space-between; }
 }

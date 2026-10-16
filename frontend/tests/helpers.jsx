@@ -13,11 +13,12 @@ export const DOCENTE = {
 
 // Simula el backend. `rutas` es { 'POST /auth/login': respuesta }, donde la respuesta es
 // { status, json } o una función que recibe el body y devuelve { status, json }.
+// La ruta se busca primero con sus parámetros (?fecha=...) y si no, sin ellos.
 // Lo que no está en `rutas` responde 404. Devuelve el fetch falso para revisar las llamadas.
 export function mockApi(rutas = {}) {
   const fetchFalso = vi.fn(async (url, { method, body }) => {
     const clave = `${method} ${url.replace(/^\/api/, '')}`
-    let respuesta = rutas[clave] ?? { status: 404, json: { detail: 'Not Found' } }
+    let respuesta = rutas[clave] ?? rutas[clave.split('?')[0]] ?? { status: 404, json: { detail: 'Not Found' } }
     if (typeof respuesta === 'function') respuesta = respuesta(body && JSON.parse(body))
     const { status = 200, json } = respuesta
     return new Response(json === undefined ? null : JSON.stringify(json), { status })
@@ -44,4 +45,16 @@ export function conSesion(sesion = DOCENTE) {
     'GET /auth/me': { json: { usuario: sesion.usuario, permisos: sesion.permisos } },
     'POST /auth/logout': { status: 204 },
   }
+}
+
+export const ALUMNO = {
+  token: 'token-alumno',
+  usuario: { id: 2, username: 'alumno', nombre: 'Martín Pérez', email: 'alumno@reserva.local', rol: 'alumno' },
+  permisos: { tipos_reservables: ['espacio_lectura', 'sala_estudio'], reservas_periodicas: false, ve_todas_las_reservas: false },
+}
+
+// Parámetros de la última llamada a una ruta, para revisar qué se le mandó al backend
+export function parametrosDe(fetchFalso, ruta) {
+  const llamada = fetchFalso.mock.calls.filter(([url]) => url.startsWith(`/api${ruta}`)).at(-1)
+  return llamada && new URL(llamada[0], 'http://x').searchParams
 }

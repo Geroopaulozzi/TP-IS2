@@ -132,7 +132,8 @@ Más detalle de cada parte en [backend/README.md](backend/README.md) y [frontend
 | Wireframes | Listo |
 | Login, roles, registro y recuperar contraseña (backend) | Listo |
 | Pantallas de login, registro y recuperar contraseña | Listo |
-| Búsqueda (backend y pantalla) | Sprint 2 |
+| Búsqueda con filtros (backend y pantalla) | Listo |
+| Rendimiento de la búsqueda | Sprint 2 |
 | Reservas y solapamientos | Sprint 3 |
 
 El detalle por tarea y responsable está en [docs/planificacion.html](docs/planificacion.html).
