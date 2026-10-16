@@ -13,7 +13,9 @@ Todo corre en una sola computadora: no hay deploy ni servicios en la nube.
 - Python 3.10 o superior (`python3 --version`)
 - Node.js 20.19 o superior (`node --version`)
 
-## 1. Instalar (una sola vez)
+## 1. La primera vez: instalar
+
+Se hace una sola vez, desde la raíz del repo.
 
 ```bash
 # Backend
@@ -30,26 +32,19 @@ npm install
 cd ..
 ```
 
-## 2. Testear
+**Opcional, para ver los mails** (verificación de cuenta y recuperar contraseña): instalar [Mailpit](https://mailpit.axllent.org/).
 
 ```bash
-# Backend
-cd backend
-source venv/bin/activate
-pytest
-cd ..
-
-# Frontend
-cd frontend
-npm test
-cd ..
+sudo bash < <(curl -sL https://raw.githubusercontent.com/axllent/mailpit/develop/install.sh)
 ```
 
-Ninguno de los dos necesita tener nada levantado.
+Sin Mailpit todo funciona igual: los mails, con su link, aparecen en la terminal del backend.
 
-## 3. Levantar
+Listo. Seguí con el paso 2 para levantarlo.
 
-Se necesitan dos terminales abiertas al mismo tiempo.
+## 2. Todas las veces: levantar
+
+Se necesitan dos terminales abiertas al mismo tiempo (tres si usás Mailpit).
 
 **Terminal 1 · backend** (API en http://localhost:8010):
 
@@ -68,7 +63,43 @@ npm run dev
 
 Abrí http://localhost:5173 en el navegador. La pantalla de inicio dice si el frontend se conectó con el backend. En http://localhost:8010/docs se pueden probar los endpoints de la API directamente.
 
-Para cortar cualquiera de los dos: `Ctrl+C` en su terminal.
+**Terminal 3 · mails, opcional** (casilla en http://localhost:8025):
+
+```bash
+mailpit
+```
+
+Para cortar cualquiera: `Ctrl+C` en su terminal.
+
+### Usuarios de prueba
+
+Uno por rol. Se entra con el usuario o con el mail (`<usuario>@reserva.local`).
+
+| Usuario | Contraseña | Rol |
+|---|---|---|
+| `docente` | `Docente.2026` | Docente |
+| `alumno` | `Alumno.2026` | Alumno |
+| `centro` | `Centro.2026` | Centro de estudiantes |
+| `admin` | `Admin.2026` | Administrador |
+
+También se puede crear una cuenta nueva: queda como alumno y hay que verificar el mail antes de entrar.
+
+## 3. Testear
+
+```bash
+# Backend
+cd backend
+source venv/bin/activate
+pytest
+cd ..
+
+# Frontend
+cd frontend
+npm test
+cd ..
+```
+
+Ninguno de los dos necesita tener nada levantado. Antes de mergear a `main` tienen que pasar los dos.
 
 ## Después de un `git pull`
 
@@ -90,7 +121,8 @@ Más detalle de cada parte en [backend/README.md](backend/README.md) y [frontend
 | Modelo de datos y datos de prueba | Listo |
 | Proyecto del frontend (React + Vite) | Listo |
 | Wireframes | Listo |
-| Login, roles y búsqueda | Sprint 2 |
+| Login, roles, registro y recuperar contraseña (backend) | Listo |
+| Pantallas de login y registro, búsqueda | Sprint 2 |
 | Reservas y solapamientos | Sprint 3 |
 
 El detalle por tarea y responsable está en [docs/planificacion.html](docs/planificacion.html).

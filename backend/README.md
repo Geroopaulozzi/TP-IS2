@@ -2,7 +2,7 @@
 
 API REST con **Python + FastAPI**. Base de datos **local** (SQLite vía SQLAlchemy), sin servicios en la nube.
 
-## Setup
+## La primera vez: instalar
 
 Se hace una sola vez. Requiere Python 3.10 o superior.
 
@@ -14,13 +14,15 @@ pip install -r requirements.txt
 python -m app.db.seed
 ```
 
-Cada vez que abras una terminal nueva, activá el entorno con `source venv/bin/activate` antes de correr cualquier comando.
-
-## Correr en desarrollo
+## Todas las veces: levantar
 
 ```bash
+cd backend
+source venv/bin/activate
 uvicorn app.main:app --reload --port 8010
 ```
+
+El `source venv/bin/activate` va cada vez que abrís una terminal nueva, antes de cualquier comando del backend (`uvicorn`, `pytest`, el seed).
 
 El backend corre en el puerto **8010**. El frontend lo espera ahí, así que no te olvides del `--port 8010`.
 

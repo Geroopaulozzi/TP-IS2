@@ -2,7 +2,7 @@
 
 App web con **React + Vite**, en **JavaScript** y con **CSS común**.
 
-## Setup
+## La primera vez: instalar
 
 Se hace una sola vez. Requiere **Node.js 20.19 o superior** (`node --version` para ver cuál tenés).
 
@@ -11,7 +11,7 @@ cd frontend
 npm install
 ```
 
-## Correr en desarrollo
+## Todas las veces: levantar
 
 Primero levantá el backend en otra terminal (ver [backend/README.md](../backend/README.md)). Después:
 
