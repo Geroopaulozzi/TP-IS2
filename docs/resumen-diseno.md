@@ -17,11 +17,19 @@ Qué fuimos decidiendo y por qué. Cuando se tome una decisión nueva, se agrega
 - **Sin migraciones (Alembic).** Las tablas se crean al levantar la app con `create_all`, y si cambian se recrean con el script de datos de prueba. Para una demo local alcanza, y nos ahorra una herramienta más.
 - **Datos de prueba en un script** (`python -m app.db.seed`) que recrea la base desde cero, así todos tenemos los mismos datos y la demo es reproducible.
 
+## Login y permisos
+
+- **Token de sesión guardado en la base, no JWT.** Al iniciar sesión se crea una fila en `sesiones` con un token al azar que vence a las 8 horas. Cerrar sesión borra la fila, así el token deja de servir en el momento (HU-01). Con JWT habría que esperar a que venza o armar una lista negra. Y no suma dependencias.
+- **Contraseñas con PBKDF2-SHA256** (600.000 iteraciones y sal al azar por usuario), de la biblioteca estándar de Python. Es un algoritmo recomendado para guardar contraseñas y no hay que instalar nada.
+- **Mensaje de error genérico.** Si falla el login, la API responde "Usuario o contraseña incorrectos" sin decir cuál falló, y tarda lo mismo exista o no el usuario.
+- **401 y 403.** Sin sesión válida, 401. Con sesión pero sin el rol necesario, 403. Se resuelven con dependencias de FastAPI (`get_usuario_actual` y `requiere_rol`) que se agregan a cada endpoint.
+- **Los permisos de cada rol están en un solo lugar** (`app/services/permisos.py`). El login y `/auth/me` los devuelven, así el frontend no repite las reglas y solo muestra las opciones que el rol puede usar.
+
 ## Modelo de datos
 
 El diagrama está en [modelo-datos.md](modelo-datos.md).
 
-- **Cinco entidades:** sede, espacio, equipamiento, usuario y reserva.
+- **Cinco entidades:** sede, espacio, equipamiento, usuario y reserva. Además está la tabla `sesiones` del login, que no es parte del dominio.
 - **Tipo de espacio, rol y estado de reserva son `enum`** (columnas con valores fijos) y no tablas aparte, porque no cambian durante el uso y así las consultas son más simples.
 - **El equipamiento sí es una tabla**, con relación muchos a muchos (`espacio_equipamiento`), porque un espacio puede tener varios equipos y la búsqueda filtra por "tiene todos estos" (HU-04).
 - **La reserva guarda `fecha`, `hora_inicio` y `hora_fin` por separado.** Las reservas no cruzan la medianoche (horario de 8 a 23), y la búsqueda filtra por fecha.

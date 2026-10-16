@@ -11,7 +11,7 @@ class Usuario(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     username: Mapped[str] = mapped_column(String(50), unique=True)
     nombre: Mapped[str] = mapped_column(String(100))
-    # Nunca la contraseña en texto plano: el hash lo genera el login (S2-01)
+    # Nunca la contraseña en texto plano: el hash se genera con app.core.seguridad
     password_hash: Mapped[str] = mapped_column(String(255))
     rol: Mapped[Rol] = mapped_column(Enum(Rol))
 

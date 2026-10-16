@@ -1,25 +1,11 @@
 from datetime import date, time
 
 import pytest
-from sqlalchemy import create_engine, select
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
-from sqlalchemy.pool import StaticPool
 
-from app.db.database import Base
-from app.db.seed import ESPACIOS, SEDES, cargar_datos
+from app.db.seed import ESPACIOS, SEDES, USUARIOS, cargar_datos
 from app.models import Espacio, EstadoReserva, Reserva, Rol, Sede, Usuario
-
-
-@pytest.fixture
-def db():
-    # Base en memoria: cada test arranca con una base vacía y no toca reserva.db
-    engine = create_engine(
-        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
-    )
-    Base.metadata.create_all(bind=engine)
-    with Session(engine) as session:
-        yield session
 
 
 def test_seed_carga_sedes_y_espacios(db):
@@ -35,6 +21,13 @@ def test_seed_asigna_equipamiento(db):
     lab = db.scalars(select(Espacio).where(Espacio.nombre == "Laboratorio de Computación 1")).one()
     assert {e.nombre for e in lab.equipamiento} == {"Proyector", "PCs"}
     assert lab.sede.nombre == "Paseo Colón"
+
+
+def test_seed_carga_un_usuario_por_rol(db):
+    cargar_datos(db)
+
+    assert {u.rol for u in db.scalars(select(Usuario))} == set(Rol)
+    assert db.query(Usuario).count() == len(USUARIOS)
 
 
 def test_reserva_nueva_queda_confirmada(db):

@@ -1,0 +1,23 @@
+"""Qué puede hacer cada rol (reglas generales del backlog, HU-02)."""
+
+from app.models.enums import Rol, TipoEspacio
+
+TIPOS_RESERVABLES: dict[Rol, frozenset[TipoEspacio]] = {
+    Rol.DOCENTE: frozenset({TipoEspacio.AULA, TipoEspacio.LABORATORIO}),
+    Rol.ALUMNO: frozenset({TipoEspacio.SALA_ESTUDIO, TipoEspacio.ESPACIO_LECTURA}),
+    Rol.CENTRO_ESTUDIANTES: frozenset({TipoEspacio.SALA_ESTUDIO, TipoEspacio.ESPACIO_LECTURA}),
+    Rol.ADMIN: frozenset(TipoEspacio),
+}
+
+
+def puede_reservar(rol: Rol, tipo: TipoEspacio) -> bool:
+    return tipo in TIPOS_RESERVABLES[rol]
+
+
+def puede_reservar_periodicas(rol: Rol) -> bool:
+    return rol == Rol.DOCENTE
+
+
+def ve_todas_las_reservas(rol: Rol) -> bool:
+    """El administrador ve y cancela las reservas de todos; el resto, solo las suyas."""
+    return rol == Rol.ADMIN

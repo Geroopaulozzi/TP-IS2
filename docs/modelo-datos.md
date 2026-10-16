@@ -10,6 +10,7 @@ erDiagram
     ESPACIO }o--o{ EQUIPAMIENTO : "cuenta con"
     ESPACIO ||--o{ RESERVA : "se reserva en"
     USUARIO ||--o{ RESERVA : hace
+    USUARIO ||--o{ SESION : inicia
 
     SEDE {
         int id PK
@@ -44,9 +45,16 @@ erDiagram
         string catedra "solo docentes, opcional"
         enum estado "confirmada | cancelada"
     }
+    SESION {
+        string token PK "al azar"
+        int usuario_id FK
+        datetime expira_en "8 horas después del login"
+    }
 ```
 
 La relación entre espacio y equipamiento es muchos a muchos y se guarda en la tabla intermedia `espacio_equipamiento` (`espacio_id`, `equipamiento_id`).
+
+`SESION` no es parte del dominio: guarda las sesiones iniciadas para el login. Cerrar sesión borra la fila.
 
 ## Decisiones
 
@@ -54,4 +62,4 @@ Por qué está armado así (enums, equipamiento, cancelación, índices, regla d
 
 ## Datos de prueba
 
-El script [`backend/app/db/seed.py`](../backend/app/db/seed.py) borra la base local y la carga con 3 sedes, 20 espacios de los cuatro tipos y su equipamiento. Ver el [README del backend](../backend/README.md) para correrlo. Los usuarios de prueba por rol se agregan con S2-02.
+El script [`backend/app/db/seed.py`](../backend/app/db/seed.py) borra la base local y la carga con 3 sedes, 20 espacios de los cuatro tipos con su equipamiento y un usuario por rol. Ver el [README del backend](../backend/README.md) para correrlo y para las credenciales.

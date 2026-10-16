@@ -8,8 +8,9 @@ Borra la base local y la vuelve a crear desde cero, así todos tenemos los mismo
 
 from sqlalchemy.orm import Session
 
+from app.core.seguridad import hashear_password
 from app.db.database import Base, SessionLocal, engine
-from app.models import Equipamiento, Espacio, Sede, TipoEspacio
+from app.models import Equipamiento, Espacio, Rol, Sede, TipoEspacio, Usuario
 
 SEDES = ["Paseo Colón", "Las Heras", "Ciudad Universitaria"]
 
@@ -39,6 +40,15 @@ ESPACIOS = [
     ("Ciudad Universitaria", "Sala de estudio grupal", TipoEspacio.SALA_ESTUDIO, 12, ["Proyector", "PCs"]),
 ]
 
+# Un usuario por rol para la demo (username, contraseña, nombre, rol).
+# Las credenciales están también en el README del backend.
+USUARIOS = [
+    ("docente", "docente123", "Laura Gómez", Rol.DOCENTE),
+    ("alumno", "alumno123", "Martín Pérez", Rol.ALUMNO),
+    ("centro", "centro123", "Centro de Estudiantes", Rol.CENTRO_ESTUDIANTES),
+    ("admin", "admin123", "Administración", Rol.ADMIN),
+]
+
 
 def cargar_datos(db: Session) -> None:
     sedes = {nombre: Sede(nombre=nombre) for nombre in SEDES}
@@ -55,6 +65,16 @@ def cargar_datos(db: Session) -> None:
                 equipamiento=[equipamiento[e] for e in equipos],
             )
         )
+
+    for username, password, nombre, rol in USUARIOS:
+        db.add(
+            Usuario(
+                username=username,
+                nombre=nombre,
+                password_hash=hashear_password(password),
+                rol=rol,
+            )
+        )
     db.commit()
 
 
@@ -63,7 +83,7 @@ def main() -> None:
     Base.metadata.create_all(bind=engine)
     with SessionLocal() as db:
         cargar_datos(db)
-    print(f"Base cargada: {len(SEDES)} sedes, {len(ESPACIOS)} espacios.")
+    print(f"Base cargada: {len(SEDES)} sedes, {len(ESPACIOS)} espacios, {len(USUARIOS)} usuarios.")
 
 
 if __name__ == "__main__":
