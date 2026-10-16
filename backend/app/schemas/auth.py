@@ -24,6 +24,11 @@ class EmailIn(BaseModel):
     email: str
 
 
+class RestablecerIn(BaseModel):
+    token: str
+    password: str
+
+
 class MensajeOut(BaseModel):
     mensaje: str
 

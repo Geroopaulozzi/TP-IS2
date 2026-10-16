@@ -2,7 +2,7 @@ import re
 from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import or_, select
+from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_sesion_actual, get_usuario_actual
@@ -22,6 +22,7 @@ from app.schemas.auth import (
     MensajeOut,
     PermisosOut,
     RegistroIn,
+    RestablecerIn,
     SesionOut,
     TokenIn,
     UsuarioOut,
@@ -41,6 +42,7 @@ PATRON_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 PATRON_USERNAME = re.compile(r"^[A-Za-z0-9._-]{3,50}$")
 
 MENSAJE_REENVIO = "Si hay una cuenta sin verificar con ese mail, te mandamos el link de nuevo."
+MENSAJE_RECUPERAR = "Si hay una cuenta con ese mail, te mandamos un link para elegir una contraseña nueva."
 
 
 def armar_sesion(usuario: Usuario) -> dict:
@@ -168,3 +170,40 @@ def reenviar_verificacion(datos: EmailIn, db: Session = Depends(get_db)):
         enviar_mail_verificacion(db, usuario)
         db.commit()
     return {"mensaje": MENSAJE_REENVIO}
+
+
+@router.post("/recuperar-password", response_model=MensajeOut, status_code=status.HTTP_202_ACCEPTED)
+def recuperar_password(datos: EmailIn, db: Session = Depends(get_db)):
+    usuario = db.scalars(select(Usuario).where(Usuario.email == datos.email.strip().lower())).first()
+    # Mismo mensaje haya o no cuenta, para no revelar qué mails están registrados (HU-16)
+    if usuario:
+        token = tokens_mail.crear(db, usuario, TipoTokenMail.RESTABLECER)
+        mail.enviar(
+            usuario.email,
+            "Elegí una contraseña nueva para Proyecto Reserva",
+            f"Hola {usuario.nombre}:\n\n"
+            f"Para elegir una contraseña nueva entrá a este link (vence en 1 hora):\n"
+            f"{FRONTEND_URL}/restablecer-password?token={token}\n\n"
+            "Si no lo pediste, ignorá este mail: tu contraseña sigue siendo la misma.",
+        )
+        db.commit()
+    return {"mensaje": MENSAJE_RECUPERAR}
+
+
+@router.post("/restablecer-password", response_model=MensajeOut)
+def restablecer_password(datos: RestablecerIn, db: Session = Depends(get_db)):
+    # Primero las reglas, así una contraseña inválida no gasta el link
+    validar_password_nueva(datos.password)
+    usuario = tokens_mail.usar(db, datos.token, TipoTokenMail.RESTABLECER)
+    if usuario is None:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "El link no es válido o ya venció. Pedí uno nuevo desde la pantalla de login.",
+        )
+    usuario.password_hash = hashear_password(datos.password)
+    # Abrir el link prueba que el mail es suyo
+    usuario.email_verificado = True
+    # Se cierran todas las sesiones abiertas, por si alguien más tenía acceso
+    db.execute(delete(Sesion).where(Sesion.usuario_id == usuario.id))
+    db.commit()
+    return {"mensaje": "Listo, tu contraseña cambió. Ya podés iniciar sesión con la nueva."}

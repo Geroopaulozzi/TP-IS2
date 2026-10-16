@@ -26,6 +26,7 @@ Qué fuimos decidiendo y por qué. Cuando se tome una decisión nueva, se agrega
 - **Verificación del mail obligatoria.** Hasta abrir el link del mail no se puede iniciar sesión. El link vence a las 24 horas y sirve una vez.
 - **Links de un solo uso guardados como hash** (tabla `tokens_mail`). Como con las contraseñas, quien lea la base no puede usar los links. Sirven para verificar el mail y para restablecer la contraseña.
 - **Mails en local con Mailpit, o en la consola.** No se mandan mails reales. Mailpit los atrapa y los muestra en http://localhost:8025, que queda bien para la demo. Si no está instalado, el backend escribe el mail en la consola, así nadie del equipo queda trabado.
+- **Recuperar la contraseña (HU-16).** El link vence en 1 hora. Pedirlo responde lo mismo haya o no una cuenta con ese mail. Al cambiarla se cierran todas las sesiones abiertas, y el mail queda verificado, porque abrir el link prueba que es suyo. Si la contraseña nueva no cumple las reglas, el link no se gasta.
 - **Login con usuario o mail.** El username no puede tener `@`, así nunca se confunde con un mail.
 - **Mensaje de error genérico.** Si falla el login, la API responde "Usuario o contraseña incorrectos" sin decir cuál falló, y tarda lo mismo exista o no el usuario.
 - **401 y 403.** Sin sesión válida, 401. Con sesión pero sin el rol necesario, 403. Se resuelven con dependencias de FastAPI (`get_usuario_actual` y `requiere_rol`) que se agregan a cada endpoint.

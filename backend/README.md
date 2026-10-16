@@ -31,7 +31,7 @@ El backend corre en el puerto **8010**. El frontend lo espera ahí, así que no 
 
 ## Mails (opcional)
 
-El registro manda un mail para verificar la cuenta. En local los mails no salen a internet:
+El registro manda un mail para verificar la cuenta, y "olvidé mi contraseña" manda uno con el link para elegir una nueva. En local los mails no salen a internet:
 
 - **Sin instalar nada:** el backend muestra el mail completo, con el link, en su consola. Alcanza para desarrollar.
 - **Con [Mailpit](https://mailpit.axllent.org/)** (recomendado para la demo): atrapa los mails y los muestra en una página como si fuera una casilla.
@@ -88,6 +88,13 @@ En `username` va el usuario o el mail.
 1. `POST /auth/registro` con `nombre`, `username`, `email` y `password`. Crea un **alumno** sin verificar y le manda un mail con el link de verificación.
 2. `POST /auth/verificar-mail` con el `token` del link. Recién ahí puede iniciar sesión. Antes, el login responde 403.
 3. `POST /auth/reenviar-verificacion` con el `email` manda un link nuevo.
+
+### Recuperar la contraseña
+
+1. `POST /auth/recuperar-password` con el `email`. Si hay una cuenta, le manda un mail con un link que vence en 1 hora. La respuesta es la misma haya o no cuenta.
+2. `POST /auth/restablecer-password` con el `token` del link y la `password` nueva, que tiene que cumplir las reglas. Cierra todas las sesiones abiertas de ese usuario.
+
+### Usuarios
 
 El admin ve los usuarios con `GET /usuarios` y les cambia el rol con `PATCH /usuarios/{id}/rol` (por ejemplo, `{"rol": "docente"}`).
 
