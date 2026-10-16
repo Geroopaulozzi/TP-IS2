@@ -118,6 +118,25 @@ Qué tipo de espacio puede reservar cada rol está en [`app/services/permisos.py
 
 Las contraseñas nuevas tienen que tener al menos 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial. Las reglas están en `REGLAS_PASSWORD`, en [`app/core/seguridad.py`](app/core/seguridad.py), y `errores_password()` devuelve las que faltan.
 
+## Buscar espacios libres
+
+`GET /espacios/disponibles` (con sesión iniciada) devuelve los espacios sin reservas que se pisen con la franja pedida, de menor a mayor capacidad.
+
+| Parámetro | Obligatorio | Ejemplo |
+|---|---|---|
+| `fecha` | Sí | `2026-11-03` |
+| `hora_inicio`, `hora_fin` | Sí | `10:00`, `12:00` (de 8:00 a 23:00, cada 30 minutos) |
+| `capacidad_min` | No | `30` |
+| `sede_id` | No | `1` |
+| `equipamiento` | No | `equipamiento=1&equipamiento=2`: tiene que tener **todos** |
+| `tipo` | No | `aula`, `laboratorio`, `sala_estudio` o `espacio_lectura` |
+
+Solo aparecen los tipos de espacio que el rol puede reservar: un alumno nunca ve aulas. Si falta un dato, el horario no es válido o ya pasó, responde **422** con el motivo en `detail`. Sin resultados devuelve `[]`.
+
+Las opciones de los filtros salen de `GET /sedes` y `GET /equipamiento`.
+
+La lógica está en [`app/services/disponibilidad.py`](app/services/disponibilidad.py), junto con la regla de solapamiento (`se_solapan`) que va a usar también la creación de reservas.
+
 ## Tests
 
 ```bash

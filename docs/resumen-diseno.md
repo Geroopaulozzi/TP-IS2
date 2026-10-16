@@ -56,6 +56,15 @@ inicio_A < fin_B  y  inicio_B < fin_A
 
 Con esta comparación estricta, una reserva de 8 a 10 y otra de 10 a 12 no se solapan. La lógica va en `backend/app/services/` (S3-02) y la usa también la búsqueda (S2-03).
 
+## Búsqueda
+
+- **La búsqueda filtra en la base, con una sola consulta**, sin traer todo a Python. Las reservas que se pisan se descartan con un `NOT EXISTS` y el equipamiento con "tiene todos los pedidos" (`GROUP BY` + `HAVING`). Así escala con muchas reservas (RNF2, S2-07).
+- **La regla de solapamiento está en un solo lugar** (`services/disponibilidad.py`): `se_solapan()` para Python y `reserva_que_solapa()` para SQL, con la misma comparación estricta. La búsqueda la usa ahora y la creación de reservas la va a usar en S3-02.
+- **Cada rol ve solo lo que puede reservar** (propuesta del wireframe, HU-02). Un alumno busca y le aparecen salas de estudio y espacios de lectura, nunca aulas.
+- **Resultados de menor a mayor capacidad**, así primero aparece el espacio más chico que alcanza y no se ocupa un aula grande sin necesidad.
+- **Los errores de la búsqueda vienen como texto** en `detail` (por ejemplo "La fecha y el horario ya pasaron."), así la pantalla los muestra tal cual.
+- **La hora actual sale de `disponibilidad.ahora()`**, para que los tests la puedan fijar y no dependan del día en que se corren.
+
 ## Frontend
 
 - **React + Vite.** React es lo más usado para armar pantallas con componentes reutilizables y tiene mucha documentación. Vite levanta el proyecto en segundos y recarga al instante.
