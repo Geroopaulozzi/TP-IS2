@@ -42,6 +42,7 @@ ESPACIOS = [
 
 # Un usuario por rol para la demo (username, contraseña, nombre, rol).
 # Las contraseñas cumplen las reglas de app.core.seguridad.REGLAS_PASSWORD.
+# El mail es <username>@reserva.local y ya viene verificado.
 # Las credenciales están también en el README del backend.
 USUARIOS = [
     ("docente", "Docente.2026", "Laura Gómez", Rol.DOCENTE),
@@ -72,6 +73,8 @@ def cargar_datos(db: Session) -> None:
             Usuario(
                 username=username,
                 nombre=nombre,
+                email=f"{username}@reserva.local",
+                email_verificado=True,
                 password_hash=hashear_password(password),
                 rol=rol,
             )

@@ -32,7 +32,9 @@ def test_seed_carga_un_usuario_por_rol(db):
 
 def test_reserva_nueva_queda_confirmada(db):
     cargar_datos(db)
-    usuario = Usuario(username="docente1", nombre="Docente", password_hash="x", rol=Rol.DOCENTE)
+    usuario = Usuario(
+        username="docente1", nombre="Docente", email="d1@x.com", password_hash="x", rol=Rol.DOCENTE
+    )
     espacio = db.scalars(select(Espacio)).first()
     reserva = Reserva(
         espacio=espacio,
@@ -52,7 +54,9 @@ def test_reserva_nueva_queda_confirmada(db):
 
 def test_reserva_con_fin_antes_del_inicio_falla(db):
     cargar_datos(db)
-    usuario = Usuario(username="alumno1", nombre="Alumno", password_hash="x", rol=Rol.ALUMNO)
+    usuario = Usuario(
+        username="alumno1", nombre="Alumno", email="a1@x.com", password_hash="x", rol=Rol.ALUMNO
+    )
     db.add(
         Reserva(
             espacio=db.scalars(select(Espacio)).first(),

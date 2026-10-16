@@ -4,8 +4,28 @@ from app.models.enums import Rol, TipoEspacio
 
 
 class LoginIn(BaseModel):
+    # Usuario o mail
     username: str
     password: str
+
+
+class RegistroIn(BaseModel):
+    nombre: str
+    username: str
+    email: str
+    password: str
+
+
+class TokenIn(BaseModel):
+    token: str
+
+
+class EmailIn(BaseModel):
+    email: str
+
+
+class MensajeOut(BaseModel):
+    mensaje: str
 
 
 class UsuarioOut(BaseModel):
@@ -14,6 +34,7 @@ class UsuarioOut(BaseModel):
     id: int
     username: str
     nombre: str
+    email: str
     rol: Rol
 
 

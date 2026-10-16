@@ -29,6 +29,24 @@ El backend corre en el puerto **8010**. El frontend lo espera ahí, así que no 
 - Chequeo rápido: http://localhost:8010/health tiene que responder `{"status": "ok"}`.
 - La base `reserva.db` se crea sola en `backend/` al levantar la app (está en `.gitignore`, cada uno tiene la suya).
 
+## Mails (opcional)
+
+El registro manda un mail para verificar la cuenta. En local los mails no salen a internet:
+
+- **Sin instalar nada:** el backend muestra el mail completo, con el link, en su consola. Alcanza para desarrollar.
+- **Con [Mailpit](https://mailpit.axllent.org/)** (recomendado para la demo): atrapa los mails y los muestra en una página como si fuera una casilla.
+
+  ```bash
+  # instalar (una sola vez)
+  sudo bash < <(curl -sL https://raw.githubusercontent.com/axllent/mailpit/develop/install.sh)
+  # levantar, en otra terminal
+  mailpit
+  ```
+
+  Los mails se ven en http://localhost:8025. El backend los manda a `localhost:1025`, que es el puerto por defecto de Mailpit.
+
+Si hace falta cambiar algo (otro servidor de mail o el frontend en otro puerto), están las variables `SMTP_HOST`, `SMTP_PORT` y `FRONTEND_URL` en [`.env.example`](.env.example).
+
 ## Datos de prueba
 
 ```bash
@@ -49,6 +67,8 @@ Borra las tablas de `reserva.db`, las vuelve a crear y las carga con datos de ej
   | `centro` | `Centro.2026` | Centro de estudiantes |
   | `admin` | `Admin.2026` | Administrador |
 
+  Su mail es `<usuario>@reserva.local` y ya viene verificado. Se puede iniciar sesión con el usuario o con el mail.
+
 Todavía no hay reservas de prueba.
 
 **Corrélo de nuevo cada vez que traigas cambios en los modelos.** No hay migraciones: si una tabla cambia, la base vieja queda desactualizada y la app puede fallar.
@@ -60,6 +80,16 @@ Los datos están en listas al principio de [`app/db/seed.py`](app/db/seed.py). P
 1. `POST /auth/login` con `{"username": "docente", "password": "Docente.2026"}`. Devuelve un `token`, los datos del usuario y sus permisos.
 2. En las siguientes llamadas, mandar el header `Authorization: Bearer <token>`. En Swagger (http://localhost:8010/docs) se hace con el botón **Authorize**.
 3. `GET /auth/me` devuelve el usuario logueado y sus permisos. `POST /auth/logout` cierra la sesión.
+
+En `username` va el usuario o el mail.
+
+### Registro
+
+1. `POST /auth/registro` con `nombre`, `username`, `email` y `password`. Crea un **alumno** sin verificar y le manda un mail con el link de verificación.
+2. `POST /auth/verificar-mail` con el `token` del link. Recién ahí puede iniciar sesión. Antes, el login responde 403.
+3. `POST /auth/reenviar-verificacion` con el `email` manda un link nuevo.
+
+El admin ve los usuarios con `GET /usuarios` y les cambia el rol con `PATCH /usuarios/{id}/rol` (por ejemplo, `{"rol": "docente"}`).
 
 Sin token (o con uno vencido o cerrado) la API responde **401**. Si el rol no alcanza, responde **403**.
 
@@ -88,6 +118,7 @@ pytest
 Los tests usan una base en memoria que se crea vacía en cada test, así que no tocan tu `reserva.db`. Los fixtures están en [`tests/conftest.py`](tests/conftest.py):
 
 - `db`: sesión de la base en memoria, vacía.
+- `mails`: los mails que mandó la app durante el test (no se envían de verdad). `token_del_mail(cuerpo)` saca el token del link.
 - `client`: cliente de la API conectado a esa base, con los datos de prueba ya cargados. Con `login(client, "docente")` se inicia sesión con un usuario del seed y con `auth(token)` se arma el header.
 
 ## Estructura
@@ -106,7 +137,10 @@ app/
 ├── models/       # Modelos SQLAlchemy, un archivo por tabla
 │   └── enums.py      # Tipos de espacio, roles y estados de reserva
 ├── schemas/      # Schemas Pydantic (entrada/salida de la API)
-├── services/     # Lógica de negocio (permisos.py: qué puede hacer cada rol)
+├── services/     # Lógica de negocio
+│   ├── mail.py         # Envío de mails (Mailpit o consola)
+│   ├── permisos.py     # Qué puede hacer cada rol
+│   └── tokens_mail.py  # Links de un solo uso de los mails
 └── main.py       # Punto de entrada de la app
 tests/            # Tests con pytest
 ```

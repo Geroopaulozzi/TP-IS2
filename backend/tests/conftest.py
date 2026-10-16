@@ -1,3 +1,5 @@
+import re
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -7,6 +9,7 @@ from sqlalchemy.pool import StaticPool
 from app.db.database import Base, get_db
 from app.db.seed import cargar_datos
 from app.main import app
+from app.services import mail
 
 
 @pytest.fixture
@@ -18,6 +21,19 @@ def db():
     Base.metadata.create_all(bind=engine)
     with Session(engine) as session:
         yield session
+
+
+@pytest.fixture(autouse=True)
+def mails(monkeypatch):
+    """Atrapa los mails que manda la app en vez de enviarlos. Cada uno es (destino, asunto, cuerpo)."""
+    enviados = []
+    monkeypatch.setattr(mail, "enviar", lambda *datos: enviados.append(datos))
+    return enviados
+
+
+def token_del_mail(cuerpo: str) -> str:
+    """Saca el token del link que viene en el mail."""
+    return re.search(r"token=(\S+)", cuerpo).group(1)
 
 
 @pytest.fixture

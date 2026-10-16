@@ -11,6 +11,7 @@ erDiagram
     ESPACIO ||--o{ RESERVA : "se reserva en"
     USUARIO ||--o{ RESERVA : hace
     USUARIO ||--o{ SESION : inicia
+    USUARIO ||--o{ TOKEN_MAIL : recibe
 
     SEDE {
         int id PK
@@ -31,6 +32,8 @@ erDiagram
         int id PK
         string username UK
         string nombre
+        string email UK "en minúsculas"
+        bool email_verificado
         string password_hash
         enum rol "docente | alumno | centro_estudiantes | admin"
     }
@@ -50,11 +53,19 @@ erDiagram
         int usuario_id FK
         datetime expira_en "8 horas después del login"
     }
+    TOKEN_MAIL {
+        int id PK
+        string token_hash UK "hash del token del link"
+        int usuario_id FK
+        enum tipo "verificacion | restablecer"
+        datetime expira_en
+        bool usado
+    }
 ```
 
 La relación entre espacio y equipamiento es muchos a muchos y se guarda en la tabla intermedia `espacio_equipamiento` (`espacio_id`, `equipamiento_id`).
 
-`SESION` no es parte del dominio: guarda las sesiones iniciadas para el login. Cerrar sesión borra la fila.
+`SESION` y `TOKEN_MAIL` no son parte del dominio. `SESION` guarda las sesiones iniciadas para el login, y cerrar sesión borra la fila. `TOKEN_MAIL` guarda los links de un solo uso que se mandan por mail (verificar la cuenta y restablecer la contraseña).
 
 ## Decisiones
 

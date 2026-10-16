@@ -15,6 +15,11 @@ class Rol(str, enum.Enum):
     ADMIN = "admin"
 
 
+class TipoTokenMail(str, enum.Enum):
+    VERIFICACION = "verificacion"
+    RESTABLECER = "restablecer"
+
+
 class EstadoReserva(str, enum.Enum):
     CONFIRMADA = "confirmada"
     CANCELADA = "cancelada"
