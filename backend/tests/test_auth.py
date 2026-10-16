@@ -25,7 +25,7 @@ def test_password_incorrecta_da_mensaje_generico(client):
 
 
 def test_usuario_inexistente_da_el_mismo_mensaje(client):
-    response = client.post("/auth/login", json={"username": "nadie", "password": "docente123"})
+    response = client.post("/auth/login", json={"username": "nadie", "password": "Docente.2026"})
 
     assert response.status_code == 401
     assert response.json()["detail"] == "Usuario o contraseña incorrectos"
@@ -37,7 +37,7 @@ def test_login_sin_datos_da_422(client):
 
 def test_las_passwords_se_guardan_hasheadas(client, db):
     for usuario in db.scalars(select(Usuario)):
-        assert usuario.password_hash != f"{usuario.username}123"
+        assert usuario.password_hash != f"{usuario.username.capitalize()}.2026"
         assert usuario.password_hash.startswith("pbkdf2_sha256$")
 
 

@@ -44,10 +44,10 @@ Borra las tablas de `reserva.db`, las vuelve a crear y las carga con datos de ej
 
   | Usuario | Contraseña | Rol |
   |---|---|---|
-  | `docente` | `docente123` | Docente |
-  | `alumno` | `alumno123` | Alumno |
-  | `centro` | `centro123` | Centro de estudiantes |
-  | `admin` | `admin123` | Administrador |
+  | `docente` | `Docente.2026` | Docente |
+  | `alumno` | `Alumno.2026` | Alumno |
+  | `centro` | `Centro.2026` | Centro de estudiantes |
+  | `admin` | `Admin.2026` | Administrador |
 
 Todavía no hay reservas de prueba.
 
@@ -57,7 +57,7 @@ Los datos están en listas al principio de [`app/db/seed.py`](app/db/seed.py). P
 
 ## Iniciar sesión en la API
 
-1. `POST /auth/login` con `{"username": "docente", "password": "docente123"}`. Devuelve un `token`, los datos del usuario y sus permisos.
+1. `POST /auth/login` con `{"username": "docente", "password": "Docente.2026"}`. Devuelve un `token`, los datos del usuario y sus permisos.
 2. En las siguientes llamadas, mandar el header `Authorization: Bearer <token>`. En Swagger (http://localhost:8010/docs) se hace con el botón **Authorize**.
 3. `GET /auth/me` devuelve el usuario logueado y sus permisos. `POST /auth/logout` cierra la sesión.
 
@@ -77,6 +77,8 @@ def solo_admin(usuario: Usuario = Depends(requiere_rol(Rol.ADMIN))): ...  # solo
 
 Qué tipo de espacio puede reservar cada rol está en [`app/services/permisos.py`](app/services/permisos.py).
 
+Las contraseñas nuevas tienen que tener al menos 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial. Las reglas están en `REGLAS_PASSWORD`, en [`app/core/seguridad.py`](app/core/seguridad.py), y `errores_password()` devuelve las que faltan.
+
 ## Tests
 
 ```bash
@@ -86,7 +88,7 @@ pytest
 Los tests usan una base en memoria que se crea vacía en cada test, así que no tocan tu `reserva.db`. Los fixtures están en [`tests/conftest.py`](tests/conftest.py):
 
 - `db`: sesión de la base en memoria, vacía.
-- `client`: cliente de la API conectado a esa base, con los datos de prueba ya cargados. Con `login(client, "docente")` se inicia sesión y con `auth(token)` se arma el header.
+- `client`: cliente de la API conectado a esa base, con los datos de prueba ya cargados. Con `login(client, "docente")` se inicia sesión con un usuario del seed y con `auth(token)` se arma el header.
 
 ## Estructura
 

@@ -77,6 +77,37 @@ Valen para todas las historias.
 - [ ] Con la base local cargada con un volumen realista (como mínimo 200 espacios y 5.000 reservas), la búsqueda con todos los filtros responde en menos de 2 segundos.
 - [ ] La medición queda en un script o test que cualquiera puede volver a correr.
 
+### HU-14 · Reglas de contraseña
+**Tarea:** S2-09 · **Requisito:** RNF1 · **Prioridad:** Debería
+
+> Como usuario, quiero que el sistema me exija una contraseña segura para que mi cuenta sea difícil de adivinar.
+
+- [ ] Toda contraseña nueva (al registrarse o al restablecerla) tiene al menos 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial.
+- [ ] Si no cumple, veo todas las reglas que faltan juntas, no de a una.
+- [ ] Los usuarios de prueba de la demo también cumplen las reglas.
+
+### HU-15 · Registrarse y verificar el mail
+**Tarea:** S2-10 · S2-12 · **Requisito:** RNF1 · **Prioridad:** Debería
+
+> Como persona nueva, quiero crear mi cuenta con mi mail y confirmarlo para empezar a usar el sistema.
+
+- [ ] Me registro con nombre, usuario, mail y contraseña. Usuario y mail no pueden estar repetidos.
+- [ ] Al registrarme me llega un mail con un link para verificar la cuenta. El link vence a las 24 horas y sirve una sola vez.
+- [ ] Hasta que verifico el mail no puedo iniciar sesión, y el mensaje me lo explica.
+- [ ] Puedo pedir que me reenvíen el mail de verificación.
+- [ ] Las cuentas nuevas son de alumno. El rol docente o centro de estudiantes lo asigna el administrador.
+- [ ] Puedo iniciar sesión con mi usuario o con mi mail.
+
+### HU-16 · Recuperar la contraseña
+**Tarea:** S2-11 · S2-12 · **Requisito:** RNF1 · **Prioridad:** Debería
+
+> Como usuario, quiero recuperar el acceso si me olvidé la contraseña.
+
+- [ ] Ingreso mi mail y me llega un link para elegir una contraseña nueva. El link vence en 1 hora y sirve una sola vez.
+- [ ] El mensaje es el mismo exista o no una cuenta con ese mail, así no se puede averiguar quién está registrado.
+- [ ] La contraseña nueva tiene que cumplir las reglas de HU-14.
+- [ ] Al cambiarla se cierran todas mis sesiones abiertas.
+
 ---
 
 ## Sprint 3 · Reservas

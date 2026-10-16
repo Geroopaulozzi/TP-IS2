@@ -41,12 +41,13 @@ ESPACIOS = [
 ]
 
 # Un usuario por rol para la demo (username, contraseña, nombre, rol).
+# Las contraseñas cumplen las reglas de app.core.seguridad.REGLAS_PASSWORD.
 # Las credenciales están también en el README del backend.
 USUARIOS = [
-    ("docente", "docente123", "Laura Gómez", Rol.DOCENTE),
-    ("alumno", "alumno123", "Martín Pérez", Rol.ALUMNO),
-    ("centro", "centro123", "Centro de Estudiantes", Rol.CENTRO_ESTUDIANTES),
-    ("admin", "admin123", "Administración", Rol.ADMIN),
+    ("docente", "Docente.2026", "Laura Gómez", Rol.DOCENTE),
+    ("alumno", "Alumno.2026", "Martín Pérez", Rol.ALUMNO),
+    ("centro", "Centro.2026", "Centro de Estudiantes", Rol.CENTRO_ESTUDIANTES),
+    ("admin", "Admin.2026", "Administración", Rol.ADMIN),
 ]
 
 

@@ -21,6 +21,7 @@ Qué fuimos decidiendo y por qué. Cuando se tome una decisión nueva, se agrega
 
 - **Token de sesión guardado en la base, no JWT.** Al iniciar sesión se crea una fila en `sesiones` con un token al azar que vence a las 8 horas. Cerrar sesión borra la fila, así el token deja de servir en el momento (HU-01). Con JWT habría que esperar a que venza o armar una lista negra. Y no suma dependencias.
 - **Contraseñas con PBKDF2-SHA256** (600.000 iteraciones y sal al azar por usuario), de la biblioteca estándar de Python. Es un algoritmo recomendado para guardar contraseñas y no hay que instalar nada.
+- **Reglas de contraseña:** al menos 8 caracteres, mayúscula, minúscula, número y carácter especial (HU-14). Se aplican solo a contraseñas nuevas (registro y restablecer) y, si falta algo, se informan todas las reglas juntas. Las contraseñas de los usuarios de prueba también las cumplen.
 - **Mensaje de error genérico.** Si falla el login, la API responde "Usuario o contraseña incorrectos" sin decir cuál falló, y tarda lo mismo exista o no el usuario.
 - **401 y 403.** Sin sesión válida, 401. Con sesión pero sin el rol necesario, 403. Se resuelven con dependencias de FastAPI (`get_usuario_actual` y `requiere_rol`) que se agregan a cada endpoint.
 - **Los permisos de cada rol están en un solo lugar** (`app/services/permisos.py`). El login y `/auth/me` los devuelven, así el frontend no repite las reglas y solo muestra las opciones que el rol puede usar.

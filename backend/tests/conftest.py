@@ -30,9 +30,10 @@ def client(db):
 
 
 def login(client: TestClient, username: str, password: str | None = None) -> dict:
-    """Inicia sesión con un usuario del seed (la contraseña es `<username>123`)."""
+    """Inicia sesión con un usuario del seed (la contraseña es `<Username>.2026`)."""
     response = client.post(
-        "/auth/login", json={"username": username, "password": password or f"{username}123"}
+        "/auth/login",
+        json={"username": username, "password": password or f"{username.capitalize()}.2026"},
     )
     assert response.status_code == 200, response.text
     return response.json()

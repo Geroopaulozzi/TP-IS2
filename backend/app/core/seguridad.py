@@ -30,5 +30,20 @@ def verificar_password(password: str, password_hash: str) -> bool:
     return hmac.compare_digest(digest.hex(), esperado)
 
 
+# Reglas para las contraseñas nuevas (registro y restablecer), con el mensaje de cada una
+REGLAS_PASSWORD = [
+    (lambda p: len(p) >= 8, "al menos 8 caracteres"),
+    (lambda p: any(c.isupper() for c in p), "una mayúscula"),
+    (lambda p: any(c.islower() for c in p), "una minúscula"),
+    (lambda p: any(c.isdigit() for c in p), "un número"),
+    (lambda p: any(not c.isalnum() and not c.isspace() for c in p), "un carácter especial (por ejemplo ! . _ -)"),
+]
+
+
+def errores_password(password: str) -> list[str]:
+    """Devuelve las reglas que la contraseña no cumple. Vacía = contraseña válida."""
+    return [mensaje for cumple, mensaje in REGLAS_PASSWORD if not cumple(password)]
+
+
 def generar_token() -> str:
     return secrets.token_urlsafe(32)
