@@ -164,6 +164,11 @@ pytest
 
 Mide la cobertura en cada corrida y **falla si baja del 80%** (configurado en [`pytest.ini`](pytest.ini)). Al final muestra los archivos que no están cubiertos del todo y qué líneas faltan. El reporte completo queda en `htmlcov/index.html`.
 
+Hay dos clases de tests, y los dos pasan por la API real (HTTP, app y base):
+
+- **Por endpoint** (`test_auth.py`, `test_busqueda.py`, ...): cada criterio de aceptación del backlog, uno por uno.
+- **De punta a punta** ([`test_punta_a_punta.py`](tests/test_punta_a_punta.py)): flujos completos como los haría un usuario, pasando por varios endpoints seguidos. Por ejemplo, registrarse, verificar el mail, buscar, que el admin le cambie el rol y volver a buscar. También revisa que **todo endpoint pida sesión** salvo los públicos de la lista `PUBLICOS`: si agregás un endpoint, sumalo a `PROTEGIDOS` o el test falla.
+
 Los tests usan una base en memoria que se crea vacía en cada test, así que no tocan tu `reserva.db`. Los fixtures están en [`tests/conftest.py`](tests/conftest.py):
 
 - `db`: sesión de la base en memoria, vacía.
