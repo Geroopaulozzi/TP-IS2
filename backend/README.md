@@ -71,7 +71,9 @@ Borra las tablas de `reserva.db`, las vuelve a crear y las carga con datos de ej
 
   Su mail es `<usuario>@reserva.local` y ya viene verificado. Se puede iniciar sesión con el usuario o con el mail.
 
-Todavía no hay reservas de prueba.
+- 6 reservas a partir de **mañana**, para que la búsqueda muestre espacios ocupados. Por ejemplo, mañana de 10:00 a 12:00 el Aula 101 y el Laboratorio de Computación 1 están ocupados, y el Aula 201 aparece libre porque su reserva termina justo a las 10:00.
+
+Como las reservas dependen del día en que se corre, **antes de la demo hay que correr el seed de nuevo**.
 
 **Corrélo de nuevo cada vez que traigas cambios en los modelos.** No hay migraciones: si una tabla cambia, la base vieja queda desactualizada y la app puede fallar.
 
@@ -137,6 +139,23 @@ Las opciones de los filtros salen de `GET /sedes` y `GET /equipamiento`.
 
 La lógica está en [`app/services/disponibilidad.py`](app/services/disponibilidad.py), junto con la regla de solapamiento (`se_solapan`) que va a usar también la creación de reservas.
 
+## Rendimiento de la búsqueda
+
+```bash
+python -m app.db.rendimiento
+```
+
+Mide cuánto tarda la búsqueda con un volumen realista (RNF2): 200 espacios y 5.000 reservas. Arma una base aparte en un archivo temporal, así **no toca tu `reserva.db`**, y llama a la API como la pantalla, con sesión iniciada. Busca sin filtros y con todos los filtros, 20 veces cada una, y termina con error si alguna búsqueda tarda 2 segundos o más.
+
+```
+  sin filtros            promedio    13.8 ms   peor    24.2 ms
+  con todos los filtros  promedio     7.9 ms   peor    10.5 ms
+
+Cumple RNF2: la búsqueda más lenta tardó 24 ms (menos de 2 s).
+```
+
+Para probar con más datos: `python -m app.db.rendimiento --espacios 1000 --reservas 50000`. Los datos salen de [`app/db/volumen.py`](app/db/volumen.py), con una semilla fija para que todos midamos sobre los mismos datos. La misma medición corre en los tests ([`tests/test_rendimiento.py`](tests/test_rendimiento.py)).
+
 ## Tests
 
 ```bash
@@ -162,8 +181,10 @@ app/
 │   ├── config.py     # Configuración general
 │   └── seguridad.py  # Hash de contraseñas y tokens
 ├── db/
-│   ├── database.py   # Conexión y sesión de la base local
-│   └── seed.py       # Datos de prueba
+│   ├── database.py     # Conexión y sesión de la base local
+│   ├── seed.py         # Datos de prueba
+│   ├── volumen.py      # Datos en volumen para medir el rendimiento
+│   └── rendimiento.py  # Script que mide la búsqueda (RNF2)
 ├── models/       # Modelos SQLAlchemy, un archivo por tabla
 │   └── enums.py      # Tipos de espacio, roles y estados de reserva
 ├── schemas/      # Schemas Pydantic (entrada/salida de la API)

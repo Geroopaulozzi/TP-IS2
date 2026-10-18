@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from app.db.seed import ESPACIOS, SEDES, USUARIOS, cargar_datos
+from app.db.seed import ESPACIOS, RESERVAS_DEMO, SEDES, USUARIOS, cargar_datos, cargar_reservas_demo
 from app.models import Espacio, EstadoReserva, Reserva, Rol, Sede, Usuario
 
 
@@ -28,6 +28,21 @@ def test_seed_carga_un_usuario_por_rol(db):
 
     assert {u.rol for u in db.scalars(select(Usuario))} == set(Rol)
     assert db.query(Usuario).count() == len(USUARIOS)
+
+
+def test_reservas_demo_desde_manana_sin_solaparse(db):
+    cargar_datos(db)
+    hoy = date(2026, 11, 2)
+
+    cargar_reservas_demo(db, hoy)
+
+    reservas = db.scalars(select(Reserva)).all()
+    assert len(reservas) == len(RESERVAS_DEMO)
+    assert min(r.fecha for r in reservas) == date(2026, 11, 3)
+    assert all(r.estado == EstadoReserva.CONFIRMADA for r in reservas)
+    # Contigua a propósito: el Aula 201 termina justo cuando empieza la franja de las 10
+    aula_201 = next(r for r in reservas if r.espacio.nombre == "Aula 201")
+    assert aula_201.hora_fin == time(10, 0)
 
 
 def test_reserva_nueva_queda_confirmada(db):

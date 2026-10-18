@@ -110,6 +110,14 @@ xdg-open frontend/coverage/index.html
 
 Además, GitHub corre los tests y la cobertura en cada push a `main` y en cada pull request (pestaña **Actions**, o el check **Tests** del PR).
 
+## Antes de la demo
+
+```bash
+cd backend && source venv/bin/activate
+python -m app.db.seed             # recarga la base: las reservas de prueba son a partir de mañana
+python -m app.db.rendimiento      # opcional: muestra que la búsqueda tarda menos de 2 segundos (RNF2)
+```
+
 ## Después de un `git pull`
 
 ```bash
@@ -133,7 +141,7 @@ Más detalle de cada parte en [backend/README.md](backend/README.md) y [frontend
 | Login, roles, registro y recuperar contraseña (backend) | Listo |
 | Pantallas de login, registro y recuperar contraseña | Listo |
 | Búsqueda con filtros (backend y pantalla) | Listo |
-| Rendimiento de la búsqueda | Sprint 2 |
+| Rendimiento de la búsqueda (menos de 2 s) | Listo |
 | Reservas y solapamientos | Sprint 3 |
 
 El detalle por tarea y responsable está en [docs/planificacion.html](docs/planificacion.html).

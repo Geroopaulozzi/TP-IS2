@@ -65,6 +65,13 @@ Con esta comparación estricta, una reserva de 8 a 10 y otra de 10 a 12 no se so
 - **Los errores de la búsqueda vienen como texto** en `detail` (por ejemplo "La fecha y el horario ya pasaron."), así la pantalla los muestra tal cual.
 - **La hora actual sale de `disponibilidad.ahora()`**, para que los tests la puedan fijar y no dependan del día en que se corren.
 
+### Rendimiento (RNF2)
+
+- **Se mide con 200 espacios y 5.000 reservas**, sin solapamientos y en horarios válidos, como en el uso real. Los datos se generan con una semilla fija, así todos medimos sobre lo mismo. Con ese volumen, la búsqueda más lenta tarda unos 25 ms. Con 1.000 espacios y 50.000 reservas, unos 40 ms.
+- **No hizo falta agregar índices.** El índice `reservas(espacio_id, fecha)` que ya estaba en el modelo es el que usa la consulta para descartar los espacios ocupados. Hay un test que revisa el plan de la consulta (`EXPLAIN QUERY PLAN`) y falla si deja de usarlo.
+- **La medición se hace a través de la API**, con login y HTTP incluidos, y no solo de la consulta, porque lo que importa es lo que espera el usuario.
+- **Las reservas de prueba se cargan a partir de mañana**, en una función aparte del seed (`cargar_reservas_demo`), porque sus fechas dependen del día. Los tests no las usan, así no dependen de la fecha en que se corren.
+
 ## Frontend
 
 - **React + Vite.** React es lo más usado para armar pantallas con componentes reutilizables y tiene mucha documentación. Vite levanta el proyecto en segundos y recarga al instante.

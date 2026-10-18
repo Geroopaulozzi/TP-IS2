@@ -4,13 +4,17 @@ Uso (desde backend/):
     python -m app.db.seed
 
 Borra la base local y la vuelve a crear desde cero, así todos tenemos los mismos datos.
+Las reservas de prueba se cargan a partir de mañana: correlo de nuevo antes de la demo.
 """
 
+from datetime import date, time, timedelta
+
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.seguridad import hashear_password
 from app.db.database import Base, SessionLocal, engine
-from app.models import Equipamiento, Espacio, Rol, Sede, TipoEspacio, Usuario
+from app.models import Equipamiento, Espacio, Reserva, Rol, Sede, TipoEspacio, Usuario
 
 SEDES = ["Paseo Colón", "Las Heras", "Ciudad Universitaria"]
 
@@ -51,6 +55,18 @@ USUARIOS = [
     ("admin", "Admin.2026", "Administración", Rol.ADMIN),
 ]
 
+# Reservas para que la demo muestre espacios ocupados (días desde hoy, espacio, desde, hasta,
+# usuario, motivo, cátedra). Mañana a las 10 el Aula 101 está ocupada y el Aula 201 queda libre
+# justo a esa hora (su reserva termina a las 10: contigua, no se pisa).
+RESERVAS_DEMO = [
+    (1, "Aula 101", "10:00", "12:00", "docente", "Parcial", "Ingeniería de Software 2"),
+    (1, "Aula 201", "08:00", "10:00", "docente", "Clase especial", "Análisis Matemático II"),
+    (1, "Laboratorio de Computación 1", "11:00", "13:00", "docente", "Recuperatorio", "Algoritmos y Programación I"),
+    (1, "Sala de estudio A", "14:00", "16:00", "alumno", "Estudio grupal", None),
+    (1, "Sala de estudio grupal", "10:00", "11:30", "centro", "Reunión del centro", None),
+    (2, "Aula Magna", "18:00", "21:00", "admin", "Otro", None),
+]
+
 
 def cargar_datos(db: Session) -> None:
     sedes = {nombre: Sede(nombre=nombre) for nombre in SEDES}
@@ -82,12 +98,35 @@ def cargar_datos(db: Session) -> None:
     db.commit()
 
 
+def cargar_reservas_demo(db: Session, hoy: date) -> None:
+    """Va aparte de cargar_datos porque las fechas dependen del día: los tests no la usan."""
+    espacios = {e.nombre: e for e in db.scalars(select(Espacio))}
+    usuarios = {u.username: u for u in db.scalars(select(Usuario))}
+    for dias, espacio, desde, hasta, username, motivo, catedra in RESERVAS_DEMO:
+        db.add(
+            Reserva(
+                espacio=espacios[espacio],
+                usuario=usuarios[username],
+                fecha=hoy + timedelta(days=dias),
+                hora_inicio=time.fromisoformat(desde),
+                hora_fin=time.fromisoformat(hasta),
+                motivo=motivo,
+                catedra=catedra,
+            )
+        )
+    db.commit()
+
+
 def main() -> None:
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     with SessionLocal() as db:
         cargar_datos(db)
-    print(f"Base cargada: {len(SEDES)} sedes, {len(ESPACIOS)} espacios, {len(USUARIOS)} usuarios.")
+        cargar_reservas_demo(db, date.today())
+    print(
+        f"Base cargada: {len(SEDES)} sedes, {len(ESPACIOS)} espacios, {len(USUARIOS)} usuarios"
+        f" y {len(RESERVAS_DEMO)} reservas a partir de mañana."
+    )
 
 
 if __name__ == "__main__":
