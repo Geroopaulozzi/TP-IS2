@@ -130,10 +130,12 @@ PROTEGIDOS = [
     ("GET", "/auth/me"),
     ("POST", "/auth/logout"),
     ("GET", "/espacios/disponibles"),
+    ("GET", "/espacios/1"),
     ("GET", "/sedes"),
     ("GET", "/equipamiento"),
     ("GET", "/usuarios"),
     ("PATCH", "/usuarios/1/rol"),
+    ("POST", "/reservas"),
 ]
 
 
@@ -158,7 +160,7 @@ DOCUMENTACION = {"/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc"}
 def test_todo_endpoint_nuevo_pide_sesion_salvo_los_publicos(client):
     # Si se agrega un endpoint, o es público a propósito (va en PUBLICOS) o se suma a PROTEGIDOS
     rutas = {
-        (metodo, ruta.path.replace("{usuario_id}", "1"))
+        (metodo, ruta.path.replace("{usuario_id}", "1").replace("{espacio_id}", "1"))
         for ruta in client.app.routes
         if ruta.path not in PUBLICOS | DOCUMENTACION
         for metodo in ruta.methods - {"HEAD"}

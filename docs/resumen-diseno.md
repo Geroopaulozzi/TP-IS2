@@ -30,7 +30,7 @@ Qué fuimos decidiendo y por qué. Cuando se tome una decisión nueva, se agrega
 - **Login con usuario o mail.** El username no puede tener `@`, así nunca se confunde con un mail.
 - **Mensaje de error genérico.** Si falla el login, la API responde "Usuario o contraseña incorrectos" sin decir cuál falló, y tarda lo mismo exista o no el usuario.
 - **401 y 403.** Sin sesión válida, 401. Con sesión pero sin el rol necesario, 403. Se resuelven con dependencias de FastAPI (`get_usuario_actual` y `requiere_rol`) que se agregan a cada endpoint.
-- **Los permisos de cada rol están en un solo lugar** (`app/services/permisos.py`). El login y `/auth/me` los devuelven, así el frontend no repite las reglas y solo muestra las opciones que el rol puede usar.
+- **Los permisos de cada rol están en un solo lugar** (`app/services/permisos.py`). El login y `/auth/me` los devuelven, así el frontend no repite las reglas y solo muestra las opciones que el rol puede usar. Además de los tipos reservables, el backend manda `requiere_catedra`, así la pantalla de reserva tampoco pregunta por el rol.
 
 ## Modelo de datos
 
@@ -41,7 +41,7 @@ El diagrama está en [modelo-datos.md](modelo-datos.md).
 - **El equipamiento sí es una tabla**, con relación muchos a muchos (`espacio_equipamiento`), porque un espacio puede tener varios equipos y la búsqueda filtra por "tiene todos estos" (HU-04).
 - **La reserva guarda `fecha`, `hora_inicio` y `hora_fin` por separado.** Las reservas no cruzan la medianoche (horario de 8 a 23), y la búsqueda filtra por fecha.
 - **Cancelar no borra:** la reserva pasa a `estado = cancelada` y deja de contar para la búsqueda y los solapamientos. Las consultas tienen que filtrar por `estado = confirmada`.
-- **`catedra` es opcional**, porque solo la completan los docentes (RF2).
+- **`catedra` es opcional en la base**, porque solo la completan los docentes (RF2). En la solicitud del docente es obligatoria (HU-06).
 - **Validaciones en la base:** capacidad mayor a 0, `hora_fin` posterior a `hora_inicio`, username único y nombre de espacio único dentro de su sede. Igual se validan también en la API para dar mensajes claros.
 - **Índice en `reservas(espacio_id, fecha)`**, porque la búsqueda y el control de solapamientos consultan siempre por espacio y fecha (RNF2).
 - **Reservas periódicas** (HU-12, prioridad *Podría*): no están en el modelo todavía. Si llegamos, se agrega un `serie_id` opcional en `reservas` para agrupar las de una misma serie.
@@ -55,6 +55,14 @@ inicio_A < fin_B  y  inicio_B < fin_A
 ```
 
 Con esta comparación estricta, una reserva de 8 a 10 y otra de 10 a 12 no se solapan. La lógica va en `backend/app/services/` (S3-02) y la usa también la búsqueda (S2-03).
+
+## Reservas
+
+- **Crear una reserva (HU-06) valida todo en el backend:** el rol puede reservar ese tipo de espacio (403), la franja es válida y futura (422), y para el docente la cátedra es obligatoria y el motivo sale de la lista (422).
+- **Si se solapa, responde 409** con el horario que choca y no crea nada (HU-07). Usa la misma `se_solapan()` de la búsqueda, así la regla queda en un solo lugar.
+- **El motivo se guarda como texto**, no como enum, para que alumnos y centro de estudiantes puedan escribir el suyo; la lista de cuatro opciones (clase especial, parcial, recuperatorio, otro) es la del docente (HU-06).
+- **El motivo y la cátedra se validan en la API, no solo en la pantalla.** La pantalla usa `permisos.requiere_catedra` para mostrar el campo de cátedra y la lista de motivos.
+- **No se puede reservar sin sesión** (401): el endpoint se suma a los protegidos del test de punta a punta.
 
 ## Búsqueda
 

@@ -8,6 +8,7 @@ import LoginPage from './pages/LoginPage.jsx'
 import NoEncontradaPage from './pages/NoEncontradaPage.jsx'
 import RecuperarPasswordPage from './pages/RecuperarPasswordPage.jsx'
 import RegistroPage from './pages/RegistroPage.jsx'
+import ReservaPage from './pages/ReservaPage.jsx'
 import RestablecerPasswordPage from './pages/RestablecerPasswordPage.jsx'
 import VerificarMailPage from './pages/VerificarMailPage.jsx'
 
@@ -30,6 +31,7 @@ export default function App() {
           {/* La primera pantalla después de entrar es la búsqueda (HU-01) */}
           <Route index element={<Navigate to="/buscar" replace />} />
           <Route path="buscar" element={<BusquedaPage />} />
+          <Route path="reservar/:espacioId" element={<ReservaPage />} />
         </Route>
         <Route path="*" element={<NoEncontradaPage />} />
       </Route>

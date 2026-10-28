@@ -1,0 +1,210 @@
+"""HU-06 · Solicitar una reserva y HU-07 · Bloquear reservas solapadas."""
+
+from datetime import date, datetime
+
+import pytest
+from sqlalchemy import select
+
+from app.models import Espacio, EstadoReserva, Reserva
+from app.services import disponibilidad
+from tests.conftest import auth, login
+
+AHORA = datetime(2026, 11, 2, 9, 0)
+MANANA = date(2026, 11, 3)
+
+
+@pytest.fixture(autouse=True)
+def hora_fija(monkeypatch):
+    monkeypatch.setattr(disponibilidad, "ahora", lambda: AHORA)
+
+
+@pytest.fixture
+def docente(client):
+    return login(client, "docente")["token"]
+
+
+@pytest.fixture
+def alumno(client):
+    return login(client, "alumno")["token"]
+
+
+@pytest.fixture
+def admin(client):
+    return login(client, "admin")["token"]
+
+
+def id_de(db, nombre):
+    return db.scalars(select(Espacio).where(Espacio.nombre == nombre)).one().id
+
+
+def datos(db, espacio="Aula 101", **cambios):
+    cuerpo = {
+        "espacio_id": id_de(db, espacio),
+        "fecha": MANANA.isoformat(),
+        "hora_inicio": "10:00",
+        "hora_fin": "12:00",
+        "motivo": "Parcial",
+        "catedra": "Ingeniería de Software 2",
+    }
+    cuerpo.update(cambios)
+    return cuerpo
+
+
+def crear(client, token, cuerpo):
+    return client.post("/reservas", json=cuerpo, headers=auth(token))
+
+
+def test_docente_confirma_la_reserva(client, db, docente):
+    response = crear(client, docente, datos(db))
+
+    assert response.status_code == 201, response.text
+    reserva = response.json()
+    assert reserva["estado"] == "confirmada"
+    assert reserva["fecha"] == MANANA.isoformat()
+    assert reserva["hora_inicio"] == "10:00:00"
+    assert reserva["hora_fin"] == "12:00:00"
+    assert reserva["motivo"] == "Parcial"
+    assert reserva["catedra"] == "Ingeniería de Software 2"
+    assert reserva["espacio"]["nombre"] == "Aula 101"
+    assert reserva["espacio"]["sede"]["nombre"] == "Paseo Colón"
+
+    guardada = db.scalars(select(Reserva)).one()
+    assert guardada.usuario.username == "docente"
+    assert guardada.estado == EstadoReserva.CONFIRMADA
+
+
+@pytest.mark.parametrize("falta", ["fecha", "hora_inicio", "hora_fin", "motivo"])
+def test_falta_un_dato_obligatorio(client, db, docente, falta):
+    cuerpo = datos(db)
+    del cuerpo[falta]
+
+    assert crear(client, docente, cuerpo).status_code == 422
+
+
+def test_el_motivo_no_puede_estar_vacio(client, db, docente):
+    assert crear(client, docente, datos(db, motivo="   ")).status_code == 422
+
+
+def test_el_docente_necesita_catedra(client, db, docente):
+    response = crear(client, docente, datos(db, catedra=None))
+
+    assert response.status_code == 422
+    assert "cátedra" in response.json()["detail"].lower()
+
+
+def test_el_docente_elige_el_motivo_de_la_lista(client, db, docente):
+    response = crear(client, docente, datos(db, motivo="Estudio grupal"))
+
+    assert response.status_code == 422
+    assert "lista" in response.json()["detail"].lower()
+
+
+def test_alumno_no_puede_reservar_un_aula(client, db, alumno):
+    response = crear(client, alumno, datos(db, catedra=None))
+
+    assert response.status_code == 403
+    assert db.scalars(select(Reserva)).all() == []
+
+
+def test_alumno_reserva_una_sala_sin_catedra(client, db, alumno):
+    response = crear(
+        client,
+        alumno,
+        datos(db, espacio="Sala de estudio A", motivo="Estudio grupal", catedra=None),
+    )
+
+    assert response.status_code == 201, response.text
+    reserva = response.json()
+    assert reserva["catedra"] is None
+    assert reserva["motivo"] == "Estudio grupal"
+
+
+def test_solapamiento_se_rechaza_con_el_horario(client, db, docente):
+    assert crear(client, docente, datos(db)).status_code == 201
+
+    response = crear(client, docente, datos(db, hora_inicio="11:00", hora_fin="13:00"))
+
+    assert response.status_code == 409
+    detalle = response.json()["detail"]
+    assert "Aula 101" in detalle
+    assert "10:00" in detalle
+    assert "12:00" in detalle
+    assert len(db.scalars(select(Reserva)).all()) == 1
+
+
+def test_reserva_contigua_se_acepta(client, db, docente):
+    assert crear(client, docente, datos(db)).status_code == 201
+
+    response = crear(client, docente, datos(db, hora_inicio="12:00", hora_fin="14:00"))
+
+    assert response.status_code == 201, response.text
+
+
+def test_mismo_horario_en_otra_aula_se_acepta(client, db, docente):
+    assert crear(client, docente, datos(db)).status_code == 201
+
+    response = crear(client, docente, datos(db, espacio="Aula 102"))
+
+    assert response.status_code == 201, response.text
+
+
+def test_admin_puede_reservar_cualquier_tipo(client, db, admin):
+    response = crear(
+        client, admin, datos(db, espacio="Sala de estudio A", motivo="Reunión", catedra=None)
+    )
+
+    assert response.status_code == 201, response.text
+    assert response.json()["catedra"] is None
+
+
+def test_sin_sesion_no_se_puede_reservar(client, db):
+    assert client.post("/reservas", json=datos(db)).status_code == 401
+
+
+def test_espacio_inexistente(client, db, docente):
+    response = crear(client, docente, datos(db, espacio_id=9999))
+
+    assert response.status_code == 404
+
+
+def test_devuelve_el_espacio_elegido(client, db, docente):
+    response = client.get(f"/espacios/{id_de(db, 'Aula 101')}", headers=auth(docente))
+
+    assert response.status_code == 200, response.text
+    assert response.json()["nombre"] == "Aula 101"
+    assert response.json()["sede"]["nombre"] == "Paseo Colón"
+
+
+def test_get_de_un_espacio_inexistente(client, docente):
+    assert client.get("/espacios/9999", headers=auth(docente)).status_code == 404
+
+
+def test_horario_invalido(client, db, docente):
+    response = crear(client, docente, datos(db, hora_fin="09:00"))
+
+    assert response.status_code == 422
+
+
+def test_la_reserva_confirmada_ocupa_el_espacio_en_la_busqueda(client, db, docente):
+    assert crear(client, docente, datos(db)).status_code == 201
+
+    response = client.get(
+        "/espacios/disponibles",
+        params={"fecha": MANANA.isoformat(), "hora_inicio": "10:00", "hora_fin": "12:00"},
+        headers=auth(docente),
+    )
+
+    assert response.status_code == 200, response.text
+    assert "Aula 101" not in {espacio["nombre"] for espacio in response.json()}
+
+
+def test_una_reserva_cancelada_no_bloquea(client, db, docente):
+    respuesta = crear(client, docente, datos(db))
+    assert respuesta.status_code == 201
+    reserva = db.get(Reserva, respuesta.json()["id"])
+    reserva.estado = EstadoReserva.CANCELADA
+    db.commit()
+
+    response = crear(client, docente, datos(db, hora_inicio="11:00", hora_fin="13:00"))
+
+    assert response.status_code == 201, response.text

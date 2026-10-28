@@ -111,6 +111,14 @@ a { color: var(--color-primario); }
 .btn:hover { background: var(--color-primario-oscuro); }
 .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
+.btn-secundario {
+  background: transparent;
+  color: var(--color-primario);
+  border: 1px solid var(--color-primario);
+}
+
+.btn-secundario:hover { background: var(--color-fondo); }
+
 /* Formularios: un campo = <label> + <input>/<select> dentro de un .field */
 
 .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
@@ -153,10 +161,12 @@ a { color: var(--color-primario); }
 
 .btn-salir:hover { background: rgba(255, 255, 255, 0.18); }
 
-/* Pantallas de login, registro y recuperar contraseña: columna angosta centrada */
+/* Pantallas de login, registro, recuperar contraseña y nueva reserva: columna angosta centrada */
 
-.auth { max-width: 420px; margin: 0 auto; }
-.auth .card { margin-top: 0; }
+.auth,
+.angosta { max-width: 420px; margin: 0 auto; }
+.auth .card,
+.angosta .card { margin-top: 0; }
 
 .links {
   display: flex;
@@ -187,6 +197,27 @@ a { color: var(--color-primario); }
 
 .error-campo { color: var(--color-error); font-size: 14px; font-weight: 600; }
 .field [aria-invalid='true'] { border-color: var(--color-error); }
+
+/* Nueva reserva (HU-06, HU-08) */
+
+.volver { margin: 0 0 8px; }
+
+.resumen-espacio {
+  background: var(--color-fondo);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 10px 12px;
+  margin: 0 0 12px;
+}
+
+/* Fecha en una fila y Desde/Hasta en otra, como el wireframe */
+.franja-reserva { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.franja-reserva .field:first-child { grid-column: 1 / -1; }
+
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.acciones > * { flex: 1 1 auto; }
+
+.acciones-columna { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 
 .alert-vacio { background: var(--color-superficie); border: 1px solid var(--color-borde); color: var(--color-texto-suave); }
 

@@ -47,6 +47,25 @@ def reserva_que_solapa(fecha: date, inicio: time, fin: time):
     )
 
 
+def reserva_solapada(
+    db: Session, espacio_id: int, fecha: date, inicio: time, fin: time
+) -> Reserva | None:
+    """Primera reserva confirmada del espacio que se pisa con la franja, si hay (HU-07)."""
+    reservas = db.scalars(
+        select(Reserva)
+        .where(
+            Reserva.espacio_id == espacio_id,
+            Reserva.fecha == fecha,
+            Reserva.estado == EstadoReserva.CONFIRMADA,
+        )
+        .order_by(Reserva.hora_inicio)
+    )
+    return next(
+        (reserva for reserva in reservas if se_solapan(inicio, fin, reserva.hora_inicio, reserva.hora_fin)),
+        None,
+    )
+
+
 def espacios_libres(
     db: Session,
     fecha: date,

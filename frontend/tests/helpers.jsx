@@ -8,7 +8,7 @@ import { SesionProvider } from '../src/context/SesionContext.jsx'
 export const DOCENTE = {
   token: 'token-docente',
   usuario: { id: 1, username: 'docente', nombre: 'Laura Gómez', email: 'docente@reserva.local', rol: 'docente' },
-  permisos: { tipos_reservables: ['aula', 'laboratorio'], reservas_periodicas: true, ve_todas_las_reservas: false },
+  permisos: { tipos_reservables: ['aula', 'laboratorio'], reservas_periodicas: true, ve_todas_las_reservas: false, requiere_catedra: true },
 }
 
 // Simula el backend. `rutas` es { 'POST /auth/login': respuesta }, donde la respuesta es
@@ -50,7 +50,7 @@ export function conSesion(sesion = DOCENTE) {
 export const ALUMNO = {
   token: 'token-alumno',
   usuario: { id: 2, username: 'alumno', nombre: 'Martín Pérez', email: 'alumno@reserva.local', rol: 'alumno' },
-  permisos: { tipos_reservables: ['espacio_lectura', 'sala_estudio'], reservas_periodicas: false, ve_todas_las_reservas: false },
+  permisos: { tipos_reservables: ['espacio_lectura', 'sala_estudio'], reservas_periodicas: false, ve_todas_las_reservas: false, requiere_catedra: false },
 }
 
 // Parámetros de la última llamada a una ruta, para revisar qué se le mandó al backend

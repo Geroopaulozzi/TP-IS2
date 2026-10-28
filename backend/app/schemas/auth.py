@@ -49,6 +49,7 @@ class PermisosOut(BaseModel):
     tipos_reservables: list[TipoEspacio]
     reservas_periodicas: bool
     ve_todas_las_reservas: bool
+    requiere_catedra: bool
 
 
 class SesionOut(BaseModel):

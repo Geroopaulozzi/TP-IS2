@@ -18,6 +18,11 @@ def puede_reservar_periodicas(rol: Rol) -> bool:
     return rol == Rol.DOCENTE
 
 
+def requiere_catedra(rol: Rol) -> bool:
+    """Solo la solicitud del docente lleva cátedra (HU-06)."""
+    return rol == Rol.DOCENTE
+
+
 def ve_todas_las_reservas(rol: Rol) -> bool:
     """El administrador ve y cancela las reservas de todos; el resto, solo las suyas."""
     return rol == Rol.ADMIN

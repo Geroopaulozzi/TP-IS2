@@ -132,3 +132,14 @@ export function getSedes() {
 export function getEquipamiento() {
   return apiFetch('/equipamiento')
 }
+
+export function getEspacio(id) {
+  return apiFetch(`/espacios/${id}`)
+}
+
+// Reservas (HU-06)
+
+// datos: { espacio_id, fecha, hora_inicio, hora_fin, motivo, catedra? }
+export function crearReserva(datos) {
+  return apiFetch('/reservas', { method: 'POST', body: datos })
+}
