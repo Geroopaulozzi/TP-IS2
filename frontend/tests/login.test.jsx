@@ -29,7 +29,7 @@ describe('login (HU-01)', () => {
   })
 
   it('después de entrar vuelve a la pantalla que se quería abrir', async () => {
-    mockApi({ 'POST /auth/login': { json: DOCENTE }, ...conSesion() })
+    mockApi({ 'POST /auth/login': { json: DOCENTE }, ...conSesion(), 'GET /reservas': { json: [] } })
     // RutaProtegida manda al login con la pantalla de origen en `desde`
     render(
       <MemoryRouter initialEntries={[{ pathname: '/login', state: { desde: '/mis-reservas' } }]}>
@@ -41,8 +41,8 @@ describe('login (HU-01)', () => {
 
     await ingresar('docente', 'Docente.2026')
 
-    // /mis-reservas todavía no existe (S3-05), así que llega a "Página no encontrada"
-    expect(await screen.findByRole('heading', { name: 'Página no encontrada' })).toBeInTheDocument()
+    // /mis-reservas ya existe (HU-09), así que vuelve a esa pantalla
+    expect(await screen.findByRole('heading', { name: 'Mis reservas' })).toBeInTheDocument()
   })
 
   it('las llamadas siguientes mandan el token', async () => {

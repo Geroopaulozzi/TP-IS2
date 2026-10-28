@@ -1,15 +1,16 @@
 """HU-06 · Solicitar una reserva y HU-07 · Bloquear reservas solapadas."""
 
-from datetime import date, datetime
+from datetime import date, datetime, time
 
 import pytest
 from sqlalchemy import select
 
-from app.models import Espacio, EstadoReserva, Reserva
+from app.models import Espacio, EstadoReserva, Reserva, Usuario
 from app.services import disponibilidad
 from tests.conftest import auth, login
 
 AHORA = datetime(2026, 11, 2, 9, 0)
+HOY = AHORA.date()
 MANANA = date(2026, 11, 3)
 
 
@@ -54,6 +55,32 @@ def crear(client, token, cuerpo):
     return client.post("/reservas", json=cuerpo, headers=auth(token))
 
 
+def guardar(
+    db,
+    username="docente",
+    espacio="Aula 101",
+    fecha=MANANA,
+    desde="10:00",
+    hasta="12:00",
+    motivo="Parcial",
+    catedra="Ingeniería de Software 2",
+    estado=EstadoReserva.CONFIRMADA,
+):
+    reserva = Reserva(
+        espacio=db.scalars(select(Espacio).where(Espacio.nombre == espacio)).one(),
+        usuario=db.scalars(select(Usuario).where(Usuario.username == username)).one(),
+        fecha=fecha,
+        hora_inicio=time.fromisoformat(desde),
+        hora_fin=time.fromisoformat(hasta),
+        motivo=motivo,
+        catedra=catedra,
+        estado=estado,
+    )
+    db.add(reserva)
+    db.commit()
+    return reserva
+
+
 def test_docente_confirma_la_reserva(client, db, docente):
     response = crear(client, docente, datos(db))
 
@@ -67,6 +94,7 @@ def test_docente_confirma_la_reserva(client, db, docente):
     assert reserva["catedra"] == "Ingeniería de Software 2"
     assert reserva["espacio"]["nombre"] == "Aula 101"
     assert reserva["espacio"]["sede"]["nombre"] == "Paseo Colón"
+    assert reserva["usuario"]["username"] == "docente"
 
     guardada = db.scalars(select(Reserva)).one()
     assert guardada.usuario.username == "docente"
@@ -208,3 +236,62 @@ def test_una_reserva_cancelada_no_bloquea(client, db, docente):
     response = crear(client, docente, datos(db, hora_inicio="11:00", hora_fin="13:00"))
 
     assert response.status_code == 201, response.text
+
+
+# --- HU-09 · Ver mis reservas ---
+
+
+def test_mis_reservas_devuelve_solo_las_propias_y_ordenadas(client, db, docente):
+    guardar(db, fecha=date(2026, 11, 5), espacio="Aula 102")
+    guardar(db, fecha=MANANA, espacio="Aula 101")
+    guardar(
+        db,
+        username="alumno",
+        espacio="Sala de estudio A",
+        motivo="Estudio grupal",
+        catedra=None,
+    )
+
+    response = client.get("/reservas", headers=auth(docente))
+
+    assert response.status_code == 200, response.text
+    reservas = response.json()
+    assert [r["espacio"]["nombre"] for r in reservas] == ["Aula 101", "Aula 102"]
+    assert {r["usuario"]["username"] for r in reservas} == {"docente"}
+    assert reservas[0]["espacio"]["sede"]["nombre"] == "Paseo Colón"
+
+
+def test_mis_reservas_excluye_pasadas_y_canceladas(client, db, docente):
+    guardar(db, fecha=HOY, desde="08:00", hasta="09:00")
+    guardar(db, fecha=HOY, desde="10:00", hasta="11:00")
+    guardar(db, fecha=MANANA, estado=EstadoReserva.CANCELADA)
+    guardar(db, fecha=MANANA)
+
+    response = client.get("/reservas", headers=auth(docente))
+
+    assert response.status_code == 200, response.text
+    fechas = [(r["fecha"], r["hora_inicio"]) for r in response.json()]
+    assert fechas == [(HOY.isoformat(), "10:00:00"), (MANANA.isoformat(), "10:00:00")]
+
+
+def test_admin_ve_las_reservas_de_todos(client, db, admin):
+    guardar(db, username="docente")
+    guardar(
+        db,
+        username="alumno",
+        espacio="Sala de estudio A",
+        motivo="Estudio grupal",
+        catedra=None,
+    )
+
+    response = client.get("/reservas", headers=auth(admin))
+
+    assert response.status_code == 200, response.text
+    assert {r["usuario"]["username"] for r in response.json()} == {"docente", "alumno"}
+
+
+def test_sin_reservas_devuelve_lista_vacia(client, docente):
+    response = client.get("/reservas", headers=auth(docente))
+
+    assert response.status_code == 200
+    assert response.json() == []

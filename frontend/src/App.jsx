@@ -5,6 +5,7 @@ import RutaProtegida from './components/RutaProtegida.jsx'
 import SoloSinSesion from './components/SoloSinSesion.jsx'
 import BusquedaPage from './pages/BusquedaPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
+import MisReservasPage from './pages/MisReservasPage.jsx'
 import NoEncontradaPage from './pages/NoEncontradaPage.jsx'
 import RecuperarPasswordPage from './pages/RecuperarPasswordPage.jsx'
 import RegistroPage from './pages/RegistroPage.jsx'
@@ -31,6 +32,7 @@ export default function App() {
           {/* La primera pantalla después de entrar es la búsqueda (HU-01) */}
           <Route index element={<Navigate to="/buscar" replace />} />
           <Route path="buscar" element={<BusquedaPage />} />
+          <Route path="mis-reservas" element={<MisReservasPage />} />
           <Route path="reservar/:espacioId" element={<ReservaPage />} />
         </Route>
         <Route path="*" element={<NoEncontradaPage />} />

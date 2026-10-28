@@ -143,3 +143,9 @@ export function getEspacio(id) {
 export function crearReserva(datos) {
   return apiFetch('/reservas', { method: 'POST', body: datos })
 }
+
+// Mis reservas (HU-09)
+
+export function getMisReservas() {
+  return apiFetch('/reservas')
+}

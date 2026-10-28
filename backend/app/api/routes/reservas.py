@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import get_usuario_actual
@@ -12,6 +12,38 @@ router = APIRouter(prefix="/reservas", tags=["reservas"])
 
 # El motivo del docente se elige de esta lista (HU-06). Alumnos y centro escriben el suyo.
 MOTIVOS_DOCENTE = ("Clase especial", "Parcial", "Recuperatorio", "Otro")
+
+
+@router.get("", response_model=list[ReservaOut])
+def listar_reservas(
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(get_usuario_actual),
+):
+    """Reservas futuras confirmadas del usuario, ordenadas por fecha (HU-09).
+
+    El administrador ve las de todos; el resto, solo las propias.
+    """
+    ahora = disponibilidad.ahora()
+    hoy, hora = ahora.date(), ahora.time()
+    consulta = (
+        select(Reserva)
+        .where(
+            Reserva.estado == EstadoReserva.CONFIRMADA,
+            or_(
+                Reserva.fecha > hoy,
+                and_(Reserva.fecha == hoy, Reserva.hora_inicio > hora),
+            ),
+        )
+        .options(
+            selectinload(Reserva.espacio).selectinload(Espacio.sede),
+            selectinload(Reserva.espacio).selectinload(Espacio.equipamiento),
+            selectinload(Reserva.usuario),
+        )
+        .order_by(Reserva.fecha, Reserva.hora_inicio)
+    )
+    if not permisos.ve_todas_las_reservas(usuario.rol):
+        consulta = consulta.where(Reserva.usuario_id == usuario.id)
+    return list(db.scalars(consulta))
 
 
 @router.post("", response_model=ReservaOut, status_code=status.HTTP_201_CREATED)

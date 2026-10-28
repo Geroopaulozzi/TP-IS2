@@ -55,7 +55,7 @@ a { color: var(--color-primario); }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 4px 16px;
   min-height: 56px;
   padding-top: 8px;
@@ -145,7 +145,7 @@ a { color: var(--color-primario); }
 
 /* Usuario logueado en la barra superior */
 
-.usuario { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.usuario { display: flex; align-items: center; gap: 12px; font-size: 14px; margin-left: auto; }
 .usuario .rol { opacity: 0.8; }
 
 .btn-salir {
@@ -219,6 +219,33 @@ a { color: var(--color-primario); }
 
 .acciones-columna { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 
+/* Mis reservas (HU-09) */
+
+.reservas-cards { display: grid; gap: 12px; list-style: none; margin: 0; padding: 0; }
+
+.reserva-card { display: flex; flex-direction: column; gap: 4px; }
+.reserva-card strong { font-size: 18px; }
+
+.tabla-reservas {
+  display: none;
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  overflow: hidden;
+}
+
+.tabla-reservas th,
+.tabla-reservas td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.tabla-reservas th { font-size: 14px; color: var(--color-texto-suave); font-weight: 600; }
+.tabla-reservas tr:last-child td { border-bottom: none; }
+
 .alert-vacio { background: var(--color-superficie); border: 1px solid var(--color-borde); color: var(--color-texto-suave); }
 
 /* Búsqueda (HU-03, HU-04, HU-13) */
@@ -291,6 +318,29 @@ a { color: var(--color-primario); }
 
 /* Pantallas más grandes */
 
+@media (max-width: 767px) {
+  /* En el celular la navegación pasa a pestañas debajo de la barra (como el wireframe) */
+  .nav {
+    order: 3;
+    flex-basis: 100%;
+    gap: 0;
+    margin: 4px -16px -8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.25);
+  }
+
+  .nav a {
+    flex: 1;
+    text-align: center;
+    border-radius: 0;
+    padding: 10px 8px;
+  }
+
+  .nav a.active {
+    background: transparent;
+    border-bottom: 3px solid #fff;
+  }
+}
+
 @media (min-width: 768px) {
   h1 { font-size: 32px; }
   .page { padding-top: 40px; }
@@ -305,4 +355,7 @@ a { color: var(--color-primario); }
   .busqueda .btn-block { width: auto; }
 
   .resultado { flex-direction: row; align-items: center; justify-content: space-between; }
+
+  .reservas-cards { display: none; }
+  .tabla-reservas { display: table; }
 }
