@@ -29,6 +29,7 @@ export default function Layout() {
             <>
               <nav className="nav">
                 <NavLink to="/buscar">Buscar aulas</NavLink>
+                <NavLink to="/mis-reservas">Mis reservas</NavLink>
               </nav>
               <div className="usuario">
                 <span>

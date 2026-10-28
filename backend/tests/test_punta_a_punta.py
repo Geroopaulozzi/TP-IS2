@@ -135,6 +135,7 @@ PROTEGIDOS = [
     ("GET", "/equipamiento"),
     ("GET", "/usuarios"),
     ("PATCH", "/usuarios/1/rol"),
+    ("GET", "/reservas"),
     ("POST", "/reservas"),
 ]
 

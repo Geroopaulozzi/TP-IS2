@@ -53,6 +53,17 @@ export const ALUMNO = {
   permisos: { tipos_reservables: ['espacio_lectura', 'sala_estudio'], reservas_periodicas: false, ve_todas_las_reservas: false, requiere_catedra: false },
 }
 
+export const ADMIN = {
+  token: 'token-admin',
+  usuario: { id: 4, username: 'admin', nombre: 'Administración', email: 'admin@reserva.local', rol: 'admin' },
+  permisos: {
+    tipos_reservables: ['aula', 'laboratorio', 'sala_estudio', 'espacio_lectura'],
+    reservas_periodicas: false,
+    ve_todas_las_reservas: true,
+    requiere_catedra: false,
+  },
+}
+
 // Parámetros de la última llamada a una ruta, para revisar qué se le mandó al backend
 export function parametrosDe(fetchFalso, ruta) {
   const llamada = fetchFalso.mock.calls.filter(([url]) => url.startsWith(`/api${ruta}`)).at(-1)

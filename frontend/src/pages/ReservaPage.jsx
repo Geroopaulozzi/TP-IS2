@@ -15,7 +15,7 @@ import {
 // El motivo del docente se elige de esta lista (HU-06)
 const MOTIVOS = ['Clase especial', 'Parcial', 'Recuperatorio', 'Otro']
 
-const hhmm = (hora) => horaCorta(hora.slice(0, 5))
+const hhmm = (hora) => hora.slice(0, 5)
 const capitalizar = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1)
 
 function validar({ fecha, hora_inicio, hora_fin, catedra, motivo }, requiereCatedra) {

@@ -3,6 +3,7 @@ from datetime import date, time
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.models.enums import EstadoReserva
+from app.schemas.auth import UsuarioOut
 from app.schemas.espacio import EspacioOut
 
 
@@ -42,3 +43,4 @@ class ReservaOut(BaseModel):
     catedra: str | None
     estado: EstadoReserva
     espacio: EspacioOut
+    usuario: UsuarioOut

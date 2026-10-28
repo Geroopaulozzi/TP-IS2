@@ -63,6 +63,7 @@ Con esta comparación estricta, una reserva de 8 a 10 y otra de 10 a 12 no se so
 - **El motivo se guarda como texto**, no como enum, para que alumnos y centro de estudiantes puedan escribir el suyo; la lista de cuatro opciones (clase especial, parcial, recuperatorio, otro) es la del docente (HU-06).
 - **El motivo y la cátedra se validan en la API, no solo en la pantalla.** La pantalla usa `permisos.requiere_catedra` para mostrar el campo de cátedra y la lista de motivos.
 - **No se puede reservar sin sesión** (401): el endpoint se suma a los protegidos del test de punta a punta.
+- **Mis reservas (HU-09):** `GET /reservas` devuelve las reservas **futuras y confirmadas** del usuario, ordenadas por fecha y hora; el administrador ve las de todos. Se filtra con `disponibilidad.ahora()`, así los tests fijan la hora. La pantalla muestra una tabla en PC y una tarjeta por reserva en el celular, y el admin además ve quién reservó. Sin reservas, muestra un mensaje y un botón para buscar. Cancelar y modificar quedan para el Sprint 4 (HU-10, HU-11).
 
 ## Búsqueda
 
