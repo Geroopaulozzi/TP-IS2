@@ -295,3 +295,107 @@ def test_sin_reservas_devuelve_lista_vacia(client, docente):
 
     assert response.status_code == 200
     assert response.json() == []
+
+
+# --- HU-07 · Todos los casos de solapamiento al reservar (S3-06) ---
+
+
+@pytest.mark.parametrize(
+    "nueva, se_acepta",
+    [
+        (("10:00", "12:00"), False),  # mismo horario
+        (("09:00", "11:00"), False),  # se pisa al inicio
+        (("11:00", "13:00"), False),  # se pisa al final
+        (("09:00", "13:00"), False),  # contiene a la existente
+        (("10:30", "11:30"), False),  # queda adentro de la existente
+        (("10:00", "10:30"), False),  # empieza igual, termina antes
+        (("08:00", "10:00"), True),   # contigua antes
+        (("12:00", "14:00"), True),   # contigua después
+        (("14:00", "15:00"), True),   # separada
+    ],
+)
+def test_solapamientos_con_una_reserva_existente(client, db, docente, nueva, se_acepta):
+    guardar(db, desde="10:00", hasta="12:00")
+    desde, hasta = nueva
+
+    response = crear(client, docente, datos(db, hora_inicio=desde, hora_fin=hasta))
+
+    assert response.status_code == (201 if se_acepta else 409), response.text
+    assert len(db.scalars(select(Reserva)).all()) == (2 if se_acepta else 1)
+
+
+def test_el_choque_informa_el_horario_de_la_reserva_que_se_pisa(client, db, docente):
+    # Con dos reservas en el día, informa la que choca, no la primera del día
+    guardar(db, desde="08:00", hasta="09:00")
+    guardar(db, desde="14:00", hasta="16:00")
+
+    response = crear(client, docente, datos(db, hora_inicio="15:00", hora_fin="17:00"))
+
+    assert response.status_code == 409
+    assert "de 14:00 a 16:00" in response.json()["detail"]
+
+
+def test_una_reserva_de_otro_dia_no_choca(client, db, docente):
+    guardar(db, fecha=date(2026, 11, 4))
+
+    assert crear(client, docente, datos(db)).status_code == 201
+
+
+def test_no_se_puede_reservar_en_una_fecha_pasada(client, db, docente):
+    response = crear(client, docente, datos(db, fecha="2026-11-01"))
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "La fecha y el horario ya pasaron."
+
+
+# --- HU-08 · Alumnos y centro de estudiantes ---
+
+
+@pytest.fixture
+def centro(client):
+    return login(client, "centro")["token"]
+
+
+def test_centro_reserva_un_espacio_de_lectura(client, db, centro):
+    response = crear(
+        client,
+        centro,
+        datos(db, espacio="Biblioteca - Sala de lectura", motivo="Reunión del centro", catedra=None),
+    )
+
+    assert response.status_code == 201, response.text
+    assert response.json()["espacio"]["tipo"] == "espacio_lectura"
+
+
+@pytest.mark.parametrize("espacio", ["Aula 101", "Laboratorio de Computación 1"])
+def test_centro_no_puede_reservar_aulas_ni_laboratorios(client, db, centro, espacio):
+    response = crear(client, centro, datos(db, espacio=espacio, motivo="Reunión", catedra=None))
+
+    assert response.status_code == 403
+    assert db.scalars(select(Reserva)).all() == []
+
+
+def test_docente_no_puede_reservar_una_sala_de_estudio(client, db, docente):
+    assert crear(client, docente, datos(db, espacio="Sala de estudio A")).status_code == 403
+
+
+def test_la_catedra_que_mande_un_alumno_se_ignora(client, db, alumno):
+    response = crear(
+        client,
+        alumno,
+        datos(db, espacio="Sala de estudio A", motivo="Estudio grupal", catedra="Física I"),
+    )
+
+    assert response.status_code == 201
+    assert response.json()["catedra"] is None
+
+
+def test_las_salas_tambien_controlan_solapamientos(client, db, alumno, centro):
+    sala = datos(db, espacio="Sala de estudio A", motivo="Estudio grupal", catedra=None)
+    assert crear(client, alumno, sala).status_code == 201
+
+    # El centro intenta la misma sala media hora después
+    response = crear(client, centro, {**sala, "hora_inicio": "10:30", "hora_fin": "11:30"})
+
+    assert response.status_code == 409
+    assert "Sala de estudio A" in response.json()["detail"]

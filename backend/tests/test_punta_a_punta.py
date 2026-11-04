@@ -124,6 +124,45 @@ def test_alumno_y_centro_ven_las_salas_ocupadas_de_la_demo(client, db):
         assert all("Aula" not in nombre for nombre in libres)
 
 
+def test_docente_busca_reserva_y_la_ve_en_mis_reservas(client):
+    token = login(client, "docente")["token"]
+
+    # 1. Busca mañana de 10 a 12 y elige el Aula 101
+    libres = buscar(client, token).json()
+    aula = next(e for e in libres if e["nombre"] == "Aula 101")
+
+    # 2. Abre la pantalla de reserva (los datos del espacio) y confirma
+    assert client.get(f"/espacios/{aula['id']}", headers=auth(token)).json()["nombre"] == "Aula 101"
+    cuerpo = {
+        "espacio_id": aula["id"],
+        "fecha": MANANA,
+        "hora_inicio": "10:00",
+        "hora_fin": "12:00",
+        "motivo": "Parcial",
+        "catedra": "Ingeniería de Software 2",
+    }
+    assert client.post("/reservas", json=cuerpo, headers=auth(token)).status_code == 201
+
+    # 3. Ya no aparece libre en la búsqueda, pero sí en el horario siguiente
+    assert "Aula 101" not in [e["nombre"] for e in buscar(client, token).json()]
+    siguiente = buscar(client, token, hora_inicio="12:00", hora_fin="14:00").json()
+    assert "Aula 101" in [e["nombre"] for e in siguiente]
+
+    # 4. Aparece en sus reservas
+    mias = client.get("/reservas", headers=auth(token)).json()
+    assert [(r["espacio"]["nombre"], r["catedra"]) for r in mias] == [("Aula 101", "Ingeniería de Software 2")]
+
+    # 5. Otro docente no puede tomar el mismo horario; el alumno no ve la reserva ajena
+    token_admin = login(client, "admin")["token"]
+    choque = client.post("/reservas", json={**cuerpo, "hora_inicio": "11:00", "hora_fin": "13:00"}, headers=auth(token_admin))
+    assert choque.status_code == 409
+    assert client.get("/reservas", headers=auth(login(client, "alumno")["token"])).json() == []
+
+    # 6. El admin la ve, con quién reservó
+    todas = client.get("/reservas", headers=auth(token_admin)).json()
+    assert [r["usuario"]["username"] for r in todas] == ["docente"]
+
+
 # --- Permisos de cada rol en todos los endpoints protegidos ---
 
 PROTEGIDOS = [

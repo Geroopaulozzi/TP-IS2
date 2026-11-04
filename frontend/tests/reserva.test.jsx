@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ALUMNO, DOCENTE, conSesion, mockApi, mostrar } from './helpers.jsx'
+import { ADMIN, ALUMNO, DOCENTE, conSesion, mockApi, mostrar } from './helpers.jsx'
 
 const AULA_101 = {
   id: 1,
@@ -201,6 +201,80 @@ describe('reserva de alumnos y centro (HU-08)', () => {
       hora_fin: '12:00',
       motivo: 'Estudio grupal',
     })
+    expect(enviado.catedra).toBeUndefined()
+  })
+})
+
+describe('fecha y horario de la reserva (HU-06)', () => {
+  it('no deja reservar en una fecha que ya pasó', async () => {
+    const fetchFalso = backend()
+    const user = await abrir('/reservar/1?fecha=2026-11-01&hora_inicio=10%3A00&hora_fin=12%3A00')
+
+    await completarDocente(user)
+    await confirmar(user)
+
+    expect(await screen.findByText('La fecha ya pasó.')).toBeInTheDocument()
+    expect(huboPost(fetchFalso)).toBe(false)
+  })
+
+  it('hoy no deja reservar un horario que ya pasó', async () => {
+    const fetchFalso = backend()
+    const user = await abrir('/reservar/1?fecha=2026-11-02&hora_inicio=08%3A30&hora_fin=10%3A00')
+
+    await completarDocente(user)
+    await confirmar(user)
+
+    expect(await screen.findByText('Ese horario ya pasó.')).toBeInTheDocument()
+    expect(huboPost(fetchFalso)).toBe(false)
+  })
+
+  it('sin fecha ni horario en el link pide elegirlos', async () => {
+    const fetchFalso = backend()
+    const user = await abrir('/reservar/1')
+
+    await completarDocente(user)
+    await confirmar(user)
+
+    expect(await screen.findByText('Elegí una fecha.')).toBeInTheDocument()
+    expect(screen.getByText('Elegí la hora de inicio.')).toBeInTheDocument()
+    expect(screen.getByText('Elegí la hora de fin.')).toBeInTheDocument()
+    expect(huboPost(fetchFalso)).toBe(false)
+  })
+})
+
+describe('espacio que no se puede cargar', () => {
+  it('muestra el error y ofrece volver a buscar', async () => {
+    mockApi({ ...conSesion(), 'GET /espacios/999': { status: 404, json: { detail: 'El espacio no existe.' } } })
+
+    mostrar('/reservar/999?fecha=2026-11-03&hora_inicio=10%3A00&hora_fin=12%3A00', { token: DOCENTE.token })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('El espacio no existe.')
+    expect(screen.getByRole('link', { name: 'Volver a buscar' })).toHaveAttribute(
+      'href',
+      '/buscar?fecha=2026-11-03&hora_inicio=10%3A00&hora_fin=12%3A00',
+    )
+    expect(screen.queryByRole('button', { name: 'Confirmar reserva' })).not.toBeInTheDocument()
+  })
+})
+
+describe('reserva del administrador', () => {
+  it('no pide cátedra y escribe el motivo', async () => {
+    let enviado
+    backend({
+      sesion: ADMIN,
+      reserva: (cuerpo) => {
+        enviado = cuerpo
+        return { status: 201, json: { ...CONFIRMADA, motivo: 'Acto de colación', catedra: null } }
+      },
+    })
+    const user = await abrir(RUTA, ADMIN)
+
+    expect(screen.queryByLabelText('Cátedra *')).not.toBeInTheDocument()
+    await user.type(screen.getByLabelText('Motivo *'), 'Acto de colación')
+    await confirmar(user)
+
+    expect(await screen.findByText(/Reserva confirmada/)).toBeInTheDocument()
+    expect(enviado.motivo).toBe('Acto de colación')
     expect(enviado.catedra).toBeUndefined()
   })
 })

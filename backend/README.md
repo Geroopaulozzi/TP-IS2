@@ -139,6 +139,37 @@ Las opciones de los filtros salen de `GET /sedes` y `GET /equipamiento`.
 
 La lógica está en [`app/services/disponibilidad.py`](app/services/disponibilidad.py), junto con la regla de solapamiento (`se_solapan`) que va a usar también la creación de reservas.
 
+## Reservas
+
+Todos piden sesión iniciada.
+
+| Endpoint | Qué hace |
+|---|---|
+| `GET /espacios/{id}` | Datos de un espacio, para la pantalla de nueva reserva |
+| `POST /reservas` | Crea una reserva confirmada (HU-06, HU-08) |
+| `GET /reservas` | Reservas futuras y confirmadas, ordenadas por fecha. Cada usuario ve las suyas y el admin las de todos, con quién reservó (HU-09) |
+
+El body de `POST /reservas`:
+
+```json
+{
+  "espacio_id": 1,
+  "fecha": "2026-11-03",
+  "hora_inicio": "10:00",
+  "hora_fin": "12:00",
+  "motivo": "Parcial",
+  "catedra": "Ingeniería de Software 2"
+}
+```
+
+- **Docente:** `catedra` es obligatoria y `motivo` tiene que ser uno de `Clase especial`, `Parcial`, `Recuperatorio` u `Otro`.
+- **Alumno, centro de estudiantes y admin:** `motivo` es texto libre y `catedra` se ignora.
+- **403** si el rol no puede reservar ese tipo de espacio (por ejemplo, un alumno un aula).
+- **422** si falta un dato, el horario no es válido o ya pasó.
+- **409** si se pisa con otra reserva confirmada del mismo espacio. El mensaje dice con qué horario choca, por ejemplo: "El espacio Aula 101 ya está reservado de 10:00 a 12:00." Las contiguas (una termina cuando empieza la otra) se aceptan.
+
+La lógica de las reservas está en [`app/api/routes/reservas.py`](app/api/routes/reservas.py), y la de solapamiento en [`app/services/disponibilidad.py`](app/services/disponibilidad.py) (`reserva_solapada`).
+
 ## Rendimiento de la búsqueda
 
 ```bash
