@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
 import { ADMIN, DOCENTE, conSesion, mockApi, mostrar } from './helpers.jsx'
@@ -148,5 +149,132 @@ describe('ver mis reservas (HU-09)', () => {
     await abrir()
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Error del servidor')
+  })
+})
+
+describe('cancelar una reserva (HU-10)', () => {
+  // La tabla (PC) y las tarjetas (celular) están las dos en la página: se usa la tabla
+  const tabla = () => screen.getByRole('table')
+  const cancelarDe = (nombre) => within(tabla()).getByRole('button', { name: new RegExp(`Cancelar ${nombre}`) })
+
+  function backendConCancelar(respuesta = { json: { ...DOCENTE_RESERVA, estado: 'cancelada' } }) {
+    return mockApi({
+      ...conSesion(),
+      'GET /reservas': { json: [DOCENTE_RESERVA, DOCENTE_RESERVA_2] },
+      'POST /reservas/1/cancelar': respuesta,
+    })
+  }
+
+  const huboCancelacion = (fetchFalso) =>
+    fetchFalso.mock.calls.some(([url]) => url === '/api/reservas/1/cancelar')
+
+  it('pide confirmación antes de cancelar', async () => {
+    const fetchFalso = backendConCancelar()
+    await abrir()
+    const user = userEvent.setup()
+
+    await user.click(cancelarDe('Aula 101'))
+
+    const dialogo = screen.getByRole('dialog', { name: '¿Cancelar la reserva?' })
+    expect(dialogo).toHaveTextContent('Aula 101 · mar 3/11, 08:00 a 10:00')
+    expect(within(dialogo).getByRole('button', { name: 'No, volver' })).toHaveFocus()
+    expect(huboCancelacion(fetchFalso)).toBe(false)
+  })
+
+  it('al confirmar la cancela, la saca de la lista y lo avisa', async () => {
+    const fetchFalso = backendConCancelar()
+    await abrir()
+    const user = userEvent.setup()
+
+    await user.click(cancelarDe('Aula 101'))
+    await user.click(screen.getByRole('button', { name: 'Sí, cancelar' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Reserva cancelada: Aula 101 · mar 3/11, 08:00 a 10:00.')
+    expect(within(tabla()).queryByText('Aula 101')).not.toBeInTheDocument()
+    expect(within(tabla()).getByText('Laboratorio de Computación 1')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    const [, opciones] = fetchFalso.mock.calls.find(([url]) => url === '/api/reservas/1/cancelar')
+    expect(opciones.method).toBe('POST')
+  })
+
+  it('"No, volver" cierra el diálogo sin cancelar', async () => {
+    const fetchFalso = backendConCancelar()
+    await abrir()
+    const user = userEvent.setup()
+
+    await user.click(cancelarDe('Aula 101'))
+    await user.click(screen.getByRole('button', { name: 'No, volver' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(within(tabla()).getByText('Aula 101')).toBeInTheDocument()
+    expect(huboCancelacion(fetchFalso)).toBe(false)
+  })
+
+  it('Escape también cierra el diálogo sin cancelar', async () => {
+    const fetchFalso = backendConCancelar()
+    await abrir()
+    const user = userEvent.setup()
+
+    await user.click(cancelarDe('Aula 101'))
+    await user.keyboard('a')
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(huboCancelacion(fetchFalso)).toBe(false)
+  })
+
+  it('si el backend la rechaza, muestra el motivo y la reserva sigue en la lista', async () => {
+    backendConCancelar({ status: 409, json: { detail: 'La reserva ya empezó o ya pasó: no se puede cancelar.' } })
+    await abrir()
+    const user = userEvent.setup()
+
+    await user.click(cancelarDe('Aula 101'))
+    await user.click(screen.getByRole('button', { name: 'Sí, cancelar' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('ya empezó o ya pasó')
+    expect(within(tabla()).getByText('Aula 101')).toBeInTheDocument()
+  })
+
+  it('al cancelar la última, muestra que no quedan reservas', async () => {
+    mockApi({
+      ...conSesion(),
+      'GET /reservas': { json: [DOCENTE_RESERVA] },
+      'POST /reservas/1/cancelar': { json: { ...DOCENTE_RESERVA, estado: 'cancelada' } },
+    })
+    await abrir()
+    const user = userEvent.setup()
+
+    await user.click(cancelarDe('Aula 101'))
+    await user.click(screen.getByRole('button', { name: 'Sí, cancelar' }))
+
+    expect(await screen.findByText('Todavía no tenés reservas.')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Reserva cancelada')
+  })
+
+  it('el admin puede cancelar reservas de otros', async () => {
+    mockApi({
+      ...conSesion(ADMIN),
+      'GET /reservas': { json: [ALUMNO_RESERVA] },
+      'POST /reservas/3/cancelar': { json: { ...ALUMNO_RESERVA, estado: 'cancelada' } },
+    })
+    await abrir(ADMIN)
+    const user = userEvent.setup()
+
+    await user.click(cancelarDe('Sala de estudio A'))
+    await user.click(screen.getByRole('button', { name: 'Sí, cancelar' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Reserva cancelada: Sala de estudio A')
+  })
+
+  it('en el celular cada tarjeta tiene su botón para cancelar', async () => {
+    backendConCancelar()
+    await abrir()
+
+    const tarjetas = screen.getAllByRole('listitem').filter((li) => li.classList.contains('reserva-card'))
+    expect(tarjetas).toHaveLength(2)
+    for (const tarjeta of tarjetas) {
+      expect(within(tarjeta).getByRole('button', { name: /^Cancelar / })).toBeInTheDocument()
+    }
   })
 })

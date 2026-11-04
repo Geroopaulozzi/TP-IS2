@@ -26,3 +26,8 @@ def requiere_catedra(rol: Rol) -> bool:
 def ve_todas_las_reservas(rol: Rol) -> bool:
     """El administrador ve y cancela las reservas de todos; el resto, solo las suyas."""
     return rol == Rol.ADMIN
+
+
+def puede_gestionar_reserva(usuario_rol: Rol, es_propia: bool) -> bool:
+    """Cancelar (y más adelante modificar) una reserva: la propia, o cualquiera si es admin (HU-10)."""
+    return es_propia or usuario_rol == Rol.ADMIN

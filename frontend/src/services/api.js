@@ -149,3 +149,9 @@ export function crearReserva(datos) {
 export function getMisReservas() {
   return apiFetch('/reservas')
 }
+
+// Cancelar una reserva (HU-10)
+
+export function cancelarReserva(id) {
+  return apiFetch(`/reservas/${id}/cancelar`, { method: 'POST' })
+}

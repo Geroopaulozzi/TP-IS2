@@ -22,7 +22,7 @@ Historias de usuario con sus criterios de aceptación. Una historia está termin
 | HU-07 Bloquear reservas solapadas | 3 | ✓ Hecha |
 | HU-08 Reservar sala de estudio | 3 | ✓ Hecha |
 | HU-09 Ver mis reservas | 3 | ✓ Hecha |
-| HU-10 Cancelar una reserva | 4 | Pendiente |
+| HU-10 Cancelar una reserva | 4 | ✓ Hecha |
 | HU-11 Modificar una reserva | 4 | Pendiente |
 | HU-12 Reservas periódicas | 4 | Pendiente |
 | HU-13 Uso desde PC y celular | Todos | Falta revisar en un navegador real (S4-04) |
@@ -179,13 +179,13 @@ Valen para todas las historias.
 ## Sprint 4 · Gestión
 
 ### HU-10 · Cancelar una reserva
-**Tarea:** S4-01 · **Prioridad:** Debe · **Estado:** Pendiente (Sprint 4)
+**Tarea:** S4-01 · **Prioridad:** Debe · **Estado:** ✓ Hecha
 
 > Como usuario, quiero cancelar una reserva propia.
 
-- [ ] Desde "Mis reservas" puedo cancelar una reserva futura, después de confirmar en un diálogo.
-- [ ] Al cancelarla, el espacio vuelve a aparecer libre en la búsqueda para ese horario.
-- [ ] No puedo cancelar reservas de otros. El administrador sí puede.
+- [x] Desde "Mis reservas" puedo cancelar una reserva futura, después de confirmar en un diálogo.
+- [x] Al cancelarla, el espacio vuelve a aparecer libre en la búsqueda para ese horario.
+- [x] No puedo cancelar reservas de otros. El administrador sí puede.
 
 ### HU-11 · Modificar una reserva
 **Tarea:** S4-02 · **Requisito:** RF3 · **Prioridad:** Debería · **Estado:** Pendiente (Sprint 4)

@@ -399,3 +399,107 @@ def test_las_salas_tambien_controlan_solapamientos(client, db, alumno, centro):
 
     assert response.status_code == 409
     assert "Sala de estudio A" in response.json()["detail"]
+
+
+# --- HU-10 · Cancelar una reserva (S4-01) ---
+
+
+def cancelar(client, token, reserva_id):
+    return client.post(f"/reservas/{reserva_id}/cancelar", headers=auth(token))
+
+
+def test_cancelar_una_reserva_propia(client, db, docente):
+    reserva = guardar(db)
+
+    response = cancelar(client, docente, reserva.id)
+
+    assert response.status_code == 200, response.text
+    assert response.json()["estado"] == "cancelada"
+    db.refresh(reserva)
+    assert reserva.estado == EstadoReserva.CANCELADA
+    # No se borra: queda el historial
+    assert db.get(Reserva, reserva.id) is not None
+
+
+def test_al_cancelar_el_espacio_vuelve_a_estar_libre(client, db, docente):
+    reserva = guardar(db)
+    params = {"fecha": MANANA.isoformat(), "hora_inicio": "10:00", "hora_fin": "12:00"}
+    libres = lambda: {e["nombre"] for e in client.get("/espacios/disponibles", params=params, headers=auth(docente)).json()}
+    assert "Aula 101" not in libres()
+
+    cancelar(client, docente, reserva.id)
+
+    assert "Aula 101" in libres()
+    # Y se puede volver a reservar en ese horario
+    assert crear(client, docente, datos(db)).status_code == 201
+
+
+def test_la_cancelada_no_aparece_en_mis_reservas(client, db, docente):
+    reserva = guardar(db)
+
+    cancelar(client, docente, reserva.id)
+
+    assert client.get("/reservas", headers=auth(docente)).json() == []
+
+
+def test_no_se_puede_cancelar_una_reserva_ajena(client, db, alumno):
+    reserva = guardar(db, username="docente")
+
+    response = cancelar(client, alumno, reserva.id)
+
+    assert response.status_code == 403
+    assert response.json()["detail"] == "Solo podés cancelar tus propias reservas."
+    db.refresh(reserva)
+    assert reserva.estado == EstadoReserva.CONFIRMADA
+
+
+def test_el_admin_cancela_cualquier_reserva(client, db, admin):
+    reserva = guardar(db, username="docente")
+
+    response = cancelar(client, admin, reserva.id)
+
+    assert response.status_code == 200
+    assert response.json()["usuario"]["username"] == "docente"
+
+
+def test_no_se_cancela_dos_veces(client, db, docente):
+    reserva = guardar(db)
+    cancelar(client, docente, reserva.id)
+
+    response = cancelar(client, docente, reserva.id)
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == "La reserva ya estaba cancelada."
+
+
+@pytest.mark.parametrize(
+    "fecha, desde, hasta",
+    [
+        (date(2026, 11, 1), "10:00", "12:00"),  # ayer
+        (HOY, "08:00", "10:00"),               # hoy, ya empezó (son las 9)
+        (HOY, "09:00", "10:00"),               # hoy, empieza justo ahora
+    ],
+)
+def test_no_se_cancela_una_reserva_que_ya_empezo_o_paso(client, db, docente, fecha, desde, hasta):
+    reserva = guardar(db, fecha=fecha, desde=desde, hasta=hasta)
+
+    response = cancelar(client, docente, reserva.id)
+
+    assert response.status_code == 409
+    assert "ya empezó o ya pasó" in response.json()["detail"]
+
+
+def test_se_cancela_una_de_hoy_que_todavia_no_empezo(client, db, docente):
+    reserva = guardar(db, fecha=HOY, desde="10:00", hasta="11:00")
+
+    assert cancelar(client, docente, reserva.id).status_code == 200
+
+
+def test_cancelar_una_reserva_inexistente(client, docente):
+    assert cancelar(client, docente, 9999).status_code == 404
+
+
+def test_cancelar_sin_sesion(client, db):
+    reserva = guardar(db)
+
+    assert client.post(f"/reservas/{reserva.id}/cancelar").status_code == 401

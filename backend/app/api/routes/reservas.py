@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session, selectinload
@@ -105,4 +107,36 @@ def crear_reserva(
     db.add(reserva)
     db.commit()
     db.refresh(reserva)
+    return reserva
+
+
+@router.post("/{reserva_id}/cancelar", response_model=ReservaOut)
+def cancelar_reserva(
+    reserva_id: int,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(get_usuario_actual),
+):
+    """Cancela una reserva futura (HU-10). No se borra: queda cancelada y libera el espacio."""
+    reserva = db.scalars(
+        select(Reserva)
+        .where(Reserva.id == reserva_id)
+        .options(
+            selectinload(Reserva.espacio).selectinload(Espacio.sede),
+            selectinload(Reserva.espacio).selectinload(Espacio.equipamiento),
+            selectinload(Reserva.usuario),
+        )
+    ).one_or_none()
+    if reserva is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "La reserva no existe.")
+    if not permisos.puede_gestionar_reserva(usuario.rol, reserva.usuario_id == usuario.id):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Solo podés cancelar tus propias reservas.")
+    if reserva.estado == EstadoReserva.CANCELADA:
+        raise HTTPException(status.HTTP_409_CONFLICT, "La reserva ya estaba cancelada.")
+    if datetime.combine(reserva.fecha, reserva.hora_inicio) <= disponibilidad.ahora():
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "La reserva ya empezó o ya pasó: no se puede cancelar."
+        )
+
+    reserva.estado = EstadoReserva.CANCELADA
+    db.commit()
     return reserva

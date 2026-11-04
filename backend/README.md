@@ -150,6 +150,7 @@ Todos piden sesión iniciada.
 | `GET /espacios/{id}` | Datos de un espacio, para la pantalla de nueva reserva |
 | `POST /reservas` | Crea una reserva confirmada (HU-06, HU-08) |
 | `GET /reservas` | Reservas futuras y confirmadas, ordenadas por fecha. Cada usuario ve las suyas y el admin las de todos, con quién reservó (HU-09) |
+| `POST /reservas/{id}/cancelar` | Cancela una reserva futura: la propia, o cualquiera si es admin (HU-10). Responde 403 si es ajena, 404 si no existe y 409 si ya estaba cancelada o ya empezó |
 
 El body de `POST /reservas`:
 

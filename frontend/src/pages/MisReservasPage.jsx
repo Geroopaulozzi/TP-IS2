@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import Confirmar from '../components/Confirmar.jsx'
 import { useSesion } from '../context/SesionContext.jsx'
-import { getMisReservas } from '../services/api.js'
+import { cancelarReserva, getMisReservas } from '../services/api.js'
 import { fechaCorta } from '../services/horarios.js'
 
 const hhmm = (hora) => hora.slice(0, 5)
@@ -13,10 +14,50 @@ export default function MisReservasPage() {
   const veTodas = Boolean(permisos?.ve_todas_las_reservas)
   const [reservas, setReservas] = useState(null)
   const [error, setError] = useState(null)
+  // Reserva que se está por cancelar (el diálogo está abierto), y el resultado de la última
+  const [aCancelar, setACancelar] = useState(null)
+  const [cancelando, setCancelando] = useState(false)
+  const [aviso, setAviso] = useState(null)
 
   useEffect(() => {
     getMisReservas().then(setReservas).catch((e) => setError(e.message))
   }, [])
+
+  async function confirmarCancelacion() {
+    setCancelando(true)
+    try {
+      await cancelarReserva(aCancelar.id)
+      setReservas(reservas.filter((r) => r.id !== aCancelar.id))
+      setAviso({ ok: true, texto: `Reserva cancelada: ${describir(aCancelar)}.` })
+    } catch (e) {
+      setAviso({ ok: false, texto: e.message })
+    } finally {
+      setCancelando(false)
+      setACancelar(null)
+    }
+  }
+
+  const avisoYDialogo = (
+    <>
+      {aviso && (
+        <p className={`alert ${aviso.ok ? 'alert-ok' : 'alert-error'}`} role={aviso.ok ? 'status' : 'alert'}>
+          {aviso.texto}
+        </p>
+      )}
+      {aCancelar && (
+        <Confirmar
+          titulo="¿Cancelar la reserva?"
+          confirmar={cancelando ? 'Cancelando…' : 'Sí, cancelar'}
+          volver="No, volver"
+          ocupado={cancelando}
+          onConfirmar={confirmarCancelacion}
+          onVolver={() => setACancelar(null)}
+        >
+          <p>{describir(aCancelar)}. El espacio va a quedar libre para otros.</p>
+        </Confirmar>
+      )}
+    </>
+  )
 
   if (error) {
     return (
@@ -35,8 +76,9 @@ export default function MisReservasPage() {
     return (
       <>
         <h1>Mis reservas</h1>
+        {avisoYDialogo}
         <div className="card">
-          <p className="alert alert-vacio" role="status">Todavía no tenés reservas.</p>
+          <p className="alert alert-vacio">Todavía no tenés reservas.</p>
           <Link to="/buscar" className="btn">Buscar aulas</Link>
         </div>
       </>
@@ -46,6 +88,7 @@ export default function MisReservasPage() {
   return (
     <>
       <h1>Mis reservas</h1>
+      {avisoYDialogo}
 
       <table className="tabla-reservas">
         <thead>
@@ -56,6 +99,7 @@ export default function MisReservasPage() {
             <th>Horario</th>
             <th>Motivo</th>
             {veTodas && <th>Usuario</th>}
+            <th><span className="sr-only">Acciones</span></th>
           </tr>
         </thead>
         <tbody>
@@ -67,6 +111,7 @@ export default function MisReservasPage() {
               <td>{hhmm(reserva.hora_inicio)} a {hhmm(reserva.hora_fin)}</td>
               <td>{reserva.motivo}</td>
               {veTodas && <td>{reserva.usuario.nombre}</td>}
+              <td><BotonCancelar reserva={reserva} onClick={setACancelar} /></td>
             </tr>
           ))}
         </tbody>
@@ -83,9 +128,28 @@ export default function MisReservasPage() {
             </div>
             <div className="muted">{reserva.motivo}</div>
             {veTodas && <div className="muted">Reservó: {reserva.usuario.nombre}</div>}
+            <BotonCancelar reserva={reserva} onClick={setACancelar} />
           </li>
         ))}
       </ul>
     </>
+  )
+}
+
+// "Aula 101 · mar 3/11, 8:00 a 10:00"
+function describir(reserva) {
+  return `${reserva.espacio.nombre} · ${fechaCorta(reserva.fecha)}, ${hhmm(reserva.hora_inicio)} a ${hhmm(reserva.hora_fin)}`
+}
+
+function BotonCancelar({ reserva, onClick }) {
+  return (
+    <button
+      type="button"
+      className="btn btn-secundario btn-chico"
+      aria-label={`Cancelar ${describir(reserva)}`}
+      onClick={() => onClick(reserva)}
+    >
+      Cancelar
+    </button>
   )
 }
