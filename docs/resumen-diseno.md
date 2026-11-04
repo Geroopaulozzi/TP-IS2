@@ -71,7 +71,7 @@ Con esta comparación estricta, una reserva de 8 a 10 y otra de 10 a 12 no se so
 - **La regla de solapamiento está en un solo lugar** (`services/disponibilidad.py`): `se_solapan()` para Python y `reserva_que_solapa()` para SQL, con la misma comparación estricta. La búsqueda la usa ahora y la creación de reservas la va a usar en S3-02.
 - **Cada rol ve solo lo que puede reservar** (propuesta del wireframe, HU-02). Un alumno busca y le aparecen salas de estudio y espacios de lectura, nunca aulas.
 - **Resultados de menor a mayor capacidad**, así primero aparece el espacio más chico que alcanza y no se ocupa un aula grande sin necesidad.
-- **Los errores de la búsqueda vienen como texto** en `detail` (por ejemplo "La fecha y el horario ya pasaron."), así la pantalla los muestra tal cual.
+- **Todos los errores vienen como texto** en `detail` (por ejemplo "La fecha y el horario ya pasaron."), así la pantalla los muestra tal cual. Eso incluye los datos mal formados que valida FastAPI, como una capacidad que no es número o un campo que falta: un manejador (`app/core/errores.py`) convierte su lista técnica en inglés en una frase ("La capacidad mínima tiene que ser 1 o más."). Así nunca aparece un "Error 422" suelto.
 - **La hora actual sale de `disponibilidad.ahora()`**, para que los tests la puedan fijar y no dependan del día en que se corren.
 
 ### Rendimiento (RNF2)
@@ -94,6 +94,8 @@ Con esta comparación estricta, una reserva de 8 a 10 y otra de 10 a 12 no se so
 - **Las pantallas preguntan por permisos, no por roles** (`permisos.tipos_reservables`, etc., que manda el backend). Las reglas de qué puede hacer cada rol quedan en un solo lugar.
 - **Reglas de contraseña repetidas en el frontend**, solo para tildarlas mientras se escribe. Quien decide es el backend. Para que no se separen, los tests de las dos listas usan los mismos casos.
 - **La búsqueda vive en la URL** (`/buscar?fecha=...&hora_inicio=...`). Al volver de una reserva, recargar o compartir el link, se ven los mismos resultados.
+- **Se recuerda la última búsqueda** (en `sessionStorage`). Al volver de una reserva o tocar "Buscar aulas" en la barra, vuelve con todos sus filtros. Si su fecha ya pasó, se conservan los filtros y se pide una fecha nueva. Se borra al cerrar sesión, para que la siguiente persona que use la compu no la vea.
+- **Los filtros opcionales nunca rompen la búsqueda.** Si se dejan vacíos, se busca sin ellos. La capacidad se valida antes de buscar (un número mayor a 0). Los filtros inválidos que lleguen en la URL (editada a mano o vieja) se descartan.
 - **Los horarios se eligen de una lista** de 8:00 a 23:00 cada 30 minutos, como dice el wireframe, así no se pueden cargar horarios inválidos. La fecha, la hora de fin y lo que ya pasó se validan antes de buscar y se marca el campo con el error. El backend vuelve a validar todo.
 - **En el celular los filtros opcionales se pliegan** en "Más filtros (n)", con la cantidad de filtros activos. En PC están siempre a la vista.
 - **Sin pantalla de inicio.** Como en el wireframe, al entrar se va directo a la búsqueda. Si el backend no está levantado, el login lo avisa ("No se pudo conectar con el servidor").

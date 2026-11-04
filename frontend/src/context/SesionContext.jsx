@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
 import * as api from '../services/api.js'
+import { borrarUltimaBusqueda } from '../services/ultimaBusqueda.js'
 
 const SesionContext = createContext(null)
 
@@ -13,7 +14,10 @@ export function SesionProvider({ children }) {
   const [cargando, setCargando] = useState(() => Boolean(api.getToken()))
 
   useEffect(() => {
-    api.onSesionPerdida(() => setSesion(null))
+    api.onSesionPerdida(() => {
+      borrarUltimaBusqueda()
+      setSesion(null)
+    })
     if (!api.getToken()) return
     api
       .getSesion()
@@ -36,6 +40,8 @@ export function SesionProvider({ children }) {
       // aunque el backend no responda, en este navegador la sesión se cierra igual
     } finally {
       api.borrarToken()
+      // La próxima persona que use la compu no ve la búsqueda de la anterior
+      borrarUltimaBusqueda()
       setSesion(null)
     }
   }

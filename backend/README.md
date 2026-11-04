@@ -133,7 +133,9 @@ Las contraseñas nuevas tienen que tener al menos 8 caracteres, una mayúscula, 
 | `equipamiento` | No | `equipamiento=1&equipamiento=2`: tiene que tener **todos** |
 | `tipo` | No | `aula`, `laboratorio`, `sala_estudio` o `espacio_lectura` |
 
-Solo aparecen los tipos de espacio que el rol puede reservar: un alumno nunca ve aulas. Si falta un dato, el horario no es válido o ya pasó, responde **422** con el motivo en `detail`. Sin resultados devuelve `[]`.
+Solo aparecen los tipos de espacio que el rol puede reservar: un alumno nunca ve aulas. Si falta un dato, el horario no es válido o ya pasó, o un filtro está mal formado (por ejemplo `capacidad_min=abc`), responde **422** con el motivo en `detail`.
+
+Todos los errores de la API, incluidos los de datos mal formados que valida FastAPI, traen `detail` como **texto** listo para mostrar. Los de FastAPI se traducen en [`app/core/errores.py`](app/core/errores.py): si agregás un campo nuevo, sumá su nombre en `NOMBRES`. Sin resultados devuelve `[]`.
 
 Las opciones de los filtros salen de `GET /sedes` y `GET /equipamiento`.
 

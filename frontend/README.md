@@ -50,6 +50,7 @@ Los tests usan **Vitest** y no necesitan el backend levantado: el backend se sim
 - [`tests/registro.test.jsx`](tests/registro.test.jsx) y [`tests/mails.test.jsx`](tests/mails.test.jsx): registro, verificar el mail, recuperar y restablecer la contraseña.
 - [`tests/password.test.js`](tests/password.test.js): las reglas de contraseña, con los mismos casos que el backend.
 - [`tests/busqueda.test.jsx`](tests/busqueda.test.jsx) y [`tests/horarios.test.js`](tests/horarios.test.js): la pantalla de búsqueda (validación, filtros, resultados) y los horarios de 8 a 23.
+- [`tests/ultimaBusqueda.test.jsx`](tests/ultimaBusqueda.test.jsx): que la última búsqueda vuelva con sus filtros al volver de una reserva, y que los filtros inválidos no rompan la búsqueda.
 - [`tests/reserva.test.jsx`](tests/reserva.test.jsx): la nueva reserva. Datos precargados desde la búsqueda, cátedra y motivo según el rol, validación, choque de horarios (409) y resumen de la reserva confirmada.
 - [`tests/misReservas.test.jsx`](tests/misReservas.test.jsx): el listado de mis reservas, en tabla (PC) y tarjetas (celular), y la columna de usuario solo para el admin.
 
@@ -118,7 +119,7 @@ Los bocetos de cada pantalla, con lo que tiene que mostrar en PC y en celular, e
 |---|---|---|
 | `/login`, `/registro` | Iniciar sesión y crear cuenta | Sin sesión |
 | `/verificar-mail`, `/recuperar-password`, `/restablecer-password` | Links de los mails | Con o sin |
-| `/buscar` | Búsqueda con filtros. La búsqueda queda en la URL | Sí |
+| `/buscar` | Búsqueda con filtros. La búsqueda queda en la URL, y la última se recuerda (`services/ultimaBusqueda.js`): sin parámetros, `/buscar` la recupera | Sí |
 | `/reservar/:espacioId?fecha=...&hora_inicio=...&hora_fin=...` | Nueva reserva, con la fecha y el horario que vienen de "Reservar" en la búsqueda | Sí |
 | `/mis-reservas` | Reservas futuras: tabla en PC y tarjetas en el celular | Sí |
 

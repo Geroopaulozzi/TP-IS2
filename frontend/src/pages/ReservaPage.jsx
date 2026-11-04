@@ -11,6 +11,7 @@ import {
   horaActual,
   horaCorta,
 } from '../services/horarios.js'
+import { leerUltimaBusqueda } from '../services/ultimaBusqueda.js'
 
 // El motivo del docente se elige de esta lista (HU-06)
 const MOTIVOS = ['Clase especial', 'Parcial', 'Recuperatorio', 'Otro']
@@ -40,7 +41,8 @@ export default function ReservaPage() {
   const [params] = useSearchParams()
   const { permisos } = useSesion()
   const requiereCatedra = Boolean(permisos?.requiere_catedra)
-  const volver = `/buscar?${params}`
+  // Vuelve a la última búsqueda con todos sus filtros (si no hay, con la fecha y el horario)
+  const volver = `/buscar?${leerUltimaBusqueda() ?? params}`
 
   const [espacio, setEspacio] = useState(null)
   const [errorCarga, setErrorCarga] = useState(null)

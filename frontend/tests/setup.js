@@ -6,6 +6,7 @@ import { afterEach, vi } from 'vitest'
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
-  // La sesión guardada de un test no tiene que pasar al siguiente
+  // La sesión y la última búsqueda de un test no tienen que pasar al siguiente
   localStorage.clear()
+  sessionStorage.clear()
 })

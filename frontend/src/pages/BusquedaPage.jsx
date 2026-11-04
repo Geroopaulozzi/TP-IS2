@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 
 import { useSesion } from '../context/SesionContext.jsx'
-import { buscarEspacios, getEquipamiento, getSedes } from '../services/api.js'
+import { buscarEspacios, getEquipamiento, getSedes, getToken } from '../services/api.js'
 import { NOMBRE_TIPO } from '../services/espacios.js'
 import {
   HORARIOS_FIN,
@@ -12,22 +12,54 @@ import {
   horaActual,
   horaCorta,
 } from '../services/horarios.js'
+import { guardarUltimaBusqueda, leerUltimaBusqueda } from '../services/ultimaBusqueda.js'
 
 const OBLIGATORIOS = ['fecha', 'hora_inicio', 'hora_fin']
 const VACIO = { fecha: '', hora_inicio: '', hora_fin: '', capacidad_min: '', sede_id: '', tipo: '', equipamiento: [] }
 
+const esId = (valor) => /^\d+$/.test(valor)
+const esCapacidad = (valor) => /^\d+$/.test(valor) && Number(valor) > 0
+
 // La búsqueda vive en la URL (?fecha=...&hora_inicio=...): así al volver de una reserva
-// o al recargar la página siguen los mismos resultados.
-function leerFiltros(params) {
-  const filtros = { ...VACIO, equipamiento: params.getAll('equipamiento') }
+// o al recargar la página siguen los mismos resultados. Los filtros opcionales que no son
+// válidos (una URL editada a mano o vieja) se descartan y se busca sin ellos.
+function leerFiltros(params, tipos) {
+  const filtros = { ...VACIO, equipamiento: params.getAll('equipamiento').filter(esId) }
   for (const clave of Object.keys(VACIO)) {
     if (clave !== 'equipamiento') filtros[clave] = params.get(clave) ?? ''
   }
+  if (!esCapacidad(filtros.capacidad_min)) filtros.capacidad_min = ''
+  if (!esId(filtros.sede_id)) filtros.sede_id = ''
+  if (!tipos.includes(filtros.tipo)) filtros.tipo = ''
   return filtros
 }
 
-// Mismas reglas que el backend, para marcar el campo antes de buscar (HU-03)
-function validar({ fecha, hora_inicio, hora_fin }) {
+// Los filtros como parámetros de la URL, sin los vacíos
+function aParams(filtros) {
+  const params = new URLSearchParams()
+  for (const [clave, valor] of Object.entries(filtros)) {
+    if (Array.isArray(valor)) valor.forEach((v) => params.append(clave, v))
+    else if (valor) params.set(clave, valor)
+  }
+  return params
+}
+
+const yaPaso = (fecha, hora) => fecha < fechaISO() || (fecha === fechaISO() && hora <= horaActual())
+
+// Sin búsqueda en la URL (se entró desde la barra o se volvió de una reserva) se recupera la
+// última. Si su fecha ya pasó, se conservan los filtros y se pide una fecha nueva.
+function busquedaInicial(params) {
+  const guardada = leerUltimaBusqueda()
+  if (params.size > 0 || !guardada) return params
+  const recuperada = new URLSearchParams(guardada)
+  if (yaPaso(recuperada.get('fecha') ?? '', recuperada.get('hora_inicio') ?? '')) {
+    OBLIGATORIOS.forEach((clave) => recuperada.delete(clave))
+  }
+  return recuperada
+}
+
+// Mismas reglas que el backend, para marcar el campo antes de buscar (HU-03, HU-04)
+function validar({ fecha, hora_inicio, hora_fin, capacidad_min }) {
   const errores = {}
   if (!fecha) errores.fecha = 'Elegí una fecha.'
   else if (fecha < fechaISO()) errores.fecha = 'La fecha ya pasó.'
@@ -35,13 +67,17 @@ function validar({ fecha, hora_inicio, hora_fin }) {
   else if (fecha === fechaISO() && hora_inicio <= horaActual()) errores.hora_inicio = 'Ese horario ya pasó.'
   if (!hora_fin) errores.hora_fin = 'Elegí la hora de fin.'
   else if (hora_inicio && hora_fin <= hora_inicio) errores.hora_fin = 'Tiene que ser después de la hora de inicio.'
+  // Vacía no es error: se busca sin ese filtro
+  if (capacidad_min && !esCapacidad(capacidad_min)) errores.capacidad_min = 'Tiene que ser un número mayor a 0.'
   return errores
 }
 
 export default function BusquedaPage() {
   const { permisos } = useSesion()
+  const tipos = permisos?.tipos_reservables ?? []
   const [params, setParams] = useSearchParams()
-  const [filtros, setFiltros] = useState(() => leerFiltros(params))
+  const [inicial] = useState(() => busquedaInicial(params))
+  const [filtros, setFiltros] = useState(() => leerFiltros(inicial, tipos))
   const [errores, setErrores] = useState({})
   const [verFiltros, setVerFiltros] = useState(false)
   const [sedes, setSedes] = useState([])
@@ -54,12 +90,17 @@ export default function BusquedaPage() {
   useEffect(() => {
     getSedes().then(setSedes).catch(() => {})
     getEquipamiento().then(setEquipos).catch(() => {})
+    // Si se recuperó la última búsqueda, se pasa a la URL (y eso dispara la búsqueda)
+    if (inicial !== params) setParams(inicial, { replace: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Cada vez que cambia la búsqueda en la URL, se consulta la API
   useEffect(() => {
-    const busqueda = leerFiltros(params)
+    const busqueda = leerFiltros(params, tipos)
     if (OBLIGATORIOS.some((clave) => !busqueda[clave])) return
+    // Solo con la sesión abierta: si se tocó "Salir" con esta búsqueda en curso, no se guarda
+    if (getToken()) guardarUltimaBusqueda(aParams(busqueda).toString())
     setBuscando(true)
     setError(null)
     buscarEspacios(busqueda)
@@ -69,6 +110,7 @@ export default function BusquedaPage() {
         setError(e.message)
       })
       .finally(() => setBuscando(false))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params])
 
   function cambiar(evento) {
@@ -87,20 +129,16 @@ export default function BusquedaPage() {
     evento.preventDefault()
     const encontrados = validar(filtros)
     setErrores(encontrados)
+    // En el celular, si el error está en un filtro plegado, se despliegan para que se vea
+    if (encontrados.capacidad_min) setVerFiltros(true)
     if (Object.keys(encontrados).length > 0) return
-    const nuevos = new URLSearchParams()
-    for (const [clave, valor] of Object.entries(filtros)) {
-      if (Array.isArray(valor)) valor.forEach((v) => nuevos.append(clave, v))
-      else if (valor) nuevos.set(clave, valor)
-    }
-    setParams(nuevos)
+    setParams(aParams(filtros))
   }
 
   // Cuántos filtros opcionales hay activos, para "Más filtros (n)" en el celular
   const activos =
     [filtros.capacidad_min, filtros.sede_id, filtros.tipo].filter(Boolean).length +
     filtros.equipamiento.length
-  const tipos = permisos?.tipos_reservables ?? []
 
   return (
     <>
@@ -154,15 +192,17 @@ export default function BusquedaPage() {
         </button>
 
         <div className={`busqueda-opcionales${verFiltros ? ' abierto' : ''}`}>
-          <Campo id="capacidad_min" label="Capacidad mínima">
+          <Campo id="capacidad_min" label="Capacidad mínima" error={errores.capacidad_min}>
             <input
               id="capacidad_min"
               name="capacidad_min"
               type="number"
               min="1"
+              step="1"
               inputMode="numeric"
               value={filtros.capacidad_min}
               onChange={cambiar}
+              aria-invalid={Boolean(errores.capacidad_min)}
             />
           </Campo>
           <Campo id="sede_id" label="Sede">
