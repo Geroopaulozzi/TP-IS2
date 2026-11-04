@@ -155,3 +155,13 @@ export function getMisReservas() {
 export function cancelarReserva(id) {
   return apiFetch(`/reservas/${id}/cancelar`, { method: 'POST' })
 }
+
+// Usuarios: solo el administrador (HU-15)
+
+export function getUsuarios() {
+  return apiFetch('/usuarios')
+}
+
+export function cambiarRol(id, rol) {
+  return apiFetch(`/usuarios/${id}/rol`, { method: 'PATCH', body: { rol } })
+}

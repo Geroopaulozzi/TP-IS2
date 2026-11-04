@@ -10,6 +10,7 @@ from app.db.database import get_db
 from app.models import Rol, TipoEspacio, Usuario
 from app.services.permisos import (
     TIPOS_RESERVABLES,
+    gestiona_usuarios,
     puede_reservar,
     puede_reservar_periodicas,
     ve_todas_las_reservas,
@@ -42,6 +43,10 @@ def test_solo_el_docente_hace_reservas_periodicas():
     assert [r for r in Rol if puede_reservar_periodicas(r)] == [Rol.DOCENTE]
 
 
+def test_solo_el_admin_gestiona_usuarios():
+    assert [r for r in Rol if gestiona_usuarios(r)] == [Rol.ADMIN]
+
+
 def test_solo_el_admin_ve_todas_las_reservas():
     assert [r for r in Rol if ve_todas_las_reservas(r)] == [Rol.ADMIN]
 
@@ -54,6 +59,7 @@ def test_me_devuelve_los_permisos_del_rol(client):
     assert set(permisos["tipos_reservables"]) == {"sala_estudio", "espacio_lectura"}
     assert permisos["reservas_periodicas"] is False
     assert permisos["ve_todas_las_reservas"] is False
+    assert permisos["gestiona_usuarios"] is False
 
 
 def test_login_devuelve_los_permisos_del_admin(client):
@@ -61,6 +67,7 @@ def test_login_devuelve_los_permisos_del_admin(client):
 
     assert set(permisos["tipos_reservables"]) == {t.value for t in TipoEspacio}
     assert permisos["ve_todas_las_reservas"] is True
+    assert permisos["gestiona_usuarios"] is True
 
 
 @pytest.fixture

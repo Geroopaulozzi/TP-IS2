@@ -53,6 +53,7 @@ def armar_sesion(usuario: Usuario) -> dict:
             reservas_periodicas=permisos.puede_reservar_periodicas(usuario.rol),
             ve_todas_las_reservas=permisos.ve_todas_las_reservas(usuario.rol),
             requiere_catedra=permisos.requiere_catedra(usuario.rol),
+            gestiona_usuarios=permisos.gestiona_usuarios(usuario.rol),
         ),
     }
 

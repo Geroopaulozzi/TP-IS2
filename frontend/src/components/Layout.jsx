@@ -1,18 +1,12 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 
 import { useSesion } from '../context/SesionContext.jsx'
-
-const NOMBRE_ROL = {
-  docente: 'Docente',
-  alumno: 'Alumno',
-  centro_estudiantes: 'Centro de estudiantes',
-  admin: 'Administrador',
-}
+import { NOMBRE_ROL } from '../services/roles.js'
 
 // Estructura común a todas las pantallas: barra superior y contenido.
 // Sin sesión la barra solo muestra la marca (login, registro, recuperar contraseña).
 export default function Layout() {
-  const { usuario, cerrarSesion } = useSesion()
+  const { usuario, permisos, cerrarSesion } = useSesion()
   const navigate = useNavigate()
 
   async function salir() {
@@ -30,6 +24,7 @@ export default function Layout() {
               <nav className="nav">
                 <NavLink to="/buscar">Buscar aulas</NavLink>
                 <NavLink to="/mis-reservas">Mis reservas</NavLink>
+                {permisos?.gestiona_usuarios && <NavLink to="/usuarios">Usuarios</NavLink>}
               </nav>
               <div className="usuario">
                 <span>

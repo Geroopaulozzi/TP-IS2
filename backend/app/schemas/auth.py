@@ -50,6 +50,7 @@ class PermisosOut(BaseModel):
     reservas_periodicas: bool
     ve_todas_las_reservas: bool
     requiere_catedra: bool
+    gestiona_usuarios: bool
 
 
 class SesionOut(BaseModel):

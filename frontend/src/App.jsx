@@ -11,6 +11,7 @@ import RecuperarPasswordPage from './pages/RecuperarPasswordPage.jsx'
 import RegistroPage from './pages/RegistroPage.jsx'
 import ReservaPage from './pages/ReservaPage.jsx'
 import RestablecerPasswordPage from './pages/RestablecerPasswordPage.jsx'
+import UsuariosPage from './pages/UsuariosPage.jsx'
 import VerificarMailPage from './pages/VerificarMailPage.jsx'
 
 // Una ruta por pantalla. Las pantallas nuevas se agregan acá:
@@ -33,6 +34,7 @@ export default function App() {
           <Route index element={<Navigate to="/buscar" replace />} />
           <Route path="buscar" element={<BusquedaPage />} />
           <Route path="mis-reservas" element={<MisReservasPage />} />
+          <Route path="usuarios" element={<UsuariosPage />} />
           <Route path="reservar/:espacioId" element={<ReservaPage />} />
         </Route>
         <Route path="*" element={<NoEncontradaPage />} />

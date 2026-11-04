@@ -16,7 +16,7 @@ Historias de usuario con sus criterios de aceptación. Una historia está termin
 | HU-04 Filtrar la búsqueda | 2 | ✓ Hecha |
 | HU-05 Búsqueda rápida | 2 | ✓ Hecha |
 | HU-14 Reglas de contraseña | 2 | ✓ Hecha |
-| HU-15 Registrarse y verificar el mail | 2 | Casi: falta la pantalla del admin para asignar roles |
+| HU-15 Registrarse y verificar el mail | 2 | ✓ Hecha |
 | HU-16 Recuperar la contraseña | 2 | ✓ Hecha |
 | HU-06 Solicitar una reserva (docente) | 3 | ✓ Hecha |
 | HU-07 Bloquear reservas solapadas | 3 | ✓ Hecha |
@@ -110,7 +110,7 @@ Valen para todas las historias.
 - [x] Los usuarios de prueba de la demo también cumplen las reglas.
 
 ### HU-15 · Registrarse y verificar el mail
-**Tarea:** S2-10 · S2-12 · **Requisito:** RNF1 · **Prioridad:** Debería · **Estado:** Casi: falta la pantalla del admin para asignar roles
+**Tarea:** S2-10 · S2-12 · S4-08 · **Requisito:** RNF1 · **Prioridad:** Debería · **Estado:** ✓ Hecha
 
 > Como persona nueva, quiero crear mi cuenta con mi mail y confirmarlo para empezar a usar el sistema.
 
@@ -118,7 +118,7 @@ Valen para todas las historias.
 - [x] Al registrarme me llega un mail con un link para verificar la cuenta. El link vence a las 24 horas y sirve una sola vez.
 - [x] Hasta que verifico el mail no puedo iniciar sesión, y el mensaje me lo explica.
 - [x] Puedo pedir que me reenvíen el mail de verificación.
-- [ ] Las cuentas nuevas son de alumno. El rol docente o centro de estudiantes lo asigna el administrador. *(se puede por la API: `PATCH /usuarios/{id}/rol`; falta la pantalla)*
+- [x] Las cuentas nuevas son de alumno. El rol docente o centro de estudiantes lo asigna el administrador, desde la pantalla "Usuarios".
 - [x] Puedo iniciar sesión con mi usuario o con mi mail.
 
 ### HU-16 · Recuperar la contraseña

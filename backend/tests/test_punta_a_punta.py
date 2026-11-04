@@ -230,7 +230,8 @@ def test_cada_rol_puede_hacer_solo_lo_suyo(client, db, username, gestiona_usuari
     assert client.get("/sedes", headers=auth(token)).status_code == 200
     assert client.get("/equipamiento", headers=auth(token)).status_code == 200
 
-    # Solo el admin gestiona usuarios
+    # Solo el admin gestiona usuarios, y el login se lo dice a la pantalla
+    assert sesion["permisos"]["gestiona_usuarios"] is gestiona_usuarios
     alumno_id = db.scalars(select(Usuario.id).where(Usuario.username == "alumno")).one()
     esperado = 200 if gestiona_usuarios else 403
     assert client.get("/usuarios", headers=auth(token)).status_code == esperado

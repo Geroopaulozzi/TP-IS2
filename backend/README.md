@@ -100,7 +100,7 @@ En `username` va el usuario o el mail.
 
 ### Usuarios
 
-El admin ve los usuarios con `GET /usuarios` y les cambia el rol con `PATCH /usuarios/{id}/rol` (por ejemplo, `{"rol": "docente"}`).
+El admin ve los usuarios con `GET /usuarios` y les cambia el rol con `PATCH /usuarios/{id}/rol` (por ejemplo, `{"rol": "docente"}`). En el frontend es la pantalla **Usuarios**, que solo ve quien tiene el permiso `gestiona_usuarios`.
 
 Sin token (o con uno vencido o cerrado) la API responde **401**. Si el rol no alcanza, responde **403**.
 

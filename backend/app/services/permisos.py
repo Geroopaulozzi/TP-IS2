@@ -28,6 +28,11 @@ def ve_todas_las_reservas(rol: Rol) -> bool:
     return rol == Rol.ADMIN
 
 
+def gestiona_usuarios(rol: Rol) -> bool:
+    """Ver los usuarios y cambiarles el rol (HU-15): solo el administrador."""
+    return rol == Rol.ADMIN
+
+
 def puede_gestionar_reserva(usuario_rol: Rol, es_propia: bool) -> bool:
     """Cancelar (y más adelante modificar) una reserva: la propia, o cualquiera si es admin (HU-10)."""
     return es_propia or usuario_rol == Rol.ADMIN
