@@ -48,10 +48,19 @@ def reserva_que_solapa(fecha: date, inicio: time, fin: time):
 
 
 def reserva_solapada(
-    db: Session, espacio_id: int, fecha: date, inicio: time, fin: time
+    db: Session,
+    espacio_id: int,
+    fecha: date,
+    inicio: time,
+    fin: time,
+    excluir_id: int | None = None,
 ) -> Reserva | None:
-    """Primera reserva confirmada del espacio que se pisa con la franja, si hay (HU-07)."""
-    reservas = db.scalars(
+    """Primera reserva confirmada del espacio que se pisa con la franja, si hay (HU-07).
+
+    Al modificar una reserva se excluye a ella misma: moverla dentro de su propio
+    horario no es un choque (HU-11).
+    """
+    consulta = (
         select(Reserva)
         .where(
             Reserva.espacio_id == espacio_id,
@@ -60,6 +69,9 @@ def reserva_solapada(
         )
         .order_by(Reserva.hora_inicio)
     )
+    if excluir_id is not None:
+        consulta = consulta.where(Reserva.id != excluir_id)
+    reservas = db.scalars(consulta)
     return next(
         (reserva for reserva in reservas if se_solapan(inicio, fin, reserva.hora_inicio, reserva.hora_fin)),
         None,

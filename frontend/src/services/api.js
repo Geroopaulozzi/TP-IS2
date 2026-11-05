@@ -165,3 +165,14 @@ export function getUsuarios() {
 export function cambiarRol(id, rol) {
   return apiFetch(`/usuarios/${id}/rol`, { method: 'PATCH', body: { rol } })
 }
+
+// Modificar una reserva (HU-11)
+
+export function getReserva(id) {
+  return apiFetch(`/reservas/${id}`)
+}
+
+// cambios: { fecha, hora_inicio, hora_fin, motivo, catedra? }
+export function modificarReserva(id, cambios) {
+  return apiFetch(`/reservas/${id}`, { method: 'PUT', body: cambios })
+}

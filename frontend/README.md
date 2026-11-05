@@ -121,6 +121,7 @@ Los bocetos de cada pantalla, con lo que tiene que mostrar en PC y en celular, e
 | `/verificar-mail`, `/recuperar-password`, `/restablecer-password` | Links de los mails | Con o sin |
 | `/buscar` | Búsqueda con filtros. La búsqueda queda en la URL, y la última se recuerda (`services/ultimaBusqueda.js`): sin parámetros, `/buscar` la recupera | Sí |
 | `/reservar/:espacioId?fecha=...&hora_inicio=...&hora_fin=...` | Nueva reserva, con la fecha y el horario que vienen de "Reservar" en la búsqueda | Sí |
+| `/mis-reservas/:id/modificar` | Cambiar fecha, horario o motivo de una reserva. Usa el mismo formulario que la nueva reserva (`components/FormularioReserva.jsx`) | Sí |
 | `/usuarios` | Solo el admin: lista de usuarios, con un buscador y un selector para cambiarles el rol | Sí (admin) |
 | `/mis-reservas` | Reservas futuras: tabla en PC y tarjetas en el celular. Cada una se puede cancelar, después de confirmar en un diálogo | Sí |
 

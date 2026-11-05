@@ -503,3 +503,157 @@ def test_cancelar_sin_sesion(client, db):
     reserva = guardar(db)
 
     assert client.post(f"/reservas/{reserva.id}/cancelar").status_code == 401
+
+
+# --- HU-11 · Modificar una reserva (S4-02) ---
+
+
+def modificar(client, token, reserva_id, **cambios):
+    cuerpo = {
+        "fecha": MANANA.isoformat(),
+        "hora_inicio": "10:00",
+        "hora_fin": "12:00",
+        "motivo": "Parcial",
+        "catedra": "Ingeniería de Software 2",
+        **cambios,
+    }
+    return client.put(f"/reservas/{reserva_id}", json=cuerpo, headers=auth(token))
+
+
+def test_modificar_fecha_horario_y_motivo(client, db, docente):
+    reserva = guardar(db)
+
+    response = modificar(
+        client, docente, reserva.id,
+        fecha="2026-11-04", hora_inicio="14:00", hora_fin="16:00", motivo="Recuperatorio",
+    )
+
+    assert response.status_code == 200, response.text
+    db.refresh(reserva)
+    assert (reserva.fecha, f"{reserva.hora_inicio:%H:%M}", f"{reserva.hora_fin:%H:%M}") == (
+        date(2026, 11, 4), "14:00", "16:00",
+    )
+    assert reserva.motivo == "Recuperatorio"
+    # Sigue siendo la misma reserva, del mismo espacio y confirmada
+    assert db.query(Reserva).count() == 1
+    assert response.json()["espacio"]["nombre"] == "Aula 101"
+    assert response.json()["estado"] == "confirmada"
+
+
+@pytest.mark.parametrize(
+    "desde, hasta",
+    [
+        ("10:30", "12:30"),  # se corre 30 minutos: se pisa con su horario viejo
+        ("10:00", "11:00"),  # se achica
+        ("09:00", "13:00"),  # se agranda
+    ],
+)
+def test_moverla_dentro_de_su_propio_horario_no_choca_consigo_misma(client, db, docente, desde, hasta):
+    reserva = guardar(db, desde="10:00", hasta="12:00")
+
+    response = modificar(client, docente, reserva.id, hora_inicio=desde, hora_fin=hasta)
+
+    assert response.status_code == 200, response.text
+
+
+def test_si_choca_con_otra_se_rechaza_y_queda_como_estaba(client, db, docente):
+    reserva = guardar(db, desde="10:00", hasta="12:00")
+    guardar(db, username="admin", desde="13:00", hasta="15:00", motivo="Otro", catedra=None)
+
+    response = modificar(client, docente, reserva.id, hora_inicio="12:00", hora_fin="14:00", motivo="Otro")
+
+    assert response.status_code == 409
+    assert "de 13:00 a 15:00" in response.json()["detail"]
+    db.refresh(reserva)
+    assert (f"{reserva.hora_inicio:%H:%M}", f"{reserva.hora_fin:%H:%M}", reserva.motivo) == ("10:00", "12:00", "Parcial")
+
+
+def test_el_horario_viejo_queda_libre_y_el_nuevo_ocupado(client, db, docente):
+    reserva = guardar(db, desde="10:00", hasta="12:00")
+
+    modificar(client, docente, reserva.id, hora_inicio="16:00", hora_fin="18:00")
+
+    def libres(desde, hasta):
+        params = {"fecha": MANANA.isoformat(), "hora_inicio": desde, "hora_fin": hasta}
+        return {e["nombre"] for e in client.get("/espacios/disponibles", params=params, headers=auth(docente)).json()}
+
+    assert "Aula 101" in libres("10:00", "12:00")
+    assert "Aula 101" not in libres("16:00", "18:00")
+
+
+def test_el_docente_sigue_necesitando_catedra_y_motivo_de_la_lista(client, db, docente):
+    reserva = guardar(db)
+
+    assert modificar(client, docente, reserva.id, catedra=None).json()["detail"] == "Indicá la cátedra."
+    assert modificar(client, docente, reserva.id, motivo="Charla").json()["detail"] == "Elegí el motivo de la lista."
+
+
+def test_el_alumno_modifica_su_motivo_libre(client, db, alumno):
+    reserva = guardar(db, username="alumno", espacio="Sala de estudio A", motivo="Estudio", catedra=None)
+
+    response = modificar(client, alumno, reserva.id, motivo="Estudio para el final", catedra="Física")
+
+    assert response.status_code == 200
+    assert response.json()["motivo"] == "Estudio para el final"
+    assert response.json()["catedra"] is None
+    assert response.json()["requiere_catedra"] is False
+
+
+def test_el_admin_modifica_la_de_un_docente_con_las_reglas_del_docente(client, db, admin):
+    reserva = guardar(db, username="docente")
+
+    sin_catedra = modificar(client, admin, reserva.id, catedra=None)
+    con_catedra = modificar(client, admin, reserva.id, hora_inicio="14:00", hora_fin="16:00")
+
+    assert sin_catedra.status_code == 422
+    assert con_catedra.status_code == 200
+    assert con_catedra.json()["usuario"]["username"] == "docente"
+    assert con_catedra.json()["requiere_catedra"] is True
+
+
+def test_no_se_modifica_una_reserva_ajena(client, db, alumno):
+    reserva = guardar(db, username="docente")
+
+    response = modificar(client, alumno, reserva.id)
+
+    assert response.status_code == 403
+    assert response.json()["detail"] == "Solo podés modificar tus propias reservas."
+
+
+def test_no_se_modifica_una_cancelada_ni_una_que_ya_empezo(client, db, docente):
+    cancelada = guardar(db, estado=EstadoReserva.CANCELADA)
+    empezada = guardar(db, fecha=HOY, desde="08:00", hasta="10:00")
+
+    assert modificar(client, docente, cancelada.id).status_code == 409
+    response = modificar(client, docente, empezada.id)
+    assert response.status_code == 409
+    assert response.json()["detail"] == "La reserva ya empezó o ya pasó: no se puede modificar."
+
+
+def test_no_se_mueve_a_un_horario_invalido_o_pasado(client, db, docente):
+    reserva = guardar(db)
+
+    assert modificar(client, docente, reserva.id, hora_inicio="10:15").status_code == 422
+    assert modificar(client, docente, reserva.id, fecha="2026-11-01").json()["detail"] == "La fecha y el horario ya pasaron."
+
+
+def test_modificar_una_reserva_inexistente(client, docente):
+    assert modificar(client, docente, 9999).status_code == 404
+
+
+def test_obtener_una_reserva_propia(client, db, docente):
+    reserva = guardar(db)
+
+    response = client.get(f"/reservas/{reserva.id}", headers=auth(docente))
+
+    assert response.status_code == 200
+    assert response.json()["espacio"]["nombre"] == "Aula 101"
+    assert response.json()["requiere_catedra"] is True
+
+
+def test_obtener_una_reserva_ajena_o_inexistente(client, db, alumno, admin):
+    reserva = guardar(db, username="docente")
+
+    assert client.get(f"/reservas/{reserva.id}", headers=auth(alumno)).status_code == 403
+    assert client.get(f"/reservas/{reserva.id}", headers=auth(admin)).status_code == 200
+    assert client.get("/reservas/9999", headers=auth(alumno)).status_code == 404

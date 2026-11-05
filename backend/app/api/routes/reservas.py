@@ -7,13 +7,71 @@ from sqlalchemy.orm import Session, selectinload
 from app.api.deps import get_usuario_actual
 from app.db.database import get_db
 from app.models import Espacio, EstadoReserva, Reserva, Rol, Usuario
-from app.schemas.reserva import ReservaIn, ReservaOut
+from app.schemas.reserva import CambioReservaIn, ReservaIn, ReservaOut
 from app.services import disponibilidad, permisos
 
 router = APIRouter(prefix="/reservas", tags=["reservas"])
 
 # El motivo del docente se elige de esta lista (HU-06). Alumnos y centro escriben el suyo.
 MOTIVOS_DOCENTE = ("Clase especial", "Parcial", "Recuperatorio", "Otro")
+
+# Lo que hace falta para devolver una reserva completa (ReservaOut) sin consultas de más
+CARGAR_RESERVA = (
+    selectinload(Reserva.espacio).selectinload(Espacio.sede),
+    selectinload(Reserva.espacio).selectinload(Espacio.equipamiento),
+    selectinload(Reserva.usuario),
+)
+
+
+def validar_franja(datos: CambioReservaIn) -> None:
+    error = disponibilidad.error_en_franja(datos.fecha, datos.hora_inicio, datos.hora_fin)
+    if error:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, error)
+
+
+def catedra_segun_rol(rol: Rol, datos: CambioReservaIn) -> str | None:
+    """Para el docente, cátedra obligatoria y motivo de la lista (HU-06); el resto no lleva cátedra."""
+    if rol != Rol.DOCENTE:
+        return None
+    if datos.catedra is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Indicá la cátedra.")
+    if datos.motivo not in MOTIVOS_DOCENTE:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Elegí el motivo de la lista.")
+    return datos.catedra
+
+
+def rechazar_si_se_solapa(
+    db: Session, espacio: Espacio, datos: CambioReservaIn, excluir_id: int | None = None
+) -> None:
+    choque = disponibilidad.reserva_solapada(
+        db, espacio.id, datos.fecha, datos.hora_inicio, datos.hora_fin, excluir_id
+    )
+    if choque:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            f"El espacio {espacio.nombre} ya está reservado de "
+            f"{choque.hora_inicio:%H:%M} a {choque.hora_fin:%H:%M}. "
+            "Elegí otro horario u otro espacio.",
+        )
+
+
+def reserva_gestionable(db: Session, reserva_id: int, usuario: Usuario, accion: str) -> Reserva:
+    """La reserva, si el usuario puede cancelarla o modificarla: es suya (o es admin),
+    sigue confirmada y todavía no empezó (HU-10, HU-11)."""
+    reserva = db.scalars(
+        select(Reserva).where(Reserva.id == reserva_id).options(*CARGAR_RESERVA)
+    ).one_or_none()
+    if reserva is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "La reserva no existe.")
+    if not permisos.puede_gestionar_reserva(usuario.rol, reserva.usuario_id == usuario.id):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, f"Solo podés {accion} tus propias reservas.")
+    if reserva.estado == EstadoReserva.CANCELADA:
+        raise HTTPException(status.HTTP_409_CONFLICT, "La reserva ya estaba cancelada.")
+    if datetime.combine(reserva.fecha, reserva.hora_inicio) <= disponibilidad.ahora():
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, f"La reserva ya empezó o ya pasó: no se puede {accion}."
+        )
+    return reserva
 
 
 @router.get("", response_model=list[ReservaOut])
@@ -36,11 +94,7 @@ def listar_reservas(
                 and_(Reserva.fecha == hoy, Reserva.hora_inicio > hora),
             ),
         )
-        .options(
-            selectinload(Reserva.espacio).selectinload(Espacio.sede),
-            selectinload(Reserva.espacio).selectinload(Espacio.equipamiento),
-            selectinload(Reserva.usuario),
-        )
+        .options(*CARGAR_RESERVA)
         .order_by(Reserva.fecha, Reserva.hora_inicio)
     )
     if not permisos.ve_todas_las_reservas(usuario.rol):
@@ -68,31 +122,9 @@ def crear_reserva(
             status.HTTP_403_FORBIDDEN, "Tu rol no puede reservar este tipo de espacio."
         )
 
-    error = disponibilidad.error_en_franja(datos.fecha, datos.hora_inicio, datos.hora_fin)
-    if error:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, error)
-
-    catedra = datos.catedra
-    if usuario.rol == Rol.DOCENTE:
-        if catedra is None:
-            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Indicá la cátedra.")
-        if datos.motivo not in MOTIVOS_DOCENTE:
-            raise HTTPException(
-                status.HTTP_422_UNPROCESSABLE_ENTITY, "Elegí el motivo de la lista."
-            )
-    else:
-        catedra = None
-
-    choque = disponibilidad.reserva_solapada(
-        db, espacio.id, datos.fecha, datos.hora_inicio, datos.hora_fin
-    )
-    if choque:
-        raise HTTPException(
-            status.HTTP_409_CONFLICT,
-            f"El espacio {espacio.nombre} ya está reservado de "
-            f"{choque.hora_inicio:%H:%M} a {choque.hora_fin:%H:%M}. "
-            "Elegí otro horario u otro espacio.",
-        )
+    validar_franja(datos)
+    catedra = catedra_segun_rol(usuario.rol, datos)
+    rechazar_si_se_solapa(db, espacio, datos)
 
     reserva = Reserva(
         espacio=espacio,
@@ -110,6 +142,50 @@ def crear_reserva(
     return reserva
 
 
+@router.get("/{reserva_id}", response_model=ReservaOut)
+def obtener_reserva(
+    reserva_id: int,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(get_usuario_actual),
+):
+    """Una reserva, para la pantalla de modificarla: la propia, o cualquiera si es admin."""
+    reserva = db.scalars(
+        select(Reserva).where(Reserva.id == reserva_id).options(*CARGAR_RESERVA)
+    ).one_or_none()
+    if reserva is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "La reserva no existe.")
+    if not permisos.puede_gestionar_reserva(usuario.rol, reserva.usuario_id == usuario.id):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Solo podés ver tus propias reservas.")
+    return reserva
+
+
+@router.put("/{reserva_id}", response_model=ReservaOut)
+def modificar_reserva(
+    reserva_id: int,
+    datos: CambioReservaIn,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(get_usuario_actual),
+):
+    """Cambia la fecha, el horario o el motivo de una reserva futura (HU-11).
+
+    Se revalida contra los solapamientos sin contar la propia reserva. Si algo falla,
+    la reserva queda como estaba. Las reglas de cátedra y motivo son las del dueño:
+    si el admin modifica la reserva de un docente, la cátedra sigue siendo obligatoria.
+    """
+    reserva = reserva_gestionable(db, reserva_id, usuario, "modificar")
+    validar_franja(datos)
+    catedra = catedra_segun_rol(reserva.usuario.rol, datos)
+    rechazar_si_se_solapa(db, reserva.espacio, datos, excluir_id=reserva.id)
+
+    reserva.fecha = datos.fecha
+    reserva.hora_inicio = datos.hora_inicio
+    reserva.hora_fin = datos.hora_fin
+    reserva.motivo = datos.motivo
+    reserva.catedra = catedra
+    db.commit()
+    return reserva
+
+
 @router.post("/{reserva_id}/cancelar", response_model=ReservaOut)
 def cancelar_reserva(
     reserva_id: int,
@@ -117,26 +193,7 @@ def cancelar_reserva(
     usuario: Usuario = Depends(get_usuario_actual),
 ):
     """Cancela una reserva futura (HU-10). No se borra: queda cancelada y libera el espacio."""
-    reserva = db.scalars(
-        select(Reserva)
-        .where(Reserva.id == reserva_id)
-        .options(
-            selectinload(Reserva.espacio).selectinload(Espacio.sede),
-            selectinload(Reserva.espacio).selectinload(Espacio.equipamiento),
-            selectinload(Reserva.usuario),
-        )
-    ).one_or_none()
-    if reserva is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "La reserva no existe.")
-    if not permisos.puede_gestionar_reserva(usuario.rol, reserva.usuario_id == usuario.id):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Solo podés cancelar tus propias reservas.")
-    if reserva.estado == EstadoReserva.CANCELADA:
-        raise HTTPException(status.HTTP_409_CONFLICT, "La reserva ya estaba cancelada.")
-    if datetime.combine(reserva.fecha, reserva.hora_inicio) <= disponibilidad.ahora():
-        raise HTTPException(
-            status.HTTP_409_CONFLICT, "La reserva ya empezó o ya pasó: no se puede cancelar."
-        )
-
+    reserva = reserva_gestionable(db, reserva_id, usuario, "cancelar")
     reserva.estado = EstadoReserva.CANCELADA
     db.commit()
     return reserva

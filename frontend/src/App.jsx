@@ -6,6 +6,7 @@ import SoloSinSesion from './components/SoloSinSesion.jsx'
 import BusquedaPage from './pages/BusquedaPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import MisReservasPage from './pages/MisReservasPage.jsx'
+import ModificarReservaPage from './pages/ModificarReservaPage.jsx'
 import NoEncontradaPage from './pages/NoEncontradaPage.jsx'
 import RecuperarPasswordPage from './pages/RecuperarPasswordPage.jsx'
 import RegistroPage from './pages/RegistroPage.jsx'
@@ -34,6 +35,7 @@ export default function App() {
           <Route index element={<Navigate to="/buscar" replace />} />
           <Route path="buscar" element={<BusquedaPage />} />
           <Route path="mis-reservas" element={<MisReservasPage />} />
+          <Route path="mis-reservas/:reservaId/modificar" element={<ModificarReservaPage />} />
           <Route path="usuarios" element={<UsuariosPage />} />
           <Route path="reservar/:espacioId" element={<ReservaPage />} />
         </Route>

@@ -1,40 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 
+import FormularioReserva, { validarReserva } from '../components/FormularioReserva.jsx'
 import { useSesion } from '../context/SesionContext.jsx'
 import { crearReserva, getEspacio } from '../services/api.js'
-import {
-  HORARIOS_FIN,
-  HORARIOS_INICIO,
-  fechaCorta,
-  fechaISO,
-  horaActual,
-  horaCorta,
-} from '../services/horarios.js'
+import { fechaCorta } from '../services/horarios.js'
 import { leerUltimaBusqueda } from '../services/ultimaBusqueda.js'
-
-// El motivo del docente se elige de esta lista (HU-06)
-const MOTIVOS = ['Clase especial', 'Parcial', 'Recuperatorio', 'Otro']
 
 const hhmm = (hora) => hora.slice(0, 5)
 const capitalizar = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1)
-
-function validar({ fecha, hora_inicio, hora_fin, catedra, motivo }, requiereCatedra) {
-  const errores = {}
-  if (!fecha) errores.fecha = 'Elegí una fecha.'
-  else if (fecha < fechaISO()) errores.fecha = 'La fecha ya pasó.'
-  if (!hora_inicio) errores.hora_inicio = 'Elegí la hora de inicio.'
-  else if (fecha === fechaISO() && hora_inicio <= horaActual()) {
-    errores.hora_inicio = 'Ese horario ya pasó.'
-  }
-  if (!hora_fin) errores.hora_fin = 'Elegí la hora de fin.'
-  else if (hora_inicio && hora_fin <= hora_inicio) {
-    errores.hora_fin = 'Tiene que ser después de la hora de inicio.'
-  }
-  if (requiereCatedra && !catedra.trim()) errores.catedra = 'Indicá la cátedra.'
-  if (!motivo.trim()) errores.motivo = 'Indicá el motivo.'
-  return errores
-}
 
 export default function ReservaPage() {
   const { espacioId } = useParams()
@@ -63,15 +37,11 @@ export default function ReservaPage() {
     getEspacio(espacioId).then(setEspacio).catch((e) => setErrorCarga(e.message))
   }, [espacioId])
 
-  function cambiar(evento) {
-    setDatos({ ...datos, [evento.target.name]: evento.target.value })
-  }
-
   async function enviar(evento) {
     evento.preventDefault()
     setError(null)
     setConflicto(false)
-    const encontrados = validar(datos, requiereCatedra)
+    const encontrados = validarReserva(datos, requiereCatedra)
     setErrores(encontrados)
     if (Object.keys(encontrados).length > 0) return
 
@@ -137,102 +107,23 @@ export default function ReservaPage() {
             <strong>{espacio.nombre}</strong> · {espacio.sede.nombre} · {espacio.capacidad} personas
             {espacio.equipamiento.map((equipo) => ` · ${equipo.nombre}`)}
           </p>
-          <form onSubmit={enviar} noValidate>
-            {error && <p className="alert alert-error" role="alert">{error}</p>}
-
-            <div className="franja-reserva">
-              <Campo id="fecha" label="Fecha *" error={errores.fecha}>
-                <input
-                  id="fecha"
-                  name="fecha"
-                  type="date"
-                  min={fechaISO()}
-                  value={datos.fecha}
-                  onChange={cambiar}
-                  aria-invalid={Boolean(errores.fecha)}
-                />
-              </Campo>
-              <Campo id="hora_inicio" label="Desde *" error={errores.hora_inicio}>
-                <select
-                  id="hora_inicio"
-                  name="hora_inicio"
-                  value={datos.hora_inicio}
-                  onChange={cambiar}
-                  aria-invalid={Boolean(errores.hora_inicio || conflicto)}
-                >
-                  <option value="">Elegí</option>
-                  {HORARIOS_INICIO.map((h) => <option key={h} value={h}>{horaCorta(h)}</option>)}
-                </select>
-              </Campo>
-              <Campo id="hora_fin" label="Hasta *" error={errores.hora_fin}>
-                <select
-                  id="hora_fin"
-                  name="hora_fin"
-                  value={datos.hora_fin}
-                  onChange={cambiar}
-                  aria-invalid={Boolean(errores.hora_fin || conflicto)}
-                >
-                  <option value="">Elegí</option>
-                  {HORARIOS_FIN.map((h) => <option key={h} value={h}>{horaCorta(h)}</option>)}
-                </select>
-              </Campo>
-            </div>
-
-            {requiereCatedra && (
-              <Campo id="catedra" label="Cátedra *" error={errores.catedra}>
-                <input
-                  id="catedra"
-                  name="catedra"
-                  value={datos.catedra}
-                  onChange={cambiar}
-                  aria-invalid={Boolean(errores.catedra)}
-                />
-              </Campo>
-            )}
-            <Campo id="motivo" label="Motivo *" error={errores.motivo}>
-              {requiereCatedra ? (
-                <select
-                  id="motivo"
-                  name="motivo"
-                  value={datos.motivo}
-                  onChange={cambiar}
-                  aria-invalid={Boolean(errores.motivo)}
-                >
-                  <option value="">Elegí</option>
-                  {MOTIVOS.map((m) => <option key={m} value={m}>{m}</option>)}
-                </select>
-              ) : (
-                <input
-                  id="motivo"
-                  name="motivo"
-                  value={datos.motivo}
-                  onChange={cambiar}
-                  aria-invalid={Boolean(errores.motivo)}
-                />
-              )}
-            </Campo>
-
-            <div className="acciones">
-              <button type="submit" className="btn" disabled={enviando}>
-                {enviando ? 'Confirmando…' : 'Confirmar reserva'}
-              </button>
-              <Link to={volver} className="btn btn-secundario">Cancelar</Link>
-            </div>
-          </form>
+          <FormularioReserva
+            datos={datos}
+            onCambiar={setDatos}
+            requiereCatedra={requiereCatedra}
+            errores={errores}
+            error={error}
+            conflicto={conflicto}
+            onEnviar={enviar}
+            enviando={enviando}
+            textoEnviar="Confirmar reserva"
+            textoEnviando="Confirmando…"
+            cancelarA={volver}
+          />
         </div>
       </>
     )
   }
 
   return <div className="angosta">{contenido}</div>
-}
-
-function Campo({ id, label, error, children }) {
-  return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      {children}
-      {error && <small className="error-campo">{error}</small>}
-    </div>
-  )
 }

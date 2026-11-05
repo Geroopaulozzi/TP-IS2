@@ -23,7 +23,7 @@ Historias de usuario con sus criterios de aceptación. Una historia está termin
 | HU-08 Reservar sala de estudio | 3 | ✓ Hecha |
 | HU-09 Ver mis reservas | 3 | ✓ Hecha |
 | HU-10 Cancelar una reserva | 4 | ✓ Hecha |
-| HU-11 Modificar una reserva | 4 | Pendiente |
+| HU-11 Modificar una reserva | 4 | ✓ Hecha |
 | HU-12 Reservas periódicas | 4 | Pendiente |
 | HU-13 Uso desde PC y celular | Todos | Falta revisar en un navegador real (S4-04) |
 
@@ -188,13 +188,13 @@ Valen para todas las historias.
 - [x] No puedo cancelar reservas de otros. El administrador sí puede.
 
 ### HU-11 · Modificar una reserva
-**Tarea:** S4-02 · **Requisito:** RF3 · **Prioridad:** Debería · **Estado:** Pendiente (Sprint 4)
+**Tarea:** S4-02 · **Requisito:** RF3 · **Prioridad:** Debería · **Estado:** ✓ Hecha
 
 > Como usuario, quiero modificar la fecha, el horario o el motivo de una reserva propia.
 
-- [ ] Puedo cambiar fecha, horario y motivo de una reserva futura.
-- [ ] El cambio se revalida contra solapamientos sin contar la propia reserva (moverla 30 minutos dentro de su mismo horario no choca consigo misma).
-- [ ] Si el cambio genera un solapamiento, se rechaza y la reserva original queda como estaba.
+- [x] Puedo cambiar fecha, horario y motivo de una reserva futura.
+- [x] El cambio se revalida contra solapamientos sin contar la propia reserva (moverla 30 minutos dentro de su mismo horario no choca consigo misma).
+- [x] Si el cambio genera un solapamiento, se rechaza y la reserva original queda como estaba.
 
 ### HU-12 · Reservas periódicas (docente)
 **Tarea:** S4-03 · **Requisito:** RF2 · RF3 · **Prioridad:** Podría · **Estado:** Pendiente (Sprint 4)

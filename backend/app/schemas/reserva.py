@@ -1,14 +1,16 @@
 from datetime import date, time
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
 
 from app.models.enums import EstadoReserva
 from app.schemas.auth import UsuarioOut
 from app.schemas.espacio import EspacioOut
+from app.services import permisos
 
 
-class ReservaIn(BaseModel):
-    espacio_id: int = Field(gt=0)
+class CambioReservaIn(BaseModel):
+    """Lo que se puede modificar de una reserva (HU-11): todo menos el espacio."""
+
     fecha: date
     hora_inicio: time
     hora_fin: time
@@ -32,6 +34,10 @@ class ReservaIn(BaseModel):
         return valor or None
 
 
+class ReservaIn(CambioReservaIn):
+    espacio_id: int = Field(gt=0)
+
+
 class ReservaOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -44,3 +50,9 @@ class ReservaOut(BaseModel):
     estado: EstadoReserva
     espacio: EspacioOut
     usuario: UsuarioOut
+
+    @computed_field
+    @property
+    def requiere_catedra(self) -> bool:
+        """Si la reserva es de un docente, al modificarla la cátedra sigue siendo obligatoria."""
+        return permisos.requiere_catedra(self.usuario.rol)

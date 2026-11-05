@@ -238,7 +238,8 @@ a { color: var(--color-primario); }
 .btn-peligro:hover { background: #a2362f; }
 
 .btn-chico { min-height: 36px; padding: 0 12px; font-size: 14px; }
-.reserva-card .btn-chico { align-self: flex-start; margin-top: 4px; }
+.acciones-reserva { display: flex; flex-wrap: wrap; gap: 8px; }
+.reserva-card .acciones-reserva { margin-top: 4px; }
 
 /* Usuarios (admin, HU-15) */
 

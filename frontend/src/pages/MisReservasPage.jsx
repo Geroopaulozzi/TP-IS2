@@ -111,7 +111,10 @@ export default function MisReservasPage() {
               <td>{hhmm(reserva.hora_inicio)} a {hhmm(reserva.hora_fin)}</td>
               <td>{reserva.motivo}</td>
               {veTodas && <td>{reserva.usuario.nombre}</td>}
-              <td><BotonCancelar reserva={reserva} onClick={setACancelar} /></td>
+              <td className="acciones-reserva">
+                <LinkModificar reserva={reserva} />
+                <BotonCancelar reserva={reserva} onClick={setACancelar} />
+              </td>
             </tr>
           ))}
         </tbody>
@@ -128,7 +131,10 @@ export default function MisReservasPage() {
             </div>
             <div className="muted">{reserva.motivo}</div>
             {veTodas && <div className="muted">Reservó: {reserva.usuario.nombre}</div>}
-            <BotonCancelar reserva={reserva} onClick={setACancelar} />
+            <div className="acciones-reserva">
+              <LinkModificar reserva={reserva} />
+              <BotonCancelar reserva={reserva} onClick={setACancelar} />
+            </div>
           </li>
         ))}
       </ul>
@@ -139,6 +145,18 @@ export default function MisReservasPage() {
 // "Aula 101 · mar 3/11, 8:00 a 10:00"
 function describir(reserva) {
   return `${reserva.espacio.nombre} · ${fechaCorta(reserva.fecha)}, ${hhmm(reserva.hora_inicio)} a ${hhmm(reserva.hora_fin)}`
+}
+
+function LinkModificar({ reserva }) {
+  return (
+    <Link
+      to={`/mis-reservas/${reserva.id}/modificar`}
+      className="btn btn-secundario btn-chico"
+      aria-label={`Modificar ${describir(reserva)}`}
+    >
+      Modificar
+    </Link>
+  )
 }
 
 function BotonCancelar({ reserva, onClick }) {
