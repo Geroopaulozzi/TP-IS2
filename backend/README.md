@@ -220,11 +220,14 @@ Los tests usan una base en memoria que se crea vacía en cada test, así que no 
 ```
 app/
 ├── api/
-│   ├── deps.py       # Usuario logueado y control por rol
-│   └── routes/       # Endpoints HTTP (un archivo por recurso)
+│   ├── routes/          # Endpoints HTTP, un archivo por recurso (solo reciben, validan y responden)
+│   ├── deps.py          # Usuario logueado y control por rol
+│   ├── cargas.py        # Buscar un espacio o una reserva por id, o responder 404
+│   └── reglas_reserva.py  # Reglas de crear, modificar y cancelar reservas (403, 409, 422)
 ├── core/
 │   ├── config.py     # Configuración general
-│   └── seguridad.py  # Hash de contraseñas y tokens
+│   ├── errores.py    # Errores de validación como texto
+│   └── seguridad.py  # Hash de contraseñas, reglas de contraseña y tokens
 ├── db/
 │   ├── database.py     # Conexión y sesión de la base local
 │   ├── seed.py         # Datos de prueba
@@ -233,13 +236,19 @@ app/
 ├── models/       # Modelos SQLAlchemy, un archivo por tabla
 │   └── enums.py      # Tipos de espacio, roles y estados de reserva
 ├── schemas/      # Schemas Pydantic (entrada/salida de la API)
-├── services/     # Lógica de negocio
-│   ├── mail.py         # Envío de mails (Mailpit o consola)
-│   ├── permisos.py     # Qué puede hacer cada rol
-│   └── tokens_mail.py  # Links de un solo uso de los mails
+├── services/     # Lógica de negocio, sin nada de HTTP
+│   ├── consultas.py     # Qué relaciones cargar con cada modelo
+│   ├── cuentas.py       # Buscar usuarios por mail y mandarles los links
+│   ├── disponibilidad.py  # Búsqueda, regla de solapamiento y hora actual
+│   ├── mail.py          # Envío de mails (Mailpit o consola)
+│   ├── permisos.py      # Qué puede hacer cada rol
+│   └── tokens_mail.py   # Links de un solo uso de los mails
 └── main.py       # Punto de entrada de la app
 tests/            # Tests con pytest
+└── conftest.py       # Base en memoria, cliente, login por rol, hora fija e id_de()
 ```
+
+En los tests, los fixtures `docente`, `alumno`, `centro` y `admin` devuelven el token de esa sesión ya iniciada. Si el test depende del día, `pytestmark = pytest.mark.usefixtures("hora_fija")` lo hace correr "el lunes 2/11/2026 a las 9:00".
 
 Para agregar un modelo nuevo: crear su archivo en `app/models/` e importarlo en [`app/models/__init__.py`](app/models/__init__.py). Si no se importa ahí, la tabla no se crea.
 

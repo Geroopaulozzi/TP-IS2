@@ -1,5 +1,5 @@
+import FormularioMail from '../components/FormularioMail.jsx'
 import { recuperarPassword } from '../services/api.js'
-import { FormularioMail } from './VerificarMailPage.jsx'
 
 // "Olvidé mi contraseña": manda el mail con el link para elegir una nueva (HU-16)
 export default function RecuperarPasswordPage() {

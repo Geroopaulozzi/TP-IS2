@@ -1,22 +1,14 @@
 import { fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import {
   borrarUltimaBusqueda,
   guardarUltimaBusqueda,
   leerUltimaBusqueda,
 } from '../src/services/ultimaBusqueda.js'
-import { DOCENTE, conSesion, mockApi, mostrar, parametrosDe } from './helpers.jsx'
+import { AULA_101, DOCENTE, conSesion, mockApi, mostrar, parametrosDe, usarHoraFija } from './helpers.jsx'
 
-const AULA_101 = {
-  id: 1,
-  nombre: 'Aula 101',
-  tipo: 'aula',
-  capacidad: 40,
-  sede: { id: 3, nombre: 'Paseo Colón' },
-  equipamiento: [{ id: 2, nombre: 'Proyector' }],
-}
 const CON_FILTROS = 'fecha=2026-11-03&hora_inicio=10%3A00&hora_fin=12%3A00&capacidad_min=30&sede_id=3&equipamiento=2'
 
 function backend() {
@@ -29,15 +21,7 @@ function backend() {
   })
 }
 
-// "Hoy" es el lunes 2/11/2026 a las 9:00
-beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['Date'] })
-  vi.setSystemTime(new Date(2026, 10, 2, 9, 0))
-})
-
-afterEach(() => {
-  vi.useRealTimers()
-})
+usarHoraFija()
 
 describe('última búsqueda', () => {
   it('al ir a reservar y volver, la búsqueda sigue con todos los filtros', async () => {

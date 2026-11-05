@@ -1,17 +1,9 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-import { ADMIN, ALUMNO, DOCENTE, conSesion, mockApi, mostrar } from './helpers.jsx'
+import { ADMIN, ALUMNO, AULA_101, DOCENTE, conSesion, mockApi, mostrar, usarHoraFija } from './helpers.jsx'
 
-const AULA_101 = {
-  id: 1,
-  nombre: 'Aula 101',
-  tipo: 'aula',
-  capacidad: 40,
-  sede: { id: 3, nombre: 'Paseo Colón' },
-  equipamiento: [],
-}
 const RESERVA = {
   id: 8,
   fecha: '2026-11-03',
@@ -47,15 +39,7 @@ const enviado = (fetchFalso) => {
   return llamada && JSON.parse(llamada[1].body)
 }
 
-// "Hoy" es el lunes 2/11/2026 a las 9:00
-beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['Date'] })
-  vi.setSystemTime(new Date(2026, 10, 2, 9, 0))
-})
-
-afterEach(() => {
-  vi.useRealTimers()
-})
+usarHoraFija()
 
 describe('modificar una reserva (HU-11)', () => {
   it('desde mis reservas se llega a modificarla', async () => {

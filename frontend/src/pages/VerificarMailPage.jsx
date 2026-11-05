@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 
+import FormularioMail from '../components/FormularioMail.jsx'
 import { reenviarVerificacion, verificarMail } from '../services/api.js'
 
 // Con ?token=... (el link del mail) verifica la cuenta.
@@ -51,46 +52,5 @@ function Reenviar() {
       boton="Reenviar mail"
       enviar={reenviarVerificacion}
     />
-  )
-}
-
-// Formulario de un solo campo (mail) que muestra el mensaje que devuelve el backend.
-// Lo usan "reenviar verificación" y "olvidé mi contraseña".
-export function FormularioMail({ titulo, explicacion, boton, enviar }) {
-  const [email, setEmail] = useState('')
-  const [mensaje, setMensaje] = useState(null)
-  const [error, setError] = useState(null)
-  const [enviando, setEnviando] = useState(false)
-
-  async function alEnviar(evento) {
-    evento.preventDefault()
-    setError(null)
-    setEnviando(true)
-    try {
-      setMensaje((await enviar(email)).mensaje)
-    } catch (e) {
-      setError(e.message)
-    } finally {
-      setEnviando(false)
-    }
-  }
-
-  return (
-    <div className="auth">
-      <h1>{titulo}</h1>
-      <form className="card" onSubmit={alEnviar}>
-        {mensaje && <p className="alert alert-ok" role="status">{mensaje}</p>}
-        {error && <p className="alert alert-error" role="alert">{error}</p>}
-        <p className="muted">{explicacion}</p>
-        <div className="field">
-          <label htmlFor="email">Mail</label>
-          <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        </div>
-        <button type="submit" className="btn btn-block" disabled={enviando}>{boton}</button>
-      </form>
-      <p className="links">
-        <Link to="/login">Volver al login</Link>
-      </p>
-    </div>
   )
 }

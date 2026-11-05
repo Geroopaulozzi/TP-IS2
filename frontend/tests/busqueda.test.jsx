@@ -1,26 +1,9 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-import { ALUMNO, DOCENTE, conSesion, mockApi, mostrar, parametrosDe } from './helpers.jsx'
+import { ALUMNO, AULA_101, DOCENTE, LAB_1, conSesion, mockApi, mostrar, parametrosDe, usarHoraFija } from './helpers.jsx'
 
-const AULA_101 = {
-  id: 1,
-  nombre: 'Aula 101',
-  tipo: 'aula',
-  capacidad: 40,
-  sede: { id: 3, nombre: 'Paseo Colón' },
-  equipamiento: [{ id: 2, nombre: 'Proyector' }],
-}
-const LAB_1 = {
-  id: 5,
-  nombre: 'Laboratorio de Computación 1',
-  tipo: 'laboratorio',
-  capacidad: 30,
-  sede: { id: 3, nombre: 'Paseo Colón' },
-  equipamiento: [{ id: 1, nombre: 'PCs' }, { id: 2, nombre: 'Proyector' }],
-}
 
 function backend({ sesion = DOCENTE, espacios = [AULA_101, LAB_1], busqueda } = {}) {
   return mockApi({
@@ -45,15 +28,7 @@ async function completar(user, { fecha = '2026-11-03', desde = '10:00', hasta = 
 
 const buscar = (user) => user.click(screen.getByRole('button', { name: 'Buscar' }))
 
-// "Hoy" es el lunes 2/11/2026 a las 9:00
-beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['Date'] })
-  vi.setSystemTime(new Date(2026, 10, 2, 9, 0))
-})
-
-afterEach(() => {
-  vi.useRealTimers()
-})
+usarHoraFija()
 
 describe('buscar espacios libres (HU-03)', () => {
   it('muestra cada resultado con nombre, tipo, sede, capacidad y equipamiento', async () => {

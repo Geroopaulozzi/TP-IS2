@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import Aviso from '../components/Aviso.jsx'
 import Confirmar from '../components/Confirmar.jsx'
 import { useSesion } from '../context/SesionContext.jsx'
 import { cancelarReserva, cancelarSerie, getMisReservas } from '../services/api.js'
-import { fechaCorta } from '../services/horarios.js'
-
-const hhmm = (hora) => hora.slice(0, 5)
-const capitalizar = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1)
+import { fechaCorta, fechaTitulo, hhmm } from '../services/horarios.js'
 
 export default function MisReservasPage() {
   const { permisos } = useSesion()
@@ -57,11 +55,7 @@ export default function MisReservasPage() {
 
   const avisoYDialogo = (
     <>
-      {aviso && (
-        <p className={`alert ${aviso.ok ? 'alert-ok' : 'alert-error'}`} role={aviso.ok ? 'status' : 'alert'}>
-          {aviso.texto}
-        </p>
-      )}
+      <Aviso aviso={aviso} />
       {aCancelar && (
         <Confirmar
           titulo="¿Cancelar la reserva?"
@@ -131,7 +125,7 @@ export default function MisReservasPage() {
             <tr key={reserva.id}>
               <td>{reserva.espacio.nombre}<Semanal reserva={reserva} /></td>
               <td>{reserva.espacio.sede.nombre}</td>
-              <td>{capitalizar(fechaCorta(reserva.fecha))}</td>
+              <td>{fechaTitulo(reserva.fecha)}</td>
               <td>{hhmm(reserva.hora_inicio)} a {hhmm(reserva.hora_fin)}</td>
               <td>{reserva.motivo}</td>
               {veTodas && <td>{reserva.usuario.nombre}</td>}
@@ -150,7 +144,7 @@ export default function MisReservasPage() {
             <strong>{reserva.espacio.nombre}<Semanal reserva={reserva} /></strong>
             <div className="muted">{reserva.espacio.sede.nombre}</div>
             <div>
-              {capitalizar(fechaCorta(reserva.fecha))} · {hhmm(reserva.hora_inicio)} a{' '}
+              {fechaTitulo(reserva.fecha)} · {hhmm(reserva.hora_inicio)} a{' '}
               {hhmm(reserva.hora_fin)}
             </div>
             <div className="muted">{reserva.motivo}</div>

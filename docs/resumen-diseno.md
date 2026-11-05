@@ -109,6 +109,12 @@ Con esta comparación estricta, una reserva de 8 a 10 y otra de 10 a 12 no se so
 - **En el celular los filtros opcionales se pliegan** en "Más filtros (n)", con la cantidad de filtros activos. En PC están siempre a la vista.
 - **Sin pantalla de inicio.** Como en el wireframe, al entrar se va directo a la búsqueda. Si el backend no está levantado, el login lo avisa ("No se pudo conectar con el servidor").
 
+## Organización del código
+
+- **Las rutas solo reciben, validan y responden.** En el backend, las reglas de las reservas (rol, cátedra, choques, semanas) están en `api/reglas_reserva.py`, y "buscar por id o 404" en `api/cargas.py`. La lógica sin nada de HTTP va en `services/`: búsqueda y solapamiento, permisos, cuentas y mails. Así cada regla está en un solo lugar y las rutas se leen de arriba a abajo.
+- **En el frontend, las pantallas arman piezas.** Lo que se repite entre pantallas es un componente (`Campo`, `Aviso`, `FormularioReserva`, `ResumenReserva`…), y la lógica sin pantalla va en `services/`: formato de fechas, validación de la franja, filtros de la búsqueda. Si algo se copia en una segunda pantalla, es momento de sacarlo a uno de los dos.
+- **Los tests también comparten lo común:** login por rol, hora fija y datos de prueba están en `conftest.py` (backend) y `helpers.jsx` (frontend).
+
 ## Tests
 
 - **Backend: pytest**, con una base en memoria que se crea vacía en cada test, para no tocar la `reserva.db` de nadie.

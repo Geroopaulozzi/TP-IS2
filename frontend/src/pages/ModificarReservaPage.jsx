@@ -2,11 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import FormularioReserva, { validarReserva } from '../components/FormularioReserva.jsx'
+import ResumenReserva from '../components/ResumenReserva.jsx'
 import { getReserva, modificarReserva } from '../services/api.js'
-import { fechaCorta } from '../services/horarios.js'
-
-const hhmm = (hora) => hora.slice(0, 5)
-const capitalizar = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1)
+import { fechaTitulo, hhmm } from '../services/horarios.js'
 
 // Cambiar la fecha, el horario o el motivo de una reserva futura (HU-11).
 // El espacio no se cambia: para otro espacio se cancela y se hace una nueva.
@@ -84,14 +82,7 @@ export default function ModificarReservaPage() {
       <>
         <h1>Modificar reserva</h1>
         <div className="card">
-          <p className="alert alert-ok" role="status">
-            <strong>Reserva modificada ✓</strong><br />
-            <strong>{guardada.espacio.nombre}</strong> · {guardada.espacio.sede.nombre}<br />
-            {capitalizar(fechaCorta(guardada.fecha))} · {hhmm(guardada.hora_inicio)} a{' '}
-            {hhmm(guardada.hora_fin)}<br />
-            {guardada.motivo}
-            {guardada.catedra && ` · ${guardada.catedra}`}
-          </p>
+          <ResumenReserva titulo="Reserva modificada ✓" reserva={guardada} />
           <Link to="/mis-reservas" className="btn btn-block">Volver a mis reservas</Link>
         </div>
       </>
@@ -107,7 +98,7 @@ export default function ModificarReservaPage() {
             {reserva.espacio.capacidad} personas
             <br />
             <span className="muted">
-              Ahora: {capitalizar(fechaCorta(reserva.fecha))}, {hhmm(reserva.hora_inicio)} a{' '}
+              Ahora: {fechaTitulo(reserva.fecha)}, {hhmm(reserva.hora_inicio)} a{' '}
               {hhmm(reserva.hora_fin)}
             </span>
           </p>

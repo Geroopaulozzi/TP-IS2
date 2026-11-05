@@ -1,19 +1,10 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import { diaSemanaPlural } from '../src/services/horarios.js'
-import { ALUMNO, DOCENTE, conSesion, mockApi, mostrar } from './helpers.jsx'
+import { ALUMNO, AULA_101, DOCENTE, SALA_A, conSesion, mockApi, mostrar, usarHoraFija } from './helpers.jsx'
 
-const AULA_101 = {
-  id: 1,
-  nombre: 'Aula 101',
-  tipo: 'aula',
-  capacidad: 40,
-  sede: { id: 3, nombre: 'Paseo Colón' },
-  equipamiento: [],
-}
-const SALA_A = { ...AULA_101, id: 7, nombre: 'Sala de estudio A', tipo: 'sala_estudio' }
 const RUTA = '/reservar/1?fecha=2026-11-03&hora_inicio=10%3A00&hora_fin=12%3A00'
 
 function reserva(id, fecha, extra = {}) {
@@ -34,15 +25,7 @@ function reserva(id, fecha, extra = {}) {
 }
 const SERIE = [reserva(1, '2026-11-03'), reserva(2, '2026-11-10'), reserva(3, '2026-11-17')]
 
-// "Hoy" es el lunes 2/11/2026 a las 9:00
-beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['Date'] })
-  vi.setSystemTime(new Date(2026, 10, 2, 9, 0))
-})
-
-afterEach(() => {
-  vi.useRealTimers()
-})
+usarHoraFija()
 
 describe('pedir una reserva periódica (HU-12)', () => {
   async function abrir(rutas = {}, sesion = DOCENTE, ruta = RUTA) {

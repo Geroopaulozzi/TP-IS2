@@ -1,76 +1,21 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 
+import Campo from '../components/Campo.jsx'
+import ResultadosBusqueda from '../components/ResultadosBusqueda.jsx'
 import { useSesion } from '../context/SesionContext.jsx'
 import { buscarEspacios, getEquipamiento, getSedes, getToken } from '../services/api.js'
 import { NOMBRE_TIPO } from '../services/espacios.js'
 import {
-  HORARIOS_FIN,
-  HORARIOS_INICIO,
-  fechaCorta,
-  fechaISO,
-  horaActual,
-  horaCorta,
-} from '../services/horarios.js'
-import { guardarUltimaBusqueda, leerUltimaBusqueda } from '../services/ultimaBusqueda.js'
-
-const OBLIGATORIOS = ['fecha', 'hora_inicio', 'hora_fin']
-const VACIO = { fecha: '', hora_inicio: '', hora_fin: '', capacidad_min: '', sede_id: '', tipo: '', equipamiento: [] }
-
-const esId = (valor) => /^\d+$/.test(valor)
-const esCapacidad = (valor) => /^\d+$/.test(valor) && Number(valor) > 0
-
-// La búsqueda vive en la URL (?fecha=...&hora_inicio=...): así al volver de una reserva
-// o al recargar la página siguen los mismos resultados. Los filtros opcionales que no son
-// válidos (una URL editada a mano o vieja) se descartan y se busca sin ellos.
-function leerFiltros(params, tipos) {
-  const filtros = { ...VACIO, equipamiento: params.getAll('equipamiento').filter(esId) }
-  for (const clave of Object.keys(VACIO)) {
-    if (clave !== 'equipamiento') filtros[clave] = params.get(clave) ?? ''
-  }
-  if (!esCapacidad(filtros.capacidad_min)) filtros.capacidad_min = ''
-  if (!esId(filtros.sede_id)) filtros.sede_id = ''
-  if (!tipos.includes(filtros.tipo)) filtros.tipo = ''
-  return filtros
-}
-
-// Los filtros como parámetros de la URL, sin los vacíos
-function aParams(filtros) {
-  const params = new URLSearchParams()
-  for (const [clave, valor] of Object.entries(filtros)) {
-    if (Array.isArray(valor)) valor.forEach((v) => params.append(clave, v))
-    else if (valor) params.set(clave, valor)
-  }
-  return params
-}
-
-const yaPaso = (fecha, hora) => fecha < fechaISO() || (fecha === fechaISO() && hora <= horaActual())
-
-// Sin búsqueda en la URL (se entró desde la barra o se volvió de una reserva) se recupera la
-// última. Si su fecha ya pasó, se conservan los filtros y se pide una fecha nueva.
-function busquedaInicial(params) {
-  const guardada = leerUltimaBusqueda()
-  if (params.size > 0 || !guardada) return params
-  const recuperada = new URLSearchParams(guardada)
-  if (yaPaso(recuperada.get('fecha') ?? '', recuperada.get('hora_inicio') ?? '')) {
-    OBLIGATORIOS.forEach((clave) => recuperada.delete(clave))
-  }
-  return recuperada
-}
-
-// Mismas reglas que el backend, para marcar el campo antes de buscar (HU-03, HU-04)
-function validar({ fecha, hora_inicio, hora_fin, capacidad_min }) {
-  const errores = {}
-  if (!fecha) errores.fecha = 'Elegí una fecha.'
-  else if (fecha < fechaISO()) errores.fecha = 'La fecha ya pasó.'
-  if (!hora_inicio) errores.hora_inicio = 'Elegí la hora de inicio.'
-  else if (fecha === fechaISO() && hora_inicio <= horaActual()) errores.hora_inicio = 'Ese horario ya pasó.'
-  if (!hora_fin) errores.hora_fin = 'Elegí la hora de fin.'
-  else if (hora_inicio && hora_fin <= hora_inicio) errores.hora_fin = 'Tiene que ser después de la hora de inicio.'
-  // Vacía no es error: se busca sin ese filtro
-  if (capacidad_min && !esCapacidad(capacidad_min)) errores.capacidad_min = 'Tiene que ser un número mayor a 0.'
-  return errores
-}
+  busquedaInicial,
+  faltanObligatorios,
+  filtrosActivos,
+  leerFiltros,
+  validarBusqueda,
+} from '../services/filtrosBusqueda.js'
+import { HORARIOS_FIN, HORARIOS_INICIO, fechaISO, horaCorta } from '../services/horarios.js'
+import { guardarUltimaBusqueda } from '../services/ultimaBusqueda.js'
+import { aParams } from '../services/urls.js'
 
 export default function BusquedaPage() {
   const { permisos } = useSesion()
@@ -98,7 +43,7 @@ export default function BusquedaPage() {
   // Cada vez que cambia la búsqueda en la URL, se consulta la API
   useEffect(() => {
     const busqueda = leerFiltros(params, tipos)
-    if (OBLIGATORIOS.some((clave) => !busqueda[clave])) return
+    if (faltanObligatorios(busqueda)) return
     // Solo con la sesión abierta: si se tocó "Salir" con esta búsqueda en curso, no se guarda
     if (getToken()) guardarUltimaBusqueda(aParams(busqueda).toString())
     setBuscando(true)
@@ -127,7 +72,7 @@ export default function BusquedaPage() {
 
   function enviar(evento) {
     evento.preventDefault()
-    const encontrados = validar(filtros)
+    const encontrados = validarBusqueda(filtros)
     setErrores(encontrados)
     // En el celular, si el error está en un filtro plegado, se despliegan para que se vea
     if (encontrados.capacidad_min) setVerFiltros(true)
@@ -135,10 +80,7 @@ export default function BusquedaPage() {
     setParams(aParams(filtros))
   }
 
-  // Cuántos filtros opcionales hay activos, para "Más filtros (n)" en el celular
-  const activos =
-    [filtros.capacidad_min, filtros.sede_id, filtros.tipo].filter(Boolean).length +
-    filtros.equipamiento.length
+  const activos = filtrosActivos(filtros)
 
   return (
     <>
@@ -244,58 +186,7 @@ export default function BusquedaPage() {
       </form>
 
       {error && <p className="alert alert-error" role="alert">{error}</p>}
-      {resultado && <Resultados {...resultado} />}
+      {resultado && <ResultadosBusqueda {...resultado} />}
     </>
-  )
-}
-
-function Campo({ id, label, error, children }) {
-  return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      {children}
-      {error && <small className="error-campo">{error}</small>}
-    </div>
-  )
-}
-
-function Resultados({ espacios, busqueda }) {
-  const { fecha, hora_inicio, hora_fin } = busqueda
-  if (espacios.length === 0) {
-    return (
-      <p className="alert alert-vacio" role="status">
-        No hay espacios libres para ese horario. Probá con otro horario o con menos filtros.
-      </p>
-    )
-  }
-  // "Reservar" lleva a la nueva reserva con la fecha y el horario ya cargados (HU-06, S3-05)
-  const reserva = new URLSearchParams({ fecha, hora_inicio, hora_fin })
-  return (
-    <section aria-label="Resultados">
-      <h2 role="status">
-        {espacios.length === 1 ? '1 espacio libre' : `${espacios.length} espacios libres`}
-        <span className="muted">
-          {' '}· {fechaCorta(fecha)}, {horaCorta(hora_inicio)} a {horaCorta(hora_fin)}
-        </span>
-      </h2>
-      <ul className="resultados">
-        {espacios.map((espacio) => (
-          <li key={espacio.id} className="card resultado">
-            <div>
-              <h3>{espacio.nombre}</h3>
-              <p className="muted">
-                {NOMBRE_TIPO[espacio.tipo]} · {espacio.sede.nombre} · {espacio.capacidad} personas
-              </p>
-              {espacio.equipamiento.length > 0 && (
-                <ul className="chips" aria-label="Equipamiento">
-                  {espacio.equipamiento.map((e) => <li key={e.id}>{e.nombre}</li>)}
-                </ul>
-              )}
-            </div>
-            <Link to={`/reservar/${espacio.id}?${reserva}`} className="btn">Reservar</Link>
-          </li>
-        ))}
-      </ul>
-    </section>
   )
 }

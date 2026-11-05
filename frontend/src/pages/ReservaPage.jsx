@@ -2,13 +2,11 @@ import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 
 import FormularioReserva, { validarReserva } from '../components/FormularioReserva.jsx'
+import ResumenReserva from '../components/ResumenReserva.jsx'
 import { useSesion } from '../context/SesionContext.jsx'
 import { crearReserva, crearReservasPeriodicas, getEspacio } from '../services/api.js'
-import { diaSemanaPlural, fechaCorta } from '../services/horarios.js'
+import { diaSemanaPlural, fechaCorta, hhmm } from '../services/horarios.js'
 import { leerUltimaBusqueda } from '../services/ultimaBusqueda.js'
-
-const hhmm = (hora) => hora.slice(0, 5)
-const capitalizar = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1)
 
 export default function ReservaPage() {
   const { espacioId } = useParams()
@@ -96,24 +94,18 @@ export default function ReservaPage() {
       <>
         <h1>Nueva reserva</h1>
         <div className="card">
-          <p className="alert alert-ok" role="status">
-            <strong>{confirmadas.length > 1 ? `${confirmadas.length} reservas confirmadas ✓` : 'Reserva confirmada ✓'}</strong><br />
-            <strong>{confirmada.espacio.nombre}</strong> · {confirmada.espacio.sede.nombre}<br />
-            {confirmadas.length > 1 ? (
-              <>
-                Todos los {diaSemanaPlural(confirmada.fecha)} de {hhmm(confirmada.hora_inicio)} a{' '}
-                {hhmm(confirmada.hora_fin)}, del {fechaCorta(confirmada.fecha)} al {fechaCorta(ultima.fecha)}
-              </>
-            ) : (
-              <>
-                {capitalizar(fechaCorta(confirmada.fecha))} · {hhmm(confirmada.hora_inicio)} a{' '}
-                {hhmm(confirmada.hora_fin)}
-              </>
-            )}
-            <br />
-            {confirmada.motivo}
-            {confirmada.catedra && ` · ${confirmada.catedra}`}
-          </p>
+          {confirmadas.length > 1 ? (
+            <p className="alert alert-ok" role="status">
+              <strong>{confirmadas.length} reservas confirmadas ✓</strong><br />
+              <strong>{confirmada.espacio.nombre}</strong> · {confirmada.espacio.sede.nombre}<br />
+              Todos los {diaSemanaPlural(confirmada.fecha)} de {hhmm(confirmada.hora_inicio)} a{' '}
+              {hhmm(confirmada.hora_fin)}, del {fechaCorta(confirmada.fecha)} al {fechaCorta(ultima.fecha)}<br />
+              {confirmada.motivo}
+              {confirmada.catedra && ` · ${confirmada.catedra}`}
+            </p>
+          ) : (
+            <ResumenReserva titulo="Reserva confirmada ✓" reserva={confirmada} />
+          )}
           <div className="acciones-columna">
             <Link to="/mis-reservas" className="btn btn-block">Ver mis reservas</Link>
             <Link to={volver} className="btn btn-secundario btn-block">Buscar otra aula</Link>

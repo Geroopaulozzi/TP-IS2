@@ -90,18 +90,32 @@ src/
 ├── App.jsx           # Rutas: qué pantalla se ve en cada dirección
 ├── styles.css        # Estilos base de toda la app
 ├── components/       # Piezas reutilizables
-│   ├── Layout.jsx          # Barra superior (con el usuario y "Salir") + contenido
-│   ├── RutaProtegida.jsx   # Sin sesión, manda al login
-│   └── SoloSinSesion.jsx   # Login y registro: con sesión, manda a la búsqueda
+│   ├── Layout.jsx              # Barra superior (con el usuario y "Salir") + contenido
+│   ├── RutaProtegida.jsx       # Sin sesión, manda al login
+│   ├── SoloSinSesion.jsx       # Login y registro: con sesión, manda a la búsqueda
+│   ├── Campo.jsx               # Un campo de formulario: etiqueta, control y error
+│   ├── Aviso.jsx               # Cartel verde o rojo con el resultado de una acción
+│   ├── Confirmar.jsx           # Diálogo para confirmar (cancelar una reserva)
+│   ├── FormularioReserva.jsx   # Fecha, horario, cátedra y motivo (nueva reserva y modificar)
+│   ├── ResumenReserva.jsx      # Reserva confirmada o modificada
+│   ├── ResultadosBusqueda.jsx  # Espacios libres con su botón "Reservar"
+│   ├── FormularioMail.jsx      # Un campo de mail (reenviar verificación, recuperar contraseña)
+│   ├── CamposPasswordNueva.jsx # Contraseña nueva, sus reglas y "repetir"
+│   └── ReglasPassword.jsx      # Reglas de contraseña que se tildan
 ├── context/
 │   └── SesionContext.jsx   # Quién está logueado y sus permisos (useSesion)
 ├── pages/            # Una pantalla por archivo (LoginPage, RegistroPage, BusquedaPage...)
 └── services/
-    ├── api.js        # Cliente de la API: todas las llamadas al backend pasan por acá
-    ├── espacios.js   # Nombres para mostrar de los tipos de espacio
-    ├── horarios.js   # Horarios de 8 a 23 cada 30 min y formato de fechas
-    └── password.js   # Reglas de contraseña, para mostrarlas mientras se escribe
+    ├── api.js            # Cliente de la API: todas las llamadas al backend pasan por acá
+    ├── espacios.js       # Nombres para mostrar de los tipos de espacio
+    ├── filtrosBusqueda.js  # Leer, validar y recuperar los filtros de la búsqueda
+    ├── horarios.js       # Horarios de 8 a 23, formato de fechas y validación de la franja
+    ├── password.js       # Reglas de contraseña, para mostrarlas mientras se escribe
+    ├── roles.js          # Nombres para mostrar de los roles
+    ├── ultimaBusqueda.js # La última búsqueda, para no perder los filtros
+    └── urls.js           # Armar parámetros de URL
 tests/                # Tests con Vitest
+└── helpers.jsx       # mockApi, mostrar, sesiones y espacios de prueba, usarHoraFija()
 ```
 
 ### Agregar una pantalla

@@ -1,6 +1,8 @@
 // Cliente para hablar con el backend. Todas las pantallas llaman a la API por acá.
 // Las rutas empiezan con /api y el proxy de Vite las manda a http://localhost:8010.
 
+import { aParams } from './urls.js'
+
 const BASE_URL = '/api'
 const CLAVE_TOKEN = 'reserva.token'
 
@@ -117,12 +119,7 @@ export function restablecerPassword(token, password) {
 
 // filtros: { fecha, hora_inicio, hora_fin, capacidad_min?, sede_id?, tipo?, equipamiento?: [ids] }
 export function buscarEspacios(filtros) {
-  const params = new URLSearchParams()
-  for (const [clave, valor] of Object.entries(filtros)) {
-    if (Array.isArray(valor)) valor.forEach((v) => params.append(clave, v))
-    else if (valor !== '' && valor !== null && valor !== undefined) params.append(clave, valor)
-  }
-  return apiFetch(`/espacios/disponibles?${params}`)
+  return apiFetch(`/espacios/disponibles?${aParams(filtros)}`)
 }
 
 export function getSedes() {

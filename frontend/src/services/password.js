@@ -12,3 +12,10 @@ export const REGLAS_PASSWORD = [
 export function cumpleReglas(password) {
   return REGLAS_PASSWORD.every((regla) => regla.cumple(password))
 }
+
+// Error de una contraseña nueva con su "repetir", o null si está bien (registro y restablecer)
+export function errorPasswordNueva(password, repetir) {
+  if (!cumpleReglas(password)) return 'La contraseña no cumple los requisitos.'
+  if (password !== repetir) return 'Las contraseñas no coinciden.'
+  return null
+}

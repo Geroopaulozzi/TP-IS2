@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+import Aviso from '../components/Aviso.jsx'
 import { useSesion } from '../context/SesionContext.jsx'
 import { cambiarRol, getUsuarios } from '../services/api.js'
 import { NOMBRE_ROL } from '../services/roles.js'
@@ -58,11 +59,7 @@ export default function UsuariosPage() {
       </p>
 
       {error && <p className="alert alert-error" role="alert">{error}</p>}
-      {aviso && (
-        <p className={`alert ${aviso.ok ? 'alert-ok' : 'alert-error'}`} role={aviso.ok ? 'status' : 'alert'}>
-          {aviso.texto}
-        </p>
-      )}
+      <Aviso aviso={aviso} />
 
       {!usuarios && !error && <p className="muted">Cargando usuarios…</p>}
       {usuarios && (

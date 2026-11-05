@@ -2,32 +2,8 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
-import { ADMIN, DOCENTE, conSesion, mockApi, mostrar } from './helpers.jsx'
+import { ADMIN, AULA_101, DOCENTE, LAB_1, SALA_A, conSesion, mockApi, mostrar } from './helpers.jsx'
 
-const AULA_101 = {
-  id: 1,
-  nombre: 'Aula 101',
-  tipo: 'aula',
-  capacidad: 40,
-  sede: { id: 3, nombre: 'Paseo Colón' },
-  equipamiento: [{ id: 2, nombre: 'Proyector' }],
-}
-const LAB_1 = {
-  id: 5,
-  nombre: 'Laboratorio de Computación 1',
-  tipo: 'laboratorio',
-  capacidad: 30,
-  sede: { id: 3, nombre: 'Paseo Colón' },
-  equipamiento: [{ id: 1, nombre: 'PCs' }],
-}
-const SALA_A = {
-  id: 7,
-  nombre: 'Sala de estudio A',
-  tipo: 'sala_estudio',
-  capacidad: 8,
-  sede: { id: 3, nombre: 'Paseo Colón' },
-  equipamiento: [],
-}
 
 const DOCENTE_RESERVA = {
   id: 1,

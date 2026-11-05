@@ -1,16 +1,15 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 
-import ReglasPassword from '../components/ReglasPassword.jsx'
+import CamposPasswordNueva from '../components/CamposPasswordNueva.jsx'
 import { restablecerPassword } from '../services/api.js'
-import { cumpleReglas } from '../services/password.js'
+import { errorPasswordNueva } from '../services/password.js'
 
 // Se llega desde el link del mail de "olvidé mi contraseña" (HU-16)
 export default function RestablecerPasswordPage() {
   const [params] = useSearchParams()
   const token = params.get('token')
-  const [password, setPassword] = useState('')
-  const [repetir, setRepetir] = useState('')
+  const [claves, setClaves] = useState({ password: '', repetir: '' })
   const [error, setError] = useState(null)
   const [listo, setListo] = useState(null)
   const [enviando, setEnviando] = useState(false)
@@ -30,17 +29,14 @@ export default function RestablecerPasswordPage() {
   async function enviar(evento) {
     evento.preventDefault()
     setError(null)
-    if (!cumpleReglas(password)) {
-      setError('La contraseña no cumple los requisitos.')
-      return
-    }
-    if (password !== repetir) {
-      setError('Las contraseñas no coinciden.')
+    const errorPassword = errorPasswordNueva(claves.password, claves.repetir)
+    if (errorPassword) {
+      setError(errorPassword)
       return
     }
     setEnviando(true)
     try {
-      setListo((await restablecerPassword(token, password)).mensaje)
+      setListo((await restablecerPassword(token, claves.password)).mensaje)
     } catch (e) {
       setError(e.message)
     } finally {
@@ -65,29 +61,12 @@ export default function RestablecerPasswordPage() {
       <h1>Elegir contraseña nueva</h1>
       <form className="card" onSubmit={enviar}>
         {error && <p className="alert alert-error" role="alert">{error}</p>}
-        <div className="field">
-          <label htmlFor="password">Contraseña nueva</label>
-          <input
-            id="password"
-            type="password"
-            autoComplete="new-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-          <ReglasPassword password={password} />
-        </div>
-        <div className="field">
-          <label htmlFor="repetir">Repetir contraseña</label>
-          <input
-            id="repetir"
-            type="password"
-            autoComplete="new-password"
-            value={repetir}
-            onChange={(e) => setRepetir(e.target.value)}
-            required
-          />
-        </div>
+        <CamposPasswordNueva
+          label="Contraseña nueva"
+          password={claves.password}
+          repetir={claves.repetir}
+          onCambiar={(campo, valor) => setClaves({ ...claves, [campo]: valor })}
+        />
         <button type="submit" className="btn btn-block" disabled={enviando}>Cambiar contraseña</button>
       </form>
       <p className="links">

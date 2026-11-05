@@ -43,3 +43,32 @@ export function diaSemanaPlural(iso) {
   const nombre = new Date(anio, mes - 1, dia).toLocaleDateString('es-AR', { weekday: 'long' })
   return nombre.endsWith('o') ? `${nombre}s` : nombre
 }
+
+// '10:00:00' (como lo manda la API) -> '10:00'
+export function hhmm(hora) {
+  return hora.slice(0, 5)
+}
+
+// '2026-11-03' -> 'Mar 3/11', para el principio de una línea
+export function fechaTitulo(iso) {
+  const texto = fechaCorta(iso)
+  return texto.charAt(0).toUpperCase() + texto.slice(1)
+}
+
+// Si la fecha (y, si es hoy, la hora) ya pasó
+export function yaPaso(fecha, hora) {
+  return fecha < fechaISO() || (fecha === fechaISO() && hora <= horaActual())
+}
+
+// Errores de fecha y horario de una búsqueda o una reserva, por campo. Mismas reglas
+// que el backend, para marcar el campo antes de enviar (HU-03, HU-06).
+export function erroresFranja({ fecha, hora_inicio, hora_fin }) {
+  const errores = {}
+  if (!fecha) errores.fecha = 'Elegí una fecha.'
+  else if (fecha < fechaISO()) errores.fecha = 'La fecha ya pasó.'
+  if (!hora_inicio) errores.hora_inicio = 'Elegí la hora de inicio.'
+  else if (fecha === fechaISO() && hora_inicio <= horaActual()) errores.hora_inicio = 'Ese horario ya pasó.'
+  if (!hora_fin) errores.hora_fin = 'Elegí la hora de fin.'
+  else if (hora_inicio && hora_fin <= hora_inicio) errores.hora_fin = 'Tiene que ser después de la hora de inicio.'
+  return errores
+}

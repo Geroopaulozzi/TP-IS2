@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { vi } from 'vitest'
+import { afterEach, beforeEach, vi } from 'vitest'
 
 import App from '../src/App.jsx'
 import { SesionProvider } from '../src/context/SesionContext.jsx'
@@ -69,4 +69,45 @@ export const ADMIN = {
 export function parametrosDe(fetchFalso, ruta) {
   const llamada = fetchFalso.mock.calls.filter(([url]) => url.startsWith(`/api${ruta}`)).at(-1)
   return llamada && new URL(llamada[0], 'http://x').searchParams
+}
+
+// --- Espacios de prueba, como los manda la API ---
+
+export const AULA_101 = {
+  id: 1,
+  nombre: 'Aula 101',
+  tipo: 'aula',
+  capacidad: 40,
+  sede: { id: 3, nombre: 'Paseo Colón' },
+  equipamiento: [{ id: 2, nombre: 'Proyector' }],
+}
+
+export const LAB_1 = {
+  id: 5,
+  nombre: 'Laboratorio de Computación 1',
+  tipo: 'laboratorio',
+  capacidad: 30,
+  sede: { id: 3, nombre: 'Paseo Colón' },
+  equipamiento: [{ id: 1, nombre: 'PCs' }, { id: 2, nombre: 'Proyector' }],
+}
+
+export const SALA_A = {
+  id: 7,
+  nombre: 'Sala de estudio A',
+  tipo: 'sala_estudio',
+  capacidad: 8,
+  sede: { id: 3, nombre: 'Paseo Colón' },
+  equipamiento: [],
+}
+
+// Para los tests que dependen del día: "hoy" es el lunes 2/11/2026 a las 9:00.
+// Se llama una vez, al principio del archivo. Solo se falsea la fecha, no los timers.
+export function usarHoraFija() {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 10, 2, 9, 0))
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
 }

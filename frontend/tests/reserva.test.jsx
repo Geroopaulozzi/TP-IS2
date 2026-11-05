@@ -1,25 +1,9 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-import { ADMIN, ALUMNO, DOCENTE, conSesion, mockApi, mostrar } from './helpers.jsx'
+import { ADMIN, ALUMNO, AULA_101, DOCENTE, SALA_A, conSesion, mockApi, mostrar, usarHoraFija } from './helpers.jsx'
 
-const AULA_101 = {
-  id: 1,
-  nombre: 'Aula 101',
-  tipo: 'aula',
-  capacidad: 40,
-  sede: { id: 3, nombre: 'Paseo Colón' },
-  equipamiento: [{ id: 2, nombre: 'Proyector' }],
-}
-const SALA_A = {
-  id: 7,
-  nombre: 'Sala de estudio A',
-  tipo: 'sala_estudio',
-  capacidad: 8,
-  sede: { id: 3, nombre: 'Paseo Colón' },
-  equipamiento: [],
-}
 const CONFIRMADA = {
   id: 99,
   fecha: '2026-11-03',
@@ -59,15 +43,7 @@ const confirmar = (user) => user.click(screen.getByRole('button', { name: 'Confi
 const huboPost = (fetchFalso) =>
   fetchFalso.mock.calls.some(([url, opciones]) => url === '/api/reservas' && opciones.method === 'POST')
 
-// "Hoy" es el lunes 2/11/2026 a las 9:00
-beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['Date'] })
-  vi.setSystemTime(new Date(2026, 10, 2, 9, 0))
-})
-
-afterEach(() => {
-  vi.useRealTimers()
-})
+usarHoraFija()
 
 describe('solicitar una reserva (HU-06)', () => {
   it('muestra el espacio y precarga la fecha y el horario de la búsqueda', async () => {

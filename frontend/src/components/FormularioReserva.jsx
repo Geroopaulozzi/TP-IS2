@@ -1,23 +1,15 @@
 import { Link } from 'react-router-dom'
 
-import { HORARIOS_FIN, HORARIOS_INICIO, fechaISO, horaActual, horaCorta } from '../services/horarios.js'
+import { HORARIOS_FIN, HORARIOS_INICIO, erroresFranja, fechaISO, horaCorta } from '../services/horarios.js'
+import Campo from './Campo.jsx'
 
 // El motivo del docente se elige de esta lista (HU-06)
 export const MOTIVOS = ['Clase especial', 'Parcial', 'Recuperatorio', 'Otro']
 
 // Mismas reglas que el backend, para marcar el campo antes de enviar (HU-06, HU-11)
-export function validarReserva({ fecha, hora_inicio, hora_fin, catedra, motivo }, requiereCatedra) {
-  const errores = {}
-  if (!fecha) errores.fecha = 'Elegí una fecha.'
-  else if (fecha < fechaISO()) errores.fecha = 'La fecha ya pasó.'
-  if (!hora_inicio) errores.hora_inicio = 'Elegí la hora de inicio.'
-  else if (fecha === fechaISO() && hora_inicio <= horaActual()) {
-    errores.hora_inicio = 'Ese horario ya pasó.'
-  }
-  if (!hora_fin) errores.hora_fin = 'Elegí la hora de fin.'
-  else if (hora_inicio && hora_fin <= hora_inicio) {
-    errores.hora_fin = 'Tiene que ser después de la hora de inicio.'
-  }
+export function validarReserva(datos, requiereCatedra) {
+  const { catedra, motivo } = datos
+  const errores = erroresFranja(datos)
   if (requiereCatedra && !catedra.trim()) errores.catedra = 'Indicá la cátedra.'
   if (!motivo.trim()) errores.motivo = 'Indicá el motivo.'
   return errores
@@ -132,12 +124,3 @@ export default function FormularioReserva({
   )
 }
 
-function Campo({ id, label, error, children }) {
-  return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      {children}
-      {error && <small className="error-campo">{error}</small>}
-    </div>
-  )
-}

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import Campo from '../components/Campo.jsx'
 import { useSesion } from '../context/SesionContext.jsx'
 
 export default function LoginPage() {
@@ -37,8 +38,7 @@ export default function LoginPage() {
             <Link to="/verificar-mail">Reenviar el mail de verificación</Link>
           </p>
         )}
-        <div className="field">
-          <label htmlFor="username">Usuario o mail</label>
+        <Campo id="username" label="Usuario o mail">
           <input
             id="username"
             autoComplete="username"
@@ -46,9 +46,8 @@ export default function LoginPage() {
             onChange={(e) => setUsername(e.target.value)}
             required
           />
-        </div>
-        <div className="field">
-          <label htmlFor="password">Contraseña</label>
+        </Campo>
+        <Campo id="password" label="Contraseña">
           <input
             id="password"
             type="password"
@@ -57,7 +56,7 @@ export default function LoginPage() {
             onChange={(e) => setPassword(e.target.value)}
             required
           />
-        </div>
+        </Campo>
         <button type="submit" className="btn btn-block" disabled={enviando}>
           {enviando ? 'Ingresando…' : 'Ingresar'}
         </button>

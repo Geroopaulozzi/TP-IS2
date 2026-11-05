@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import ReglasPassword from '../components/ReglasPassword.jsx'
+import Campo from '../components/Campo.jsx'
+import CamposPasswordNueva from '../components/CamposPasswordNueva.jsx'
 import { registrar } from '../services/api.js'
-import { cumpleReglas } from '../services/password.js'
+import { errorPasswordNueva } from '../services/password.js'
 
 const VACIO = { nombre: '', username: '', email: '', password: '', repetir: '' }
 
@@ -20,12 +21,9 @@ export default function RegistroPage() {
   async function enviar(evento) {
     evento.preventDefault()
     setError(null)
-    if (!cumpleReglas(datos.password)) {
-      setError('La contraseña no cumple los requisitos.')
-      return
-    }
-    if (datos.password !== datos.repetir) {
-      setError('Las contraseñas no coinciden.')
+    const errorPassword = errorPasswordNueva(datos.password, datos.repetir)
+    if (errorPassword) {
+      setError(errorPassword)
       return
     }
     setEnviando(true)
@@ -58,44 +56,22 @@ export default function RegistroPage() {
       <h1>Crear cuenta</h1>
       <form className="card" onSubmit={enviar}>
         {error && <p className="alert alert-error" role="alert">{error}</p>}
-        <div className="field">
-          <label htmlFor="nombre">Nombre y apellido</label>
+        <Campo id="nombre" label="Nombre y apellido">
           <input id="nombre" name="nombre" autoComplete="name" value={datos.nombre} onChange={cambiar} required />
-        </div>
-        <div className="field">
-          <label htmlFor="username">Usuario</label>
+        </Campo>
+        <Campo id="username" label="Usuario">
           <input id="username" name="username" autoComplete="username" value={datos.username} onChange={cambiar} required />
           <small className="muted">Letras, números, punto, guion o guion bajo.</small>
-        </div>
-        <div className="field">
-          <label htmlFor="email">Mail</label>
+        </Campo>
+        <Campo id="email" label="Mail">
           <input id="email" name="email" type="email" autoComplete="email" value={datos.email} onChange={cambiar} required />
-        </div>
-        <div className="field">
-          <label htmlFor="password">Contraseña</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            value={datos.password}
-            onChange={cambiar}
-            required
-          />
-          <ReglasPassword password={datos.password} />
-        </div>
-        <div className="field">
-          <label htmlFor="repetir">Repetir contraseña</label>
-          <input
-            id="repetir"
-            name="repetir"
-            type="password"
-            autoComplete="new-password"
-            value={datos.repetir}
-            onChange={cambiar}
-            required
-          />
-        </div>
+        </Campo>
+        <CamposPasswordNueva
+          label="Contraseña"
+          password={datos.password}
+          repetir={datos.repetir}
+          onCambiar={(campo, valor) => setDatos({ ...datos, [campo]: valor })}
+        />
         <p className="muted">Las cuentas nuevas son de alumno. Si sos docente, pedile al administrador que te cambie el rol.</p>
         <button type="submit" className="btn btn-block" disabled={enviando}>
           {enviando ? 'Creando cuenta…' : 'Crear cuenta'}
