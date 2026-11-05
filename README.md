@@ -112,6 +112,8 @@ Además, GitHub corre los tests y la cobertura en cada push a `main` y en cada p
 
 ## Antes de la demo
 
+El paso a paso de la demo, con qué mostrar de cada requisito y qué hacer si algo falla, está en [docs/guion-demo.md](docs/guion-demo.md). Lo mínimo:
+
 ```bash
 cd backend && source venv/bin/activate
 python -m app.db.seed             # recarga la base: las reservas de prueba son a partir de mañana
@@ -157,7 +159,8 @@ docs/
 ├── backlog.md           # Historias de usuario, criterios de aceptación y reglas de negocio
 ├── resumen-diseno.md    # Resumen de diseño: decisiones y por qué las tomamos
 ├── wireframes.html      # Bocetos de las pantallas en PC y celular (abrir en el navegador)
-└── modelo-datos.md      # Diagrama entidad-relación de la base
+├── modelo-datos.md      # Diagrama entidad-relación de la base
+└── guion-demo.md        # Paso a paso de la demo, requisito por requisito
 ```
 
 Los `.html` se abren en el navegador. Desde la raíz del repo:
