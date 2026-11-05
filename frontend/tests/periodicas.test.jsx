@@ -42,7 +42,7 @@ describe('pedir una reserva periódica (HU-12)', () => {
 
   async function completar(user, hasta = '2026-11-17') {
     await user.type(screen.getByLabelText('Cátedra *'), 'Ingeniería de Software 2')
-    await user.selectOptions(screen.getByLabelText('Motivo *'), 'Clase especial')
+    await user.click(screen.getByRole('radio', { name: 'Clase especial' }))
     await user.click(screen.getByLabelText(/Repetir todas las semanas/))
     if (hasta) fireEvent.change(screen.getByLabelText('Repetir hasta *'), { target: { value: hasta } })
   }
@@ -115,7 +115,7 @@ describe('pedir una reserva periódica (HU-12)', () => {
     const { fetchFalso, user } = await abrir({ 'POST /reservas': { status: 201, json: reserva(9, '2026-11-03', { serie_id: null }) } })
 
     await user.type(screen.getByLabelText('Cátedra *'), 'IS2')
-    await user.selectOptions(screen.getByLabelText('Motivo *'), 'Parcial')
+    await user.click(screen.getByRole('radio', { name: 'Parcial' }))
     await confirmar(user)
 
     expect(await screen.findByText('Reserva confirmada ✓')).toBeInTheDocument()
@@ -207,7 +207,7 @@ describe('error de la serie que no es un choque', () => {
     const user = userEvent.setup()
 
     await user.type(screen.getByLabelText('Cátedra *'), 'IS2')
-    await user.selectOptions(screen.getByLabelText('Motivo *'), 'Parcial')
+    await user.click(screen.getByRole('radio', { name: 'Parcial' }))
     await user.click(screen.getByLabelText(/Repetir todas las semanas/))
     fireEvent.change(screen.getByLabelText('Repetir hasta *'), { target: { value: '2027-10-01' } })
     await user.click(screen.getByRole('button', { name: 'Confirmar reserva' }))

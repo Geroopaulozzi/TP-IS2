@@ -1,6 +1,10 @@
+import { ShieldAlert, UserSearch } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
-import Aviso from '../components/Aviso.jsx'
+import Avatar from '../components/Avatar.jsx'
+import Esqueleto from '../components/Esqueleto.jsx'
+import EstadoVacio from '../components/EstadoVacio.jsx'
+import { useAvisos } from '../context/AvisosContext.jsx'
 import { useSesion } from '../context/SesionContext.jsx'
 import { cambiarRol, getUsuarios } from '../services/api.js'
 import { NOMBRE_ROL } from '../services/roles.js'
@@ -13,7 +17,7 @@ export default function UsuariosPage() {
   const [error, setError] = useState(null)
   const [filtro, setFiltro] = useState('')
   const [guardando, setGuardando] = useState(null)
-  const [aviso, setAviso] = useState(null)
+  const avisar = useAvisos()
   const puede = Boolean(permisos?.gestiona_usuarios)
 
   useEffect(() => {
@@ -25,21 +29,22 @@ export default function UsuariosPage() {
     return (
       <>
         <h1>Usuarios</h1>
-        <p className="alert alert-error" role="alert">Esta pantalla es solo para el administrador.</p>
+        <EstadoVacio icono={ShieldAlert} titulo="Sin acceso">
+          <span role="alert">Esta pantalla es solo para el administrador.</span>
+        </EstadoVacio>
       </>
     )
   }
 
   async function cambiar(usuario, rol) {
     setGuardando(usuario.id)
-    setAviso(null)
     try {
       const actualizado = await cambiarRol(usuario.id, rol)
       setUsuarios(usuarios.map((u) => (u.id === actualizado.id ? actualizado : u)))
-      setAviso({ ok: true, texto: `${actualizado.nombre} ahora es ${NOMBRE_ROL[actualizado.rol]}.` })
+      avisar({ ok: true, texto: `${actualizado.nombre} ahora es ${NOMBRE_ROL[actualizado.rol]}.` })
     } catch (e) {
       // El selector vuelve solo al rol anterior, porque la lista no cambió
-      setAviso({ ok: false, texto: e.message })
+      avisar({ ok: false, texto: e.message })
     } finally {
       setGuardando(null)
     }
@@ -59,9 +64,8 @@ export default function UsuariosPage() {
       </p>
 
       {error && <p className="alert alert-error" role="alert">{error}</p>}
-      <Aviso aviso={aviso} />
 
-      {!usuarios && !error && <p className="muted">Cargando usuarios…</p>}
+      {!usuarios && !error && <Esqueleto texto="Cargando usuarios…" tarjetas={3} />}
       {usuarios && (
         <>
           <div className="field">
@@ -69,14 +73,19 @@ export default function UsuariosPage() {
             <input id="filtro" type="search" value={filtro} onChange={(e) => setFiltro(e.target.value)} />
           </div>
 
-          {visibles.length === 0 && <p className="alert alert-vacio">Ningún usuario coincide con la búsqueda.</p>}
+          {visibles.length === 0 && (
+            <EstadoVacio icono={UserSearch}>Ningún usuario coincide con la búsqueda.</EstadoVacio>
+          )}
           <ul className="usuarios">
             {visibles.map((u) => (
               <li key={u.id} className="card usuario-fila">
-                <div>
-                  <strong>{u.nombre}</strong>
-                  {u.id === yo.id && <span className="muted"> (vos)</span>}
-                  <div className="muted">{u.username} · {u.email}</div>
+                <div className="usuario-persona">
+                  <Avatar nombre={u.nombre} />
+                  <div>
+                    <strong>{u.nombre}</strong>
+                    {u.id === yo.id && <span className="muted"> (vos)</span>}
+                    <div className="muted">{u.username} · {u.email}</div>
+                  </div>
                 </div>
                 <div className="field">
                   <label htmlFor={`rol-${u.id}`} className="sr-only">Rol de {u.nombre}</label>

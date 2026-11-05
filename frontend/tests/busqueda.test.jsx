@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { ALUMNO, AULA_101, DOCENTE, LAB_1, conSesion, mockApi, mostrar, parametrosDe, usarHoraFija } from './helpers.jsx'
 
@@ -41,7 +41,9 @@ describe('buscar espacios libres (HU-03)', () => {
     expect(await screen.findByText('2 espacios libres')).toBeInTheDocument()
     expect(screen.getByText('· mar 3/11, 10:00 a 12:00')).toBeInTheDocument()
     const lab = screen.getByRole('heading', { name: 'Laboratorio de Computación 1' }).closest('li')
-    expect(within(lab).getByText('Laboratorio · Paseo Colón · 30 personas')).toBeInTheDocument()
+    expect(within(lab).getByText('Laboratorio')).toBeInTheDocument()
+    expect(within(lab).getByText('Paseo Colón')).toBeInTheDocument()
+    expect(within(lab).getByText('30 personas')).toBeInTheDocument()
     expect(within(lab).getByText('PCs')).toBeInTheDocument()
     expect(within(lab).getByText('Proyector')).toBeInTheDocument()
   })
@@ -242,5 +244,67 @@ describe('filtros (HU-04)', () => {
 
     expect(await screen.findByText('1 espacio libre')).toBeInTheDocument()
     expect(screen.queryByText('Equipamiento')).not.toBeInTheDocument()
+  })
+})
+
+describe('atajos y ayudas de la búsqueda', () => {
+  it('"Mañana" y "Por la tarde" completan la fecha y el horario', async () => {
+    const fetchFalso = backend()
+    const user = await abrir()
+
+    await user.click(screen.getByRole('button', { name: 'Mañana' }))
+    await user.click(screen.getByRole('button', { name: 'Por la tarde' }))
+
+    expect(screen.getByLabelText('Fecha *')).toHaveValue('2026-11-03')
+    expect(screen.getByLabelText('Desde *')).toHaveValue('14:00')
+    expect(screen.getByLabelText('Hasta *')).toHaveValue('18:00')
+    expect(screen.getByRole('button', { name: 'Mañana' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Hoy' })).toHaveAttribute('aria-pressed', 'false')
+
+    await buscar(user)
+    await screen.findByText('2 espacios libres')
+    expect(parametrosDe(fetchFalso, '/espacios/disponibles').get('hora_inicio')).toBe('14:00')
+  })
+
+  it('mientras busca muestra tarjetas de carga', async () => {
+    let responder
+    mockApi({
+      ...conSesion(),
+      'GET /sedes': { json: [] },
+      'GET /equipamiento': { json: [] },
+    })
+    vi.stubGlobal('fetch', vi.fn((url) => {
+      if (url.includes('/espacios/disponibles')) return new Promise((r) => { responder = r })
+      if (url.includes('/auth/me')) return Promise.resolve(Response.json({ usuario: DOCENTE.usuario, permisos: DOCENTE.permisos }))
+      return Promise.resolve(Response.json([]))
+    }))
+    const user = await abrir()
+
+    await completar(user)
+    await buscar(user)
+
+    expect(await screen.findByText('Buscando espacios libres…')).toBeInTheDocument()
+    responder(Response.json([AULA_101]))
+    expect(await screen.findByText('1 espacio libre')).toBeInTheDocument()
+  })
+
+  it('sin resultados con filtros puestos ofrece quitarlos, y busca sin ellos', async () => {
+    const fetchFalso = backend({ espacios: [] })
+
+    await abrir('/buscar?fecha=2026-11-03&hora_inicio=10:00&hora_fin=12:00&capacidad_min=500')
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Quitar filtros' }))
+
+    await vi.waitFor(() => expect(parametrosDe(fetchFalso, '/espacios/disponibles').get('capacidad_min')).toBeNull())
+    expect(screen.getByLabelText('Capacidad mínima')).toHaveValue(null)
+  })
+
+  it('sin filtros puestos no ofrece quitarlos', async () => {
+    backend({ espacios: [] })
+
+    await abrir('/buscar?fecha=2026-11-03&hora_inicio=10:00&hora_fin=12:00')
+
+    expect(await screen.findByText(/No hay espacios libres/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Quitar filtros' })).not.toBeInTheDocument()
   })
 })

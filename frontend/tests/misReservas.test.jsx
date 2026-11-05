@@ -1,8 +1,8 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
-import { ADMIN, AULA_101, DOCENTE, LAB_1, SALA_A, conSesion, mockApi, mostrar } from './helpers.jsx'
+import { ADMIN, AULA_101, DOCENTE, LAB_1, SALA_A, conSesion, mockApi, mostrar, usarHoraFija } from './helpers.jsx'
 
 
 const DOCENTE_RESERVA = {
@@ -37,6 +37,8 @@ const ALUMNO_RESERVA = {
   usuario: { id: 2, username: 'alumno', nombre: 'Martín Pérez', email: 'alumno@reserva.local', rol: 'alumno' },
 }
 
+usarHoraFija()
+
 function backend({ sesion = DOCENTE, reservas = [DOCENTE_RESERVA, DOCENTE_RESERVA_2] } = {}) {
   return mockApi({
     ...conSesion(sesion),
@@ -47,6 +49,8 @@ function backend({ sesion = DOCENTE, reservas = [DOCENTE_RESERVA, DOCENTE_RESERV
 async function abrir(sesion = DOCENTE) {
   mostrar('/mis-reservas', { token: sesion.token })
   await screen.findByRole('heading', { name: 'Mis reservas' })
+  // Mientras carga se ve el título con tarjetas de carga: esperar a que lleguen las reservas
+  await vi.waitFor(() => expect(screen.queryByText('Cargando reservas…')).toBeNull())
 }
 
 describe('ver mis reservas (HU-09)', () => {
@@ -66,16 +70,17 @@ describe('ver mis reservas (HU-09)', () => {
     expect(filas[1]).toHaveTextContent('Laboratorio de Computación 1')
   })
 
-  it('en el celular hay una tarjeta por reserva', async () => {
+  it('en el celular es una agenda: una tarjeta por reserva, agrupadas por día', async () => {
     backend()
     await abrir()
 
-    const lista = await screen.findByRole('list')
-    const tarjetas = within(lista).getAllByRole('listitem')
-
-    expect(tarjetas).toHaveLength(2)
-    expect(tarjetas[0]).toHaveTextContent('Aula 101')
-    expect(tarjetas[0]).toHaveTextContent('Mar 3/11 · 8:00 a 10:00')
+    // "Hoy" es el 2/11: las reservas son del martes 3 (mañana) y del jueves 5
+    const manana = screen.getByRole('region', { name: 'Mañana' })
+    const jueves = screen.getByRole('region', { name: 'Jue 5/11' })
+    const tarjeta = within(manana).getByRole('listitem')
+    expect(tarjeta).toHaveTextContent('Aula 101')
+    expect(tarjeta).toHaveTextContent('8:00a 10:00')
+    expect(within(jueves).getAllByRole('listitem')).toHaveLength(1)
   })
 
   it('si no tiene reservas muestra un mensaje y un acceso a buscar', async () => {
@@ -165,7 +170,7 @@ describe('cancelar una reserva (HU-10)', () => {
     await user.click(cancelarDe('Aula 101'))
     await user.click(screen.getByRole('button', { name: 'Sí, cancelar' }))
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Reserva cancelada: Aula 101 · mar 3/11, 8:00 a 10:00.')
+    expect(await screen.findByText('Reserva cancelada: Aula 101 · mar 3/11, 8:00 a 10:00.', { exact: false })).toBeInTheDocument()
     expect(within(tabla()).queryByText('Aula 101')).not.toBeInTheDocument()
     expect(within(tabla()).getByText('Laboratorio de Computación 1')).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -225,7 +230,7 @@ describe('cancelar una reserva (HU-10)', () => {
     await user.click(screen.getByRole('button', { name: 'Sí, cancelar' }))
 
     expect(await screen.findByText('Todavía no tenés reservas.')).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('Reserva cancelada')
+    expect(screen.getByText(/Reserva cancelada/)).toBeInTheDocument()
   })
 
   it('el admin puede cancelar reservas de otros', async () => {
@@ -240,7 +245,7 @@ describe('cancelar una reserva (HU-10)', () => {
     await user.click(cancelarDe('Sala de estudio A'))
     await user.click(screen.getByRole('button', { name: 'Sí, cancelar' }))
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Reserva cancelada: Sala de estudio A')
+    expect(await screen.findByText('Reserva cancelada: Sala de estudio A', { exact: false })).toBeInTheDocument()
   })
 
   it('en el celular cada tarjeta tiene su botón para cancelar', async () => {

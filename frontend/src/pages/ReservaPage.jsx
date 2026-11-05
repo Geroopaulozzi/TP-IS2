@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 
 import FormularioReserva, { validarReserva } from '../components/FormularioReserva.jsx'
 import ResumenReserva from '../components/ResumenReserva.jsx'
+import TipoIcono from '../components/TipoIcono.jsx'
 import { useSesion } from '../context/SesionContext.jsx'
 import { HTTP, crearReserva, crearReservasPeriodicas, getEspacio } from '../services/api.js'
 import { diaSemanaPlural, fechaCorta, horaLegible } from '../services/horarios.js'
@@ -119,10 +120,13 @@ export default function ReservaPage() {
         <p className="volver"><Link to={volver}>← Volver a los resultados</Link></p>
         <h1>Nueva reserva</h1>
         <div className="card">
-          <p className="resumen-espacio">
-            <strong>{espacio.nombre}</strong> · {espacio.sede.nombre} · {espacio.capacidad} personas
-            {espacio.equipamiento.map((equipo) => ` · ${equipo.nombre}`)}
-          </p>
+          <div className="resumen-espacio resumen-fijo">
+            <TipoIcono tipo={espacio.tipo} />
+            <p>
+              <strong>{espacio.nombre}</strong> · {espacio.sede.nombre} · {espacio.capacidad} personas
+              {espacio.equipamiento.map((equipo) => ` · ${equipo.nombre}`)}
+            </p>
+          </div>
           <FormularioReserva
             datos={datos}
             onCambiar={setDatos}

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import Campo from '../components/Campo.jsx'
+import PanelBienvenida from '../components/PanelBienvenida.jsx'
 import { useSesion } from '../context/SesionContext.jsx'
 import { HTTP } from '../services/api.js'
 
@@ -30,44 +31,47 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="auth">
-      <h1>Iniciar sesión</h1>
-      <form className="card" onSubmit={enviar}>
-        {error && <p className="alert alert-error" role="alert">{error}</p>}
-        {sinVerificar && (
-          <p>
-            <Link to="/verificar-mail">Reenviar el mail de verificación</Link>
-          </p>
-        )}
-        <Campo id="username" label="Usuario o mail">
-          <input
-            id="username"
-            autoComplete="username"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            required
-          />
-        </Campo>
-        <Campo id="password" label="Contraseña">
-          <input
-            id="password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </Campo>
-        <button type="submit" className="btn btn-block" disabled={enviando}>
-          {enviando ? 'Ingresando…' : 'Ingresar'}
-        </button>
-      </form>
-      <p className="links">
-        <Link to="/recuperar-password">¿Olvidaste tu contraseña?</Link>
-        <span>
-          ¿No tenés cuenta? <Link to="/registro">Registrate</Link>
-        </span>
-      </p>
+    <div className="acceso">
+      <PanelBienvenida />
+      <div className="auth">
+        <h1>Iniciar sesión</h1>
+        <form className="card" onSubmit={enviar}>
+          {error && <p className="alert alert-error" role="alert">{error}</p>}
+          {sinVerificar && (
+            <p>
+              <Link to="/verificar-mail">Reenviar el mail de verificación</Link>
+            </p>
+          )}
+          <Campo id="username" label="Usuario o mail">
+            <input
+              id="username"
+              autoComplete="username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+            />
+          </Campo>
+          <Campo id="password" label="Contraseña">
+            <input
+              id="password"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </Campo>
+          <button type="submit" className="btn btn-block" disabled={enviando}>
+            {enviando ? 'Ingresando…' : 'Ingresar'}
+          </button>
+        </form>
+        <p className="links">
+          <Link to="/recuperar-password">¿Olvidaste tu contraseña?</Link>
+          <span>
+            ¿No tenés cuenta? <Link to="/registro">Registrate</Link>
+          </span>
+        </p>
+      </div>
     </div>
   )
 }

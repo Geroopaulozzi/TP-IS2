@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 
 import FormularioReserva, { validarReserva } from '../components/FormularioReserva.jsx'
 import ResumenReserva from '../components/ResumenReserva.jsx'
+import TipoIcono from '../components/TipoIcono.jsx'
 import { HTTP, getReserva, modificarReserva } from '../services/api.js'
 import { fechaTitulo, hhmm, horaLegible } from '../services/horarios.js'
 
@@ -93,15 +94,18 @@ export default function ModificarReservaPage() {
         <p className="volver"><Link to="/mis-reservas">← Volver a mis reservas</Link></p>
         <h1>Modificar reserva</h1>
         <div className="card">
-          <p className="resumen-espacio">
-            <strong>{reserva.espacio.nombre}</strong> · {reserva.espacio.sede.nombre} ·{' '}
-            {reserva.espacio.capacidad} personas
-            <br />
-            <span className="muted">
-              Ahora: {fechaTitulo(reserva.fecha)}, {horaLegible(reserva.hora_inicio)} a{' '}
-              {horaLegible(reserva.hora_fin)}
-            </span>
-          </p>
+          <div className="resumen-espacio resumen-fijo">
+            <TipoIcono tipo={reserva.espacio.tipo} />
+            <p>
+              <strong>{reserva.espacio.nombre}</strong> · {reserva.espacio.sede.nombre} ·{' '}
+              {reserva.espacio.capacidad} personas
+              <br />
+              <span className="muted">
+                Ahora: {fechaTitulo(reserva.fecha)}, {horaLegible(reserva.hora_inicio)} a{' '}
+                {horaLegible(reserva.hora_fin)}
+              </span>
+            </p>
+          </div>
           <FormularioReserva
             datos={datos}
             onCambiar={setDatos}

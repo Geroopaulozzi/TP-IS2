@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import Campo from '../components/Campo.jsx'
+import PanelBienvenida from '../components/PanelBienvenida.jsx'
 import CamposPasswordNueva from '../components/CamposPasswordNueva.jsx'
 import { registrar } from '../services/api.js'
 import { errorPasswordNueva } from '../services/password.js'
@@ -52,36 +53,39 @@ export default function RegistroPage() {
   }
 
   return (
-    <div className="auth">
-      <h1>Crear cuenta</h1>
-      <form className="card" onSubmit={enviar}>
-        {error && <p className="alert alert-error" role="alert">{error}</p>}
-        <Campo id="nombre" label="Nombre y apellido">
-          <input id="nombre" name="nombre" autoComplete="name" value={datos.nombre} onChange={cambiar} required />
-        </Campo>
-        <Campo id="username" label="Usuario">
-          <input id="username" name="username" autoComplete="username" value={datos.username} onChange={cambiar} required />
-          <small className="muted">Letras, números, punto, guion o guion bajo.</small>
-        </Campo>
-        <Campo id="email" label="Mail">
-          <input id="email" name="email" type="email" autoComplete="email" value={datos.email} onChange={cambiar} required />
-        </Campo>
-        <CamposPasswordNueva
-          label="Contraseña"
-          password={datos.password}
-          repetir={datos.repetir}
-          onCambiar={(campo, valor) => setDatos({ ...datos, [campo]: valor })}
-        />
-        <p className="muted">Las cuentas nuevas son de alumno. Si sos docente, pedile al administrador que te cambie el rol.</p>
-        <button type="submit" className="btn btn-block" disabled={enviando}>
-          {enviando ? 'Creando cuenta…' : 'Crear cuenta'}
-        </button>
-      </form>
-      <p className="links">
-        <span>
-          ¿Ya tenés cuenta? <Link to="/login">Iniciá sesión</Link>
-        </span>
-      </p>
+    <div className="acceso">
+      <PanelBienvenida />
+      <div className="auth">
+        <h1>Crear cuenta</h1>
+        <form className="card" onSubmit={enviar}>
+          {error && <p className="alert alert-error" role="alert">{error}</p>}
+          <Campo id="nombre" label="Nombre y apellido">
+            <input id="nombre" name="nombre" autoComplete="name" value={datos.nombre} onChange={cambiar} required />
+          </Campo>
+          <Campo id="username" label="Usuario">
+            <input id="username" name="username" autoComplete="username" value={datos.username} onChange={cambiar} required />
+            <small className="muted">Letras, números, punto, guion o guion bajo.</small>
+          </Campo>
+          <Campo id="email" label="Mail">
+            <input id="email" name="email" type="email" autoComplete="email" value={datos.email} onChange={cambiar} required />
+          </Campo>
+          <CamposPasswordNueva
+            label="Contraseña"
+            password={datos.password}
+            repetir={datos.repetir}
+            onCambiar={(campo, valor) => setDatos({ ...datos, [campo]: valor })}
+          />
+          <p className="muted">Las cuentas nuevas son de alumno. Si sos docente, pedile al administrador que te cambie el rol.</p>
+          <button type="submit" className="btn btn-block" disabled={enviando}>
+            {enviando ? 'Creando cuenta…' : 'Crear cuenta'}
+          </button>
+        </form>
+        <p className="links">
+          <span>
+            ¿Ya tenés cuenta? <Link to="/login">Iniciá sesión</Link>
+          </span>
+        </p>
+      </div>
     </div>
   )
 }

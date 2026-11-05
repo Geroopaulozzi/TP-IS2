@@ -1,11 +1,25 @@
+import { CalendarX, MapPin, Pencil, Repeat, Trash2, User } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import Aviso from '../components/Aviso.jsx'
 import Confirmar from '../components/Confirmar.jsx'
+import Esqueleto from '../components/Esqueleto.jsx'
+import EstadoVacio from '../components/EstadoVacio.jsx'
+import TipoIcono from '../components/TipoIcono.jsx'
+import { useAvisos } from '../context/AvisosContext.jsx'
 import { useSesion } from '../context/SesionContext.jsx'
 import { cancelarReserva, cancelarSerie, getMisReservas } from '../services/api.js'
-import { fechaCorta, fechaTitulo, horaLegible } from '../services/horarios.js'
+import { fechaCorta, fechaTitulo, horaLegible, nombreDia } from '../services/horarios.js'
+
+// Las reservas (ya ordenadas por fecha) agrupadas por día, para la agenda del celular
+function porDia(reservas) {
+  const dias = new Map()
+  for (const reserva of reservas) {
+    if (!dias.has(reserva.fecha)) dias.set(reserva.fecha, [])
+    dias.get(reserva.fecha).push(reserva)
+  }
+  return [...dias]
+}
 
 export default function MisReservasPage() {
   const { permisos } = useSesion()
@@ -15,7 +29,7 @@ export default function MisReservasPage() {
   // Reserva que se está por cancelar (el diálogo está abierto), y el resultado de la última
   const [aCancelar, setACancelar] = useState(null)
   const [cancelando, setCancelando] = useState(false)
-  const [aviso, setAviso] = useState(null)
+  const avisar = useAvisos()
   // Si la reserva es de una serie semanal, se puede cancelar toda la serie (HU-12)
   const [todaLaSerie, setTodaLaSerie] = useState(false)
 
@@ -36,26 +50,25 @@ export default function MisReservasPage() {
       if (todaLaSerie) {
         const canceladas = await cancelarSerie(aCancelar.serie_id)
         setReservas(reservas.filter((r) => r.serie_id !== aCancelar.serie_id))
-        setAviso({
+        avisar({
           ok: true,
           texto: `Se cancelaron ${canceladas.length} reservas de la serie de ${aCancelar.espacio.nombre}.`,
         })
       } else {
         await cancelarReserva(aCancelar.id)
         setReservas(reservas.filter((r) => r.id !== aCancelar.id))
-        setAviso({ ok: true, texto: `Reserva cancelada: ${describir(aCancelar)}.` })
+        avisar({ ok: true, texto: `Reserva cancelada: ${describir(aCancelar)}.` })
       }
     } catch (e) {
-      setAviso({ ok: false, texto: e.message })
+      avisar({ ok: false, texto: e.message })
     } finally {
       setCancelando(false)
       setACancelar(null)
     }
   }
 
-  const avisoYDialogo = (
+  const dialogo = (
     <>
-      <Aviso aviso={aviso} />
       {aCancelar && (
         <Confirmar
           titulo="¿Cancelar la reserva?"
@@ -87,18 +100,26 @@ export default function MisReservasPage() {
   }
 
   if (!reservas) {
-    return <p className="muted" role="status">Cargando reservas…</p>
+    return (
+      <>
+        <h1>Mis reservas</h1>
+        <Esqueleto texto="Cargando reservas…" />
+      </>
+    )
   }
 
   if (reservas.length === 0) {
     return (
       <>
         <h1>Mis reservas</h1>
-        {avisoYDialogo}
-        <div className="card">
-          <p className="alert alert-vacio">Todavía no tenés reservas.</p>
-          <Link to="/buscar" className="btn">Buscar aulas</Link>
-        </div>
+        {dialogo}
+        <EstadoVacio
+          icono={CalendarX}
+          titulo="Sin reservas"
+          accion={<Link to="/buscar" className="btn">Buscar aulas</Link>}
+        >
+          Todavía no tenés reservas.
+        </EstadoVacio>
       </>
     )
   }
@@ -106,7 +127,7 @@ export default function MisReservasPage() {
   return (
     <>
       <h1>Mis reservas</h1>
-      {avisoYDialogo}
+      {dialogo}
 
       <table className="tabla-reservas">
         <thead>
@@ -123,7 +144,12 @@ export default function MisReservasPage() {
         <tbody>
           {reservas.map((reserva) => (
             <tr key={reserva.id}>
-              <td>{reserva.espacio.nombre}<Semanal reserva={reserva} /></td>
+              <td>
+                <span className="usuario-persona">
+                  <TipoIcono tipo={reserva.espacio.tipo} tamano={18} />
+                  <span>{reserva.espacio.nombre}<Semanal reserva={reserva} /></span>
+                </span>
+              </td>
               <td>{reserva.espacio.sede.nombre}</td>
               <td>{fechaTitulo(reserva.fecha)}</td>
               <td>{horaLegible(reserva.hora_inicio)} a {horaLegible(reserva.hora_fin)}</td>
@@ -141,24 +167,36 @@ export default function MisReservasPage() {
         </tbody>
       </table>
 
-      <ul className="reservas-cards">
-        {reservas.map((reserva) => (
-          <li key={reserva.id} className="card reserva-card">
-            <strong>{reserva.espacio.nombre}<Semanal reserva={reserva} /></strong>
-            <div className="muted">{reserva.espacio.sede.nombre}</div>
-            <div>
-              {fechaTitulo(reserva.fecha)} · {horaLegible(reserva.hora_inicio)} a{' '}
-              {horaLegible(reserva.hora_fin)}
-            </div>
-            <div className="muted">{reserva.motivo}</div>
-            {veTodas && <div className="muted">Reservó: {reserva.usuario.nombre}</div>}
-            <div className="acciones-reserva">
-              <LinkModificar reserva={reserva} />
-              <BotonCancelar reserva={reserva} onClick={abrirCancelacion} />
-            </div>
-          </li>
+      {/* Celular: agenda por día, con la hora grande y el color del tipo de espacio */}
+      <div className="agenda">
+        {porDia(reservas).map(([fecha, delDia]) => (
+          <section key={fecha} className="agenda-dia" aria-label={nombreDia(fecha)}>
+            <h2>{nombreDia(fecha)}</h2>
+            <ul className="reservas-cards">
+              {delDia.map((reserva) => (
+                <li key={reserva.id} className={`card reserva-card tipo-${reserva.espacio.tipo}`}>
+                  <div className="reserva-hora">
+                    {horaLegible(reserva.hora_inicio)}
+                    <small>a {horaLegible(reserva.hora_fin)}</small>
+                  </div>
+                  <strong>{reserva.espacio.nombre}<Semanal reserva={reserva} /></strong>
+                  <div className="datos">
+                    <span><MapPin size={14} aria-hidden="true" />{reserva.espacio.sede.nombre}</span>
+                    <span>{reserva.motivo}</span>
+                  </div>
+                  {veTodas && (
+                    <div className="datos"><span><User size={14} aria-hidden="true" />Reservó: {reserva.usuario.nombre}</span></div>
+                  )}
+                  <div className="acciones-reserva">
+                    <LinkModificar reserva={reserva} />
+                    <BotonCancelar reserva={reserva} onClick={abrirCancelacion} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
         ))}
-      </ul>
+      </div>
     </>
   )
 }
@@ -170,7 +208,9 @@ function describir(reserva) {
 
 // Marca de las reservas que son parte de una serie semanal (HU-12)
 function Semanal({ reserva }) {
-  return reserva.serie_id ? <span className="etiqueta">Semanal</span> : null
+  return reserva.serie_id ? (
+    <span className="etiqueta"><Repeat size={12} aria-hidden="true" />Semanal</span>
+  ) : null
 }
 
 function LinkModificar({ reserva }) {
@@ -180,6 +220,7 @@ function LinkModificar({ reserva }) {
       className="btn btn-secundario btn-chico"
       aria-label={`Modificar ${describir(reserva)}`}
     >
+      <Pencil size={14} aria-hidden="true" />
       Modificar
     </Link>
   )
@@ -193,6 +234,7 @@ function BotonCancelar({ reserva, onClick }) {
       aria-label={`Cancelar ${describir(reserva)}`}
       onClick={() => onClick(reserva)}
     >
+      <Trash2 size={14} aria-hidden="true" />
       Cancelar
     </button>
   )

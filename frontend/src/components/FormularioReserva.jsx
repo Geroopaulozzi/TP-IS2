@@ -1,3 +1,4 @@
+import { Loader2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 import { HORARIOS_FIN, HORARIOS_INICIO, erroresFranja, fechaISO, horaCorta } from '../services/horarios.js'
@@ -88,19 +89,20 @@ export default function FormularioReserva({
           />
         </Campo>
       )}
-      <Campo id="motivo" label="Motivo *" error={errores.motivo}>
-        {requiereCatedra ? (
-          <select
-            id="motivo"
-            name="motivo"
-            value={datos.motivo}
-            onChange={cambiar}
-            aria-invalid={Boolean(errores.motivo)}
-          >
-            <option value="">Elegí</option>
-            {MOTIVOS.map((m) => <option key={m} value={m}>{m}</option>)}
-          </select>
-        ) : (
+      {requiereCatedra ? (
+        // El docente elige el motivo de la lista: con chips se ve todo y se elige con un toque
+        <fieldset className="field chips-elegir" aria-invalid={Boolean(errores.motivo)}>
+          <legend>Motivo *</legend>
+          {MOTIVOS.map((m) => (
+            <label key={m} className="chip">
+              <input type="radio" name="motivo" value={m} checked={datos.motivo === m} onChange={cambiar} />
+              {m}
+            </label>
+          ))}
+          {errores.motivo && <small className="error-campo">{errores.motivo}</small>}
+        </fieldset>
+      ) : (
+        <Campo id="motivo" label="Motivo *" error={errores.motivo}>
           <input
             id="motivo"
             name="motivo"
@@ -108,14 +110,15 @@ export default function FormularioReserva({
             onChange={cambiar}
             aria-invalid={Boolean(errores.motivo)}
           />
-        )}
-      </Campo>
+        </Campo>
+      )}
 
       {/* Campos extra de cada pantalla (por ejemplo, repetir todas las semanas) */}
       {children}
 
       <div className="acciones">
         <button type="submit" className="btn" disabled={enviando}>
+          {enviando && <Loader2 size={18} className="girando" aria-hidden="true" />}
           {enviando ? textoEnviando : textoEnviar}
         </button>
         <Link to={cancelarA} className="btn btn-secundario">Cancelar</Link>

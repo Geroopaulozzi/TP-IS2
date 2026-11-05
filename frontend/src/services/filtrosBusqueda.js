@@ -58,3 +58,21 @@ export function validarBusqueda(filtros) {
 export function filtrosActivos({ capacidad_min, sede_id, tipo, equipamiento }) {
   return [capacidad_min, sede_id, tipo].filter(Boolean).length + equipamiento.length
 }
+
+// Atajos para elegir la fecha y la franja con un toque (sobre todo en el celular)
+export const ATAJOS_FECHA = [
+  { nombre: 'Hoy', dias: 0 },
+  { nombre: 'Mañana', dias: 1 },
+  { nombre: 'Pasado mañana', dias: 2 },
+]
+
+export const FRANJAS = [
+  { nombre: 'Por la mañana', desde: '08:00', hasta: '12:00' },
+  { nombre: 'Por la tarde', desde: '14:00', hasta: '18:00' },
+  { nombre: 'Por la noche', desde: '18:00', hasta: '22:00' },
+]
+
+// Los mismos filtros, sin los opcionales (para "Quitar filtros")
+export function sinOpcionales({ fecha, hora_inicio, hora_fin }) {
+  return { ...FILTROS_VACIOS, fecha, hora_inicio, hora_fin }
+}

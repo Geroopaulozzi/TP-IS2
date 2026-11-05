@@ -1,10 +1,14 @@
+import { CalendarDays, CalendarCheck, LogOut, Search, Users } from 'lucide-react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 
+import { AvisosProvider } from '../context/AvisosContext.jsx'
 import { useSesion } from '../context/SesionContext.jsx'
 import { NOMBRE_ROL } from '../services/roles.js'
+import Avatar from './Avatar.jsx'
 
-// Estructura común a todas las pantallas: barra superior y contenido.
-// Sin sesión la barra solo muestra la marca (login, registro, recuperar contraseña).
+// Estructura común a todas las pantallas: barra superior, contenido y notificaciones.
+// Con sesión, la navegación va en pestañas abajo en el celular y en la barra en PC.
+// Sin sesión (login, registro, recuperar contraseña) la barra solo muestra la marca.
 export default function Layout() {
   const { usuario, permisos, cerrarSesion } = useSesion()
   const navigate = useNavigate()
@@ -15,30 +19,49 @@ export default function Layout() {
   }
 
   return (
-    <>
+    <AvisosProvider>
       <header className="topbar">
         <div className="container topbar-inner">
-          <NavLink to="/" className="brand">Reserva</NavLink>
+          <NavLink to="/" className="brand">
+            <CalendarCheck size={24} className="icono" aria-hidden="true" />
+            Reserva
+          </NavLink>
           {usuario && (
             <>
-              <nav className="nav">
-                <NavLink to="/buscar">Buscar aulas</NavLink>
-                <NavLink to="/mis-reservas">Mis reservas</NavLink>
-                {permisos?.gestiona_usuarios && <NavLink to="/usuarios">Usuarios</NavLink>}
+              <nav className="nav" aria-label="Secciones">
+                <NavLink to="/buscar">
+                  <Search size={22} className="icono" aria-hidden="true" />
+                  Buscar aulas
+                </NavLink>
+                <NavLink to="/mis-reservas">
+                  <CalendarDays size={22} className="icono" aria-hidden="true" />
+                  Mis reservas
+                </NavLink>
+                {permisos?.gestiona_usuarios && (
+                  <NavLink to="/usuarios">
+                    <Users size={22} className="icono" aria-hidden="true" />
+                    Usuarios
+                  </NavLink>
+                )}
               </nav>
               <div className="usuario">
-                <span>
-                  {usuario.nombre} <span className="rol">· {NOMBRE_ROL[usuario.rol]}</span>
+                <span className="usuario-datos">
+                  {usuario.nombre}
+                  <span className="rol">{NOMBRE_ROL[usuario.rol]}</span>
                 </span>
-                <button type="button" className="btn-salir" onClick={salir}>Salir</button>
+                <Avatar nombre={usuario.nombre} />
+                <button type="button" className="btn-salir" onClick={salir} aria-label="Salir">
+                  <LogOut size={18} aria-hidden="true" />
+                  <span>Salir</span>
+                </button>
               </div>
             </>
           )}
         </div>
       </header>
-      <main className="container page">
+      <main className={`container page${usuario ? '' : ' page-sin-pestanas'}`}>
         <Outlet />
       </main>
-    </>
+    </AvisosProvider>
   )
 }

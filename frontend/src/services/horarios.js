@@ -84,3 +84,17 @@ export function erroresFranja({ fecha, hora_inicio, hora_fin }) {
   else if (hora_inicio && hora_fin <= hora_inicio) errores.hora_fin = 'Tiene que ser después de la hora de inicio.'
   return errores
 }
+
+// Fecha de dentro de `dias` días, en formato 'YYYY-MM-DD' (0 = hoy, 1 = mañana)
+export function fechaEnDias(dias) {
+  const fecha = new Date()
+  fecha.setDate(fecha.getDate() + dias)
+  return fechaISO(fecha)
+}
+
+// Título de un día en la agenda: 'Hoy', 'Mañana' o 'Mar 3/11'
+export function nombreDia(iso) {
+  if (iso === fechaEnDias(0)) return 'Hoy'
+  if (iso === fechaEnDias(1)) return 'Mañana'
+  return fechaTitulo(iso)
+}

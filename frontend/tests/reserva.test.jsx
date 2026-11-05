@@ -35,7 +35,7 @@ async function abrir(ruta = RUTA, sesion = DOCENTE) {
 
 async function completarDocente(user) {
   await user.type(screen.getByLabelText('Cátedra *'), 'Ingeniería de Software 2')
-  await user.selectOptions(screen.getByLabelText('Motivo *'), 'Parcial')
+  await user.click(screen.getByRole('radio', { name: 'Parcial' }))
 }
 
 const confirmar = (user) => user.click(screen.getByRole('button', { name: 'Confirmar reserva' }))

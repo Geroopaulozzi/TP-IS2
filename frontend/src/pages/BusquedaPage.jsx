@@ -1,19 +1,27 @@
+import { ChevronDown, ChevronUp, Loader2, Moon, Search, Sun, Sunset } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 import Campo from '../components/Campo.jsx'
+import Esqueleto from '../components/Esqueleto.jsx'
 import ResultadosBusqueda from '../components/ResultadosBusqueda.jsx'
 import { useSesion } from '../context/SesionContext.jsx'
 import { buscarEspacios, getEquipamiento, getSedes, getToken } from '../services/api.js'
-import { NOMBRE_TIPO } from '../services/espacios.js'
+import { NOMBRE_TIPO, iconoEquipo } from '../services/espacios.js'
 import {
+  ATAJOS_FECHA,
+  FRANJAS,
   busquedaInicial,
   faltanObligatorios,
   filtrosActivos,
   leerFiltros,
+  sinOpcionales,
   validarBusqueda,
 } from '../services/filtrosBusqueda.js'
-import { HORARIOS_FIN, HORARIOS_INICIO, fechaISO, horaCorta } from '../services/horarios.js'
+import { HORARIOS_FIN, HORARIOS_INICIO, fechaEnDias, fechaISO, horaCorta } from '../services/horarios.js'
+
+// Ícono de cada franja horaria de los atajos
+const ICONO_FRANJA = { 'Por la mañana': Sun, 'Por la tarde': Sunset, 'Por la noche': Moon }
 import { guardarUltimaBusqueda } from '../services/ultimaBusqueda.js'
 import { aParams } from '../services/urls.js'
 
@@ -80,12 +88,53 @@ export default function BusquedaPage() {
     setParams(aParams(filtros))
   }
 
+  function quitarFiltros() {
+    const sinFiltros = sinOpcionales(filtros)
+    setFiltros(sinFiltros)
+    setParams(aParams(sinFiltros))
+  }
+
   const activos = filtrosActivos(filtros)
 
   return (
     <>
       <h1>Buscar aulas</h1>
       <form className="card busqueda" onSubmit={enviar} noValidate>
+        {/* Atajos: fecha y franja con un toque */}
+        <div className="atajos" role="group" aria-label="Fecha rápida">
+          {ATAJOS_FECHA.map(({ nombre, dias }) => {
+            const fecha = fechaEnDias(dias)
+            return (
+              <button
+                key={nombre}
+                type="button"
+                className="chip"
+                aria-pressed={filtros.fecha === fecha}
+                onClick={() => setFiltros({ ...filtros, fecha })}
+              >
+                {nombre}
+              </button>
+            )
+          })}
+        </div>
+        <div className="atajos" role="group" aria-label="Franja rápida">
+          {FRANJAS.map(({ nombre, desde, hasta }) => {
+            const Icono = ICONO_FRANJA[nombre]
+            return (
+              <button
+                key={nombre}
+                type="button"
+                className="chip"
+                aria-pressed={filtros.hora_inicio === desde && filtros.hora_fin === hasta}
+                onClick={() => setFiltros({ ...filtros, hora_inicio: desde, hora_fin: hasta })}
+              >
+                <Icono size={16} aria-hidden="true" />
+                {nombre}
+              </button>
+            )
+          })}
+        </div>
+
         <div className="busqueda-obligatorios">
           <Campo id="fecha" label="Fecha *" error={errores.fecha}>
             <input
@@ -130,7 +179,8 @@ export default function BusquedaPage() {
           aria-expanded={verFiltros}
           onClick={() => setVerFiltros(!verFiltros)}
         >
-          Más filtros{activos > 0 && ` (${activos})`} {verFiltros ? '▴' : '▾'}
+          Más filtros{activos > 0 && ` (${activos})`}
+          {verFiltros ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
         </button>
 
         <div className={`busqueda-opcionales${verFiltros ? ' abierto' : ''}`}>
@@ -163,30 +213,38 @@ export default function BusquedaPage() {
             </Campo>
           )}
           {equipos.length > 0 && (
-            <fieldset className="field equipos">
+            <fieldset className="field equipos chips-elegir">
               <legend>Equipamiento</legend>
-              {equipos.map((e) => (
-                <label key={e.id} className="check">
-                  <input
-                    type="checkbox"
-                    value={String(e.id)}
-                    checked={filtros.equipamiento.includes(String(e.id))}
-                    onChange={cambiarEquipo}
-                  />
-                  {e.nombre}
-                </label>
-              ))}
+              {equipos.map((e) => {
+                const Icono = iconoEquipo(e.nombre)
+                return (
+                  <label key={e.id} className="chip">
+                    <input
+                      type="checkbox"
+                      value={String(e.id)}
+                      checked={filtros.equipamiento.includes(String(e.id))}
+                      onChange={cambiarEquipo}
+                    />
+                    <Icono size={16} aria-hidden="true" />
+                    {e.nombre}
+                  </label>
+                )
+              })}
             </fieldset>
           )}
         </div>
 
         <button type="submit" className="btn btn-block" disabled={buscando}>
+          {buscando ? <Loader2 size={18} className="girando" aria-hidden="true" /> : <Search size={18} aria-hidden="true" />}
           {buscando ? 'Buscando…' : 'Buscar'}
         </button>
       </form>
 
       {error && <p className="alert alert-error" role="alert">{error}</p>}
-      {resultado && <ResultadosBusqueda {...resultado} />}
+      {buscando && !resultado && <Esqueleto texto="Buscando espacios libres…" tarjetas={3} />}
+      {resultado && (
+        <ResultadosBusqueda {...resultado} onQuitarFiltros={filtrosActivos(resultado.busqueda) > 0 ? quitarFiltros : null} />
+      )}
     </>
   )
 }

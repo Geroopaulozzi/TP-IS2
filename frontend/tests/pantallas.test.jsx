@@ -63,7 +63,9 @@ describe('barra superior', () => {
     mostrar('/buscar', { token: DOCENTE.token })
 
     expect(await screen.findByText('Laura Gómez')).toBeInTheDocument()
-    expect(screen.getByText('· Docente')).toBeInTheDocument()
+    expect(screen.getByText('Docente')).toBeInTheDocument()
+    // Las iniciales en el círculo
+    expect(screen.getByText('LG')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Buscar aulas' })).toBeInTheDocument()
   })
 

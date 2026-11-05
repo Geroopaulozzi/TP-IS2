@@ -94,7 +94,12 @@ Con esta comparación estricta, una reserva de 8 a 10 y otra de 10 a 12 no se so
 
 - **React + Vite.** React es lo más usado para armar pantallas con componentes reutilizables y tiene mucha documentación. Vite levanta el proyecto en segundos y recarga al instante.
 - **JavaScript, no TypeScript.** Es más simple para un equipo con distintos niveles, y como se evalúa la demo y no el código, el tipado aporta poco.
-- **CSS común con variables, sin librerías.** No hay nada nuevo que aprender. Lo responsive (RNF3) se resuelve con estilos pensados primero para celular (*mobile first*) y `@media` para pantallas grandes.
+- **CSS común con variables, sin framework de diseño.** No hay nada nuevo que aprender. Lo responsive (RNF3) se resuelve con estilos pensados primero para celular (*mobile first*) y `@media` para pantallas grandes. Colores, escala de espacios, sombras y transiciones son variables en `styles.css`.
+- **Dos dependencias chicas para el aspecto (S4-09):** íconos con `lucide-react` y la fuente Inter con `@fontsource-variable/inter`. Las dos vienen con npm y **funcionan sin internet**, que importa para la demo. Un framework de diseño (Material UI, Tailwind) se descartó: cambiaba todo el CSS, había que aprenderlo y se perdía el control fino de lo responsive.
+- **Celular como una app:** en el celular la navegación son pestañas fijas abajo, con ícono, donde llega el pulgar. En la PC, la barra de arriba. Los resultados llevan el ícono y el color de su tipo de espacio, "Mis reservas" es una agenda agrupada por día, y la búsqueda tiene atajos de fecha ("Mañana") y de franja ("Por la tarde").
+- **Notificaciones flotantes** (`context/AvisosContext.jsx`) para los resultados de una acción (reserva cancelada, rol cambiado): aparecen abajo y se van solas a los 5 segundos. Los errores de un formulario siguen junto al formulario, porque ahí es donde hay que corregir.
+- **Esqueletos de carga y estados vacíos** en vez de "Cargando…" o una línea de texto: la app se siente más rápida y siempre ofrece qué hacer ("Quitar filtros", "Buscar aulas").
+- **Sin animaciones si el sistema lo pide** (`prefers-reduced-motion`), y los avisos y estados mantienen `role="status"` o `role="alert"` para los lectores de pantalla.
 - **React Router** para pasar de una pantalla a otra (login, búsqueda, reservas) sin recargar la página.
 - **Proxy de Vite en lugar de CORS.** El frontend llama a `/api/...` y Vite lo reenvía al backend en el 8010. Para el navegador es todo el mismo sitio, así que el backend no necesita configurar CORS.
 - **Un solo cliente de API** (`src/services/api.js`). Así el manejo de errores y el token de la sesión se resuelven en un solo lugar.

@@ -61,7 +61,7 @@ describe('modificar una reserva (HU-11)', () => {
     expect(screen.getByLabelText('Desde *')).toHaveValue('10:00')
     expect(screen.getByLabelText('Hasta *')).toHaveValue('12:00')
     expect(screen.getByLabelText('Cátedra *')).toHaveValue('Ingeniería de Software 2')
-    expect(screen.getByLabelText('Motivo *')).toHaveValue('Parcial')
+    expect(screen.getByRole('radio', { name: 'Parcial' })).toBeChecked()
   })
 
   it('guarda el horario y el motivo nuevos y muestra el resumen', async () => {
@@ -70,7 +70,7 @@ describe('modificar una reserva (HU-11)', () => {
 
     await user.selectOptions(screen.getByLabelText('Desde *'), '10:30')
     await user.selectOptions(screen.getByLabelText('Hasta *'), '12:30')
-    await user.selectOptions(screen.getByLabelText('Motivo *'), 'Recuperatorio')
+    await user.click(screen.getByRole('radio', { name: 'Recuperatorio' }))
     await guardar(user)
 
     expect(await screen.findByText('Reserva modificada ✓')).toBeInTheDocument()
