@@ -6,24 +6,14 @@ import pytest
 from sqlalchemy import select
 
 from app.models import Equipamiento, Espacio, EstadoReserva, Reserva, Sede, TipoEspacio, Usuario
-from app.services import disponibilidad
 from app.services.disponibilidad import ahora as ahora_real  # el fixture hora_fija la reemplaza
 from app.services.disponibilidad import error_en_franja, se_solapan
-from tests.conftest import auth, login
+from tests.conftest import auth, id_de, login
 
-# Todos los tests corren "el lunes 2/11/2026 a las 9:00" y buscan el martes 3/11
-AHORA = datetime(2026, 11, 2, 9, 0)
+pytestmark = pytest.mark.usefixtures("hora_fija")
+
+# Todos los tests corren "el lunes 2/11/2026 a las 9:00" (AHORA) y buscan el martes 3/11
 MARTES = date(2026, 11, 3)
-
-
-@pytest.fixture(autouse=True)
-def hora_fija(monkeypatch):
-    monkeypatch.setattr(disponibilidad, "ahora", lambda: AHORA)
-
-
-@pytest.fixture
-def token(client):
-    return login(client, "docente")["token"]
 
 
 def buscar(client, token, fecha=MARTES, desde="10:00", hasta="12:00", **filtros):
@@ -49,10 +39,6 @@ def reservar(db, nombre_espacio, desde, hasta, fecha=MARTES, estado=EstadoReserv
         )
     )
     db.commit()
-
-
-def id_de(db, modelo, nombre):
-    return db.scalars(select(modelo).where(modelo.nombre == nombre)).one().id
 
 
 def test_ahora_es_la_hora_actual():

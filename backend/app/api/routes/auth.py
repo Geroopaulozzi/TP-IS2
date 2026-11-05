@@ -6,7 +6,6 @@ from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_sesion_actual, get_usuario_actual
-from app.core.config import FRONTEND_URL
 from app.core.seguridad import (
     errores_password,
     generar_token,
@@ -27,7 +26,7 @@ from app.schemas.auth import (
     TokenIn,
     UsuarioOut,
 )
-from app.services import mail, permisos, tokens_mail
+from app.services import cuentas, permisos, tokens_mail
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -43,18 +42,13 @@ PATRON_USERNAME = re.compile(r"^[A-Za-z0-9._-]{3,50}$")
 
 MENSAJE_REENVIO = "Si hay una cuenta sin verificar con ese mail, te mandamos el link de nuevo."
 MENSAJE_RECUPERAR = "Si hay una cuenta con ese mail, te mandamos un link para elegir una contraseña nueva."
+LINK_INVALIDO = "El link no es válido o ya venció. Pedí uno nuevo desde la pantalla de login."
 
 
 def armar_sesion(usuario: Usuario) -> dict:
     return {
         "usuario": UsuarioOut.model_validate(usuario),
-        "permisos": PermisosOut(
-            tipos_reservables=sorted(permisos.TIPOS_RESERVABLES[usuario.rol]),
-            reservas_periodicas=permisos.puede_reservar_periodicas(usuario.rol),
-            ve_todas_las_reservas=permisos.ve_todas_las_reservas(usuario.rol),
-            requiere_catedra=permisos.requiere_catedra(usuario.rol),
-            gestiona_usuarios=permisos.gestiona_usuarios(usuario.rol),
-        ),
+        "permisos": PermisosOut(**permisos.resumen(usuario.rol)),
     }
 
 
@@ -65,18 +59,6 @@ def validar_password_nueva(password: str) -> None:
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="La contraseña tiene que tener " + ", ".join(errores) + ".",
         )
-
-
-def enviar_mail_verificacion(db: Session, usuario: Usuario) -> None:
-    token = tokens_mail.crear(db, usuario, TipoTokenMail.VERIFICACION)
-    mail.enviar(
-        usuario.email,
-        "Verificá tu cuenta de Proyecto Reserva",
-        f"Hola {usuario.nombre}:\n\n"
-        f"Para activar tu cuenta entrá a este link (vence en 24 horas):\n"
-        f"{FRONTEND_URL}/verificar-mail?token={token}\n\n"
-        "Si no creaste una cuenta, ignorá este mail.",
-    )
 
 
 @router.post("/login", response_model=LoginOut)
@@ -136,7 +118,7 @@ def registro(datos: RegistroIn, db: Session = Depends(get_db)):
     validar_password_nueva(datos.password)
     if db.scalars(select(Usuario).where(Usuario.username == username)).first():
         raise HTTPException(status.HTTP_409_CONFLICT, "Ya hay una cuenta con ese usuario.")
-    if db.scalars(select(Usuario).where(Usuario.email == email)).first():
+    if cuentas.usuario_por_email(db, email):
         raise HTTPException(status.HTTP_409_CONFLICT, "Ya hay una cuenta con ese mail.")
 
     # Las cuentas nuevas son de alumno; el admin asigna los otros roles (HU-15)
@@ -148,7 +130,7 @@ def registro(datos: RegistroIn, db: Session = Depends(get_db)):
         rol=Rol.ALUMNO,
     )
     db.add(usuario)
-    enviar_mail_verificacion(db, usuario)
+    cuentas.mandar_verificacion(db, usuario)
     db.commit()
     return {"mensaje": f"Te mandamos un mail a {email} para verificar la cuenta."}
 
@@ -157,10 +139,7 @@ def registro(datos: RegistroIn, db: Session = Depends(get_db)):
 def verificar_mail(datos: TokenIn, db: Session = Depends(get_db)):
     usuario = tokens_mail.usar(db, datos.token, TipoTokenMail.VERIFICACION)
     if usuario is None:
-        raise HTTPException(
-            status.HTTP_400_BAD_REQUEST,
-            "El link no es válido o ya venció. Pedí uno nuevo desde la pantalla de login.",
-        )
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, LINK_INVALIDO)
     usuario.email_verificado = True
     db.commit()
     return {"mensaje": "Listo, tu mail está verificado. Ya podés iniciar sesión."}
@@ -168,28 +147,20 @@ def verificar_mail(datos: TokenIn, db: Session = Depends(get_db)):
 
 @router.post("/reenviar-verificacion", response_model=MensajeOut, status_code=status.HTTP_202_ACCEPTED)
 def reenviar_verificacion(datos: EmailIn, db: Session = Depends(get_db)):
-    usuario = db.scalars(select(Usuario).where(Usuario.email == datos.email.strip().lower())).first()
+    usuario = cuentas.usuario_por_email(db, datos.email)
     # Mismo mensaje haya o no cuenta, para no revelar qué mails están registrados
     if usuario and not usuario.email_verificado:
-        enviar_mail_verificacion(db, usuario)
+        cuentas.mandar_verificacion(db, usuario)
         db.commit()
     return {"mensaje": MENSAJE_REENVIO}
 
 
 @router.post("/recuperar-password", response_model=MensajeOut, status_code=status.HTTP_202_ACCEPTED)
 def recuperar_password(datos: EmailIn, db: Session = Depends(get_db)):
-    usuario = db.scalars(select(Usuario).where(Usuario.email == datos.email.strip().lower())).first()
+    usuario = cuentas.usuario_por_email(db, datos.email)
     # Mismo mensaje haya o no cuenta, para no revelar qué mails están registrados (HU-16)
     if usuario:
-        token = tokens_mail.crear(db, usuario, TipoTokenMail.RESTABLECER)
-        mail.enviar(
-            usuario.email,
-            "Elegí una contraseña nueva para Proyecto Reserva",
-            f"Hola {usuario.nombre}:\n\n"
-            f"Para elegir una contraseña nueva entrá a este link (vence en 1 hora):\n"
-            f"{FRONTEND_URL}/restablecer-password?token={token}\n\n"
-            "Si no lo pediste, ignorá este mail: tu contraseña sigue siendo la misma.",
-        )
+        cuentas.mandar_restablecer(db, usuario)
         db.commit()
     return {"mensaje": MENSAJE_RECUPERAR}
 
@@ -200,10 +171,7 @@ def restablecer_password(datos: RestablecerIn, db: Session = Depends(get_db)):
     validar_password_nueva(datos.password)
     usuario = tokens_mail.usar(db, datos.token, TipoTokenMail.RESTABLECER)
     if usuario is None:
-        raise HTTPException(
-            status.HTTP_400_BAD_REQUEST,
-            "El link no es válido o ya venció. Pedí uno nuevo desde la pantalla de login.",
-        )
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, LINK_INVALIDO)
     usuario.password_hash = hashear_password(datos.password)
     # Abrir el link prueba que el mail es suyo
     usuario.email_verificado = True

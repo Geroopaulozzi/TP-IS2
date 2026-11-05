@@ -10,6 +10,17 @@ TIPOS_RESERVABLES: dict[Rol, frozenset[TipoEspacio]] = {
 }
 
 
+def resumen(rol: Rol) -> dict:
+    """Todos los permisos de un rol, para mandárselos al frontend (PermisosOut)."""
+    return {
+        "tipos_reservables": sorted(TIPOS_RESERVABLES[rol]),
+        "reservas_periodicas": puede_reservar_periodicas(rol),
+        "ve_todas_las_reservas": ve_todas_las_reservas(rol),
+        "requiere_catedra": requiere_catedra(rol),
+        "gestiona_usuarios": gestiona_usuarios(rol),
+    }
+
+
 def puede_reservar(rol: Rol, tipo: TipoEspacio) -> bool:
     return tipo in TIPOS_RESERVABLES[rol]
 

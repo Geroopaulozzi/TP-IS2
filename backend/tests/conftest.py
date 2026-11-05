@@ -1,15 +1,17 @@
 import re
+from datetime import datetime
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
 from app.db.database import Base, get_db
 from app.db.seed import cargar_datos
 from app.main import app
-from app.services import mail
+from app.models import Usuario
+from app.services import disponibilidad, mail
 
 
 @pytest.fixture
@@ -58,3 +60,49 @@ def login(client: TestClient, username: str, password: str | None = None) -> dic
 
 def auth(token: str) -> dict:
     return {"Authorization": f"Bearer {token}"}
+
+
+# --- Hora fija: los tests que dependen del día corren "el lunes 2/11/2026 a las 9:00" ---
+
+AHORA = datetime(2026, 11, 2, 9, 0)
+
+
+@pytest.fixture
+def hora_fija(monkeypatch):
+    """Uso: `pytestmark = pytest.mark.usefixtures("hora_fija")` al principio del archivo."""
+    monkeypatch.setattr(disponibilidad, "ahora", lambda: AHORA)
+
+
+# --- Una sesión iniciada por rol (el token) ---
+
+
+@pytest.fixture
+def docente(client):
+    return login(client, "docente")["token"]
+
+
+@pytest.fixture
+def alumno(client):
+    return login(client, "alumno")["token"]
+
+
+@pytest.fixture
+def centro(client):
+    return login(client, "centro")["token"]
+
+
+@pytest.fixture
+def admin(client):
+    return login(client, "admin")["token"]
+
+
+@pytest.fixture
+def token(docente):
+    """Para los tests a los que les da igual el rol: un docente."""
+    return docente
+
+
+def id_de(db, modelo, valor):
+    """Id de un registro del seed, por nombre (o por username, si es un usuario)."""
+    campo = modelo.username if modelo is Usuario else modelo.nombre
+    return db.scalars(select(modelo.id).where(campo == valor)).one()

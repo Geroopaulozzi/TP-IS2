@@ -1,14 +1,9 @@
 """Gestión de usuarios del admin: asignar el rol a las cuentas nuevas (HU-15)."""
 
 import pytest
-from sqlalchemy import select
 
-from app.models import Rol, Usuario
-from tests.conftest import auth, login
-
-
-def id_de(db, username):
-    return db.scalars(select(Usuario).where(Usuario.username == username)).one().id
+from app.models import Usuario
+from tests.conftest import auth, id_de, login
 
 
 def test_admin_lista_los_usuarios(client):
@@ -25,7 +20,7 @@ def test_admin_cambia_el_rol_de_un_usuario(client, db):
     token = login(client, "admin")["token"]
 
     response = client.patch(
-        f"/usuarios/{id_de(db, 'alumno')}/rol", json={"rol": "docente"}, headers=auth(token)
+        f"/usuarios/{id_de(db, Usuario, 'alumno')}/rol", json={"rol": "docente"}, headers=auth(token)
     )
 
     assert response.status_code == 200
@@ -40,7 +35,7 @@ def test_admin_no_puede_cambiar_su_propio_rol(client, db):
     token = login(client, "admin")["token"]
 
     response = client.patch(
-        f"/usuarios/{id_de(db, 'admin')}/rol", json={"rol": "alumno"}, headers=auth(token)
+        f"/usuarios/{id_de(db, Usuario, 'admin')}/rol", json={"rol": "alumno"}, headers=auth(token)
     )
 
     assert response.status_code == 400
@@ -56,7 +51,7 @@ def test_rol_invalido_da_422(client, db):
     token = login(client, "admin")["token"]
 
     response = client.patch(
-        f"/usuarios/{id_de(db, 'alumno')}/rol", json={"rol": "rector"}, headers=auth(token)
+        f"/usuarios/{id_de(db, Usuario, 'alumno')}/rol", json={"rol": "rector"}, headers=auth(token)
     )
 
     assert response.status_code == 422
@@ -68,7 +63,7 @@ def test_solo_el_admin_gestiona_usuarios(client, db, username):
 
     assert client.get("/usuarios", headers=auth(token)).status_code == 403
     response = client.patch(
-        f"/usuarios/{id_de(db, username)}/rol", json={"rol": "admin"}, headers=auth(token)
+        f"/usuarios/{id_de(db, Usuario, username)}/rol", json={"rol": "admin"}, headers=auth(token)
     )
     assert response.status_code == 403
 

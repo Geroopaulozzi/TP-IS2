@@ -2,11 +2,12 @@ from datetime import date, time
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session
 
+from app.api.cargas import espacio_o_404
 from app.api.deps import get_usuario_actual
 from app.db.database import get_db
-from app.models import Equipamiento, Espacio, Sede, TipoEspacio, Usuario
+from app.models import Equipamiento, Sede, TipoEspacio, Usuario
 from app.schemas.espacio import EquipamientoOut, EspacioOut, SedeOut
 from app.services import disponibilidad
 from app.services.permisos import TIPOS_RESERVABLES
@@ -73,11 +74,4 @@ def obtener_espacio(
     _: Usuario = Depends(get_usuario_actual),
 ):
     """Datos del espacio elegido, para la pantalla de nueva reserva (S3-05)."""
-    espacio = db.scalars(
-        select(Espacio)
-        .where(Espacio.id == espacio_id)
-        .options(selectinload(Espacio.sede), selectinload(Espacio.equipamiento))
-    ).one_or_none()
-    if espacio is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "El espacio no existe.")
-    return espacio
+    return espacio_o_404(db, espacio_id)

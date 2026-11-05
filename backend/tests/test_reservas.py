@@ -1,46 +1,22 @@
 """HU-06 · Solicitar una reserva y HU-07 · Bloquear reservas solapadas."""
 
-from datetime import date, datetime, time
+from datetime import date, time
 
 import pytest
 from sqlalchemy import select
 
 from app.models import Espacio, EstadoReserva, Reserva, Usuario
-from app.services import disponibilidad
-from tests.conftest import auth, login
+from tests.conftest import AHORA, auth, id_de
 
-AHORA = datetime(2026, 11, 2, 9, 0)
+pytestmark = pytest.mark.usefixtures("hora_fija")
+
 HOY = AHORA.date()
 MANANA = date(2026, 11, 3)
 
 
-@pytest.fixture(autouse=True)
-def hora_fija(monkeypatch):
-    monkeypatch.setattr(disponibilidad, "ahora", lambda: AHORA)
-
-
-@pytest.fixture
-def docente(client):
-    return login(client, "docente")["token"]
-
-
-@pytest.fixture
-def alumno(client):
-    return login(client, "alumno")["token"]
-
-
-@pytest.fixture
-def admin(client):
-    return login(client, "admin")["token"]
-
-
-def id_de(db, nombre):
-    return db.scalars(select(Espacio).where(Espacio.nombre == nombre)).one().id
-
-
 def datos(db, espacio="Aula 101", **cambios):
     cuerpo = {
-        "espacio_id": id_de(db, espacio),
+        "espacio_id": id_de(db, Espacio, espacio),
         "fecha": MANANA.isoformat(),
         "hora_inicio": "10:00",
         "hora_fin": "12:00",
@@ -196,7 +172,7 @@ def test_espacio_inexistente(client, db, docente):
 
 
 def test_devuelve_el_espacio_elegido(client, db, docente):
-    response = client.get(f"/espacios/{id_de(db, 'Aula 101')}", headers=auth(docente))
+    response = client.get(f"/espacios/{id_de(db, Espacio, 'Aula 101')}", headers=auth(docente))
 
     assert response.status_code == 200, response.text
     assert response.json()["nombre"] == "Aula 101"
@@ -349,11 +325,6 @@ def test_no_se_puede_reservar_en_una_fecha_pasada(client, db, docente):
 
 
 # --- HU-08 · Alumnos y centro de estudiantes ---
-
-
-@pytest.fixture
-def centro(client):
-    return login(client, "centro")["token"]
 
 
 def test_centro_reserva_un_espacio_de_lectura(client, db, centro):

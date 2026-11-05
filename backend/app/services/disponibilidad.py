@@ -4,9 +4,10 @@ from datetime import date, datetime, time
 from threading import Lock
 
 from sqlalchemy import and_, exists, func, select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session
 
 from app.models import Espacio, EstadoReserva, Reserva, TipoEspacio, espacio_equipamiento
+from app.services.consultas import CON_SEDE_Y_EQUIPAMIENTO
 
 # Revisar si hay choque y guardar la reserva tiene que pasar de a un pedido por vez: si no,
 # dos pedidos simultáneos para el mismo horario pasan los dos el control y se crean los dos.
@@ -97,7 +98,7 @@ def espacios_libres(
     consulta = (
         select(Espacio)
         .where(Espacio.tipo.in_(tipos), ~reserva_que_solapa(fecha, inicio, fin))
-        .options(selectinload(Espacio.sede), selectinload(Espacio.equipamiento))
+        .options(*CON_SEDE_Y_EQUIPAMIENTO)
         # Primero los más chicos que alcanzan: así no se ocupa un aula grande sin necesidad
         .order_by(Espacio.capacidad, Espacio.nombre)
     )

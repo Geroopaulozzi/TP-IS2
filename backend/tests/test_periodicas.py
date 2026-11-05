@@ -7,30 +7,17 @@ from sqlalchemy import select
 
 from app.models import Espacio, EstadoReserva, Reserva, Usuario
 from app.services import disponibilidad
-from tests.conftest import auth, login
+from tests.conftest import auth, id_de, login
 
-# "Hoy" es el lunes 2/11/2026 a las 9:00; la serie arranca el martes 3/11
-AHORA = datetime(2026, 11, 2, 9, 0)
+pytestmark = pytest.mark.usefixtures("hora_fija")
+
+# "Hoy" (AHORA) es el lunes 2/11/2026 a las 9:00; la serie arranca el martes 3/11
 MARTES = date(2026, 11, 3)
-
-
-@pytest.fixture(autouse=True)
-def hora_fija(monkeypatch):
-    monkeypatch.setattr(disponibilidad, "ahora", lambda: AHORA)
-
-
-@pytest.fixture
-def docente(client):
-    return login(client, "docente")["token"]
-
-
-def id_de(db, nombre):
-    return db.scalars(select(Espacio).where(Espacio.nombre == nombre)).one().id
 
 
 def serie(client, token, db, espacio="Aula 101", **cambios):
     cuerpo = {
-        "espacio_id": id_de(db, espacio),
+        "espacio_id": id_de(db, Espacio, espacio),
         "fecha": MARTES.isoformat(),
         "hasta": "2026-11-24",  # 4 martes: 3, 10, 17 y 24
         "hora_inicio": "10:00",
@@ -142,7 +129,7 @@ def test_datos_invalidos(client, db, docente, cambios, error):
 
 
 def test_falta_la_fecha_de_fin(client, db, docente):
-    cuerpo = {"espacio_id": id_de(db, "Aula 101"), "fecha": MARTES.isoformat(), "hora_inicio": "10:00",
+    cuerpo = {"espacio_id": id_de(db, Espacio, "Aula 101"), "fecha": MARTES.isoformat(), "hora_inicio": "10:00",
               "hora_fin": "12:00", "motivo": "Parcial", "catedra": "IS2"}
 
     response = client.post("/reservas/periodicas", json=cuerpo, headers=auth(docente))
@@ -220,7 +207,7 @@ def test_serie_inexistente_o_ya_cancelada(client, db, docente):
 
 
 def test_las_reservas_sueltas_no_tienen_serie(client, db, docente):
-    cuerpo = {"espacio_id": id_de(db, "Aula 102"), "fecha": MARTES.isoformat(), "hora_inicio": "10:00",
+    cuerpo = {"espacio_id": id_de(db, Espacio, "Aula 102"), "fecha": MARTES.isoformat(), "hora_inicio": "10:00",
               "hora_fin": "12:00", "motivo": "Parcial", "catedra": "IS2"}
 
     assert client.post("/reservas", json=cuerpo, headers=auth(docente)).json()["serie_id"] is None

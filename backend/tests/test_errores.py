@@ -3,14 +3,9 @@
 import pytest
 
 from app.core.errores import mensaje
-from tests.conftest import auth, login
+from tests.conftest import auth
 
 BUSQUEDA = {"fecha": "2026-12-01", "hora_inicio": "10:00", "hora_fin": "12:00"}
-
-
-@pytest.fixture
-def token(client):
-    return login(client, "docente")["token"]
 
 
 @pytest.mark.parametrize(
