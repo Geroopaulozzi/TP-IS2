@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 
 import Campo from '../components/Campo.jsx'
 import { useSesion } from '../context/SesionContext.jsx'
+import { HTTP } from '../services/api.js'
 
 export default function LoginPage() {
   const { iniciarSesion } = useSesion()
@@ -23,7 +24,7 @@ export default function LoginPage() {
     } catch (e) {
       setError(e.message)
       // 403 en el login = el mail no está verificado (HU-15)
-      setSinVerificar(e.status === 403)
+      setSinVerificar(e.status === HTTP.PROHIBIDO)
       setEnviando(false)
     }
   }

@@ -3,6 +3,7 @@ from datetime import date, time
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator
 
 from app.models.enums import EstadoReserva
+from app.models.reserva import LARGO_CATEDRA, LARGO_MOTIVO
 from app.schemas.auth import UsuarioOut
 from app.schemas.espacio import EspacioOut
 from app.services import permisos
@@ -14,8 +15,8 @@ class CambioReservaIn(BaseModel):
     fecha: date
     hora_inicio: time
     hora_fin: time
-    motivo: str = Field(max_length=200)
-    catedra: str | None = Field(default=None, max_length=100)
+    motivo: str = Field(max_length=LARGO_MOTIVO)
+    catedra: str | None = Field(default=None, max_length=LARGO_CATEDRA)
 
     @field_validator("motivo")
     @classmethod

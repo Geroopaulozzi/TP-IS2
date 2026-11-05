@@ -6,6 +6,10 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.database import Base
 from app.models.enums import EstadoReserva
 
+# Largos máximos (los usan también los schemas, para validar antes de guardar)
+LARGO_MOTIVO = 200
+LARGO_CATEDRA = 100
+
 
 class Reserva(Base):
     __tablename__ = "reservas"
@@ -21,9 +25,9 @@ class Reserva(Base):
     fecha: Mapped[date]
     hora_inicio: Mapped[time]
     hora_fin: Mapped[time]
-    motivo: Mapped[str] = mapped_column(String(200))
+    motivo: Mapped[str] = mapped_column(String(LARGO_MOTIVO))
     # Solo para reservas de docentes (RF2)
-    catedra: Mapped[str | None] = mapped_column(String(100))
+    catedra: Mapped[str | None] = mapped_column(String(LARGO_CATEDRA))
     # Cancelar no borra la reserva: queda el historial y deja de contar para solapamientos
     estado: Mapped[EstadoReserva] = mapped_column(
         Enum(EstadoReserva), default=EstadoReserva.CONFIRMADA

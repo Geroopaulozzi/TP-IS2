@@ -31,8 +31,10 @@ def verificar_password(password: str, password_hash: str) -> bool:
 
 
 # Reglas para las contraseñas nuevas (registro y restablecer), con el mensaje de cada una
+LARGO_MINIMO_PASSWORD = 8
+
 REGLAS_PASSWORD = [
-    (lambda p: len(p) >= 8, "al menos 8 caracteres"),
+    (lambda p: len(p) >= LARGO_MINIMO_PASSWORD, f"al menos {LARGO_MINIMO_PASSWORD} caracteres"),
     (lambda p: any(c.isupper() for c in p), "una mayúscula"),
     (lambda p: any(c.islower() for c in p), "una minúscula"),
     (lambda p: any(c.isdigit() for c in p), "un número"),

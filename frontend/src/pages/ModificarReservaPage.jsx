@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 
 import FormularioReserva, { validarReserva } from '../components/FormularioReserva.jsx'
 import ResumenReserva from '../components/ResumenReserva.jsx'
-import { getReserva, modificarReserva } from '../services/api.js'
+import { HTTP, getReserva, modificarReserva } from '../services/api.js'
 import { fechaTitulo, hhmm } from '../services/horarios.js'
 
 // Cambiar la fecha, el horario o el motivo de una reserva futura (HU-11).
@@ -60,7 +60,7 @@ export default function ModificarReservaPage() {
     } catch (e) {
       // Si choca con otra reserva, la original queda como estaba (lo garantiza el backend)
       setError(e.message)
-      if (e.status === 409) setConflicto(true)
+      if (e.status === HTTP.CONFLICTO) setConflicto(true)
     } finally {
       setEnviando(false)
     }

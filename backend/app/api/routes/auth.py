@@ -14,6 +14,7 @@ from app.core.seguridad import (
 )
 from app.db.database import get_db
 from app.models import Rol, Sesion, TipoTokenMail, Usuario
+from app.models.usuario import LARGO_MAX_USERNAME, LARGO_MIN_USERNAME
 from app.schemas.auth import (
     EmailIn,
     LoginIn,
@@ -38,7 +39,7 @@ HASH_FALSO = hashear_password("no-es-una-password")
 
 PATRON_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 # Sin @, así no se confunde con un mail al iniciar sesión
-PATRON_USERNAME = re.compile(r"^[A-Za-z0-9._-]{3,50}$")
+PATRON_USERNAME = re.compile(rf"^[A-Za-z0-9._-]{{{LARGO_MIN_USERNAME},{LARGO_MAX_USERNAME}}}$")
 
 MENSAJE_REENVIO = "Si hay una cuenta sin verificar con ese mail, te mandamos el link de nuevo."
 MENSAJE_RECUPERAR = "Si hay una cuenta con ese mail, te mandamos un link para elegir una contraseña nueva."
@@ -111,7 +112,8 @@ def registro(datos: RegistroIn, db: Session = Depends(get_db)):
     if not PATRON_USERNAME.match(username):
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_ENTITY,
-            "El usuario tiene que tener entre 3 y 50 caracteres: letras, números, punto, guion o guion bajo.",
+            f"El usuario tiene que tener entre {LARGO_MIN_USERNAME} y {LARGO_MAX_USERNAME} caracteres: "
+            "letras, números, punto, guion o guion bajo.",
         )
     if not PATRON_EMAIL.match(email):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "El mail no es válido.")

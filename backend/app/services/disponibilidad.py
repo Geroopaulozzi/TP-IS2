@@ -14,9 +14,16 @@ from app.services.consultas import CON_SEDE_Y_EQUIPAMIENTO
 # Alcanza con un candado porque el backend corre en un solo proceso (uvicorn sin --workers).
 GUARDAR_RESERVAS = Lock()
 
-# Horario de reservas (regla general del backlog): de 8 a 23, en bloques de 30 minutos
+# Horario de reservas (regla general del backlog): de 8 a 23, en bloques de 30 minutos.
+# El frontend tiene las mismas en src/services/horarios.js.
 HORA_APERTURA = time(8, 0)
 HORA_CIERRE = time(23, 0)
+MINUTOS_BLOQUE = 30
+
+
+def hora_corta(hora: time) -> str:
+    """time(8, 0) -> '8:00', como se muestra en los mensajes."""
+    return f"{hora.hour}:{hora:%M}"
 
 
 def ahora() -> datetime:
@@ -27,10 +34,13 @@ def ahora() -> datetime:
 def error_en_franja(fecha: date, inicio: time, fin: time) -> str | None:
     """Devuelve por qué la franja no es válida, o None si está bien."""
     for hora in (inicio, fin):
-        if hora.minute not in (0, 30) or hora.second or hora.microsecond:
-            return "Los horarios van en bloques de 30 minutos (por ejemplo 10:00 o 10:30)."
+        if hora.minute % MINUTOS_BLOQUE or hora.second or hora.microsecond:
+            return (
+                f"Los horarios van en bloques de {MINUTOS_BLOQUE} minutos "
+                f"(por ejemplo 10:00 o 10:{MINUTOS_BLOQUE:02d})."
+            )
     if inicio < HORA_APERTURA or fin > HORA_CIERRE:
-        return "Se puede reservar entre las 8:00 y las 23:00."
+        return f"Se puede reservar entre las {hora_corta(HORA_APERTURA)} y las {hora_corta(HORA_CIERRE)}."
     if fin <= inicio:
         return "La hora de fin tiene que ser posterior a la de inicio."
     if datetime.combine(fecha, inicio) <= ahora():

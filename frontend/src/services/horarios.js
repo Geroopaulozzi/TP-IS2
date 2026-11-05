@@ -1,13 +1,20 @@
 // Fechas y horarios de las reservas: de 8:00 a 23:00 en bloques de 30 minutos (reglas del backlog).
+// Son las mismas que HORA_APERTURA, HORA_CIERRE y MINUTOS_BLOQUE de backend/app/services/disponibilidad.py.
+export const HORA_APERTURA = 8
+export const HORA_CIERRE = 23
+export const MINUTOS_BLOQUE = 30
+
+const MINUTOS_POR_HORA = 60
 
 function dosDigitos(n) {
   return String(n).padStart(2, '0')
 }
 
 // ['08:00', '08:30', ..., '23:00']
-export const HORARIOS = Array.from({ length: 31 }, (_, i) => {
-  const minutos = 8 * 60 + i * 30
-  return `${dosDigitos(Math.floor(minutos / 60))}:${dosDigitos(minutos % 60)}`
+const CANTIDAD_HORARIOS = ((HORA_CIERRE - HORA_APERTURA) * MINUTOS_POR_HORA) / MINUTOS_BLOQUE + 1
+export const HORARIOS = Array.from({ length: CANTIDAD_HORARIOS }, (_, i) => {
+  const minutos = HORA_APERTURA * MINUTOS_POR_HORA + i * MINUTOS_BLOQUE
+  return `${dosDigitos(Math.floor(minutos / MINUTOS_POR_HORA))}:${dosDigitos(minutos % MINUTOS_POR_HORA)}`
 })
 
 // Para "desde" no tiene sentido 23:00, y para "hasta" no tiene sentido 8:00

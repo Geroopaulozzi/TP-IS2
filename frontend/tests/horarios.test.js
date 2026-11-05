@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  HORA_APERTURA,
+  HORA_CIERRE,
   HORARIOS,
+  MINUTOS_BLOQUE,
   HORARIOS_FIN,
   HORARIOS_INICIO,
   fechaCorta,
@@ -16,6 +19,12 @@ describe('horarios', () => {
     expect(HORARIOS[1]).toBe('08:30')
     expect(HORARIOS.at(-1)).toBe('23:00')
     expect(HORARIOS).toHaveLength(31)
+  })
+
+  it('salen de las constantes de apertura, cierre y bloque', () => {
+    expect(HORARIOS[0]).toBe(`${String(HORA_APERTURA).padStart(2, '0')}:00`)
+    expect(HORARIOS.at(-1)).toBe(`${HORA_CIERRE}:00`)
+    expect(HORARIOS[1]).toBe(`${String(HORA_APERTURA).padStart(2, '0')}:${MINUTOS_BLOQUE}`)
   })
 
   it('"desde" no ofrece 23:00 y "hasta" no ofrece 8:00', () => {

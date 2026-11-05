@@ -6,6 +6,15 @@ import { aParams } from './urls.js'
 const BASE_URL = '/api'
 const CLAVE_TOKEN = 'reserva.token'
 
+// Códigos de respuesta del backend que la app trata de forma especial
+export const HTTP = {
+  SIN_CONEXION: 0, // no es de HTTP: lo usa ApiError cuando el backend no responde
+  SIN_CONTENIDO: 204,
+  NO_AUTENTICADO: 401,
+  PROHIBIDO: 403,
+  CONFLICTO: 409,
+}
+
 export class ApiError extends Error {
   constructor(status, detail) {
     super(typeof detail === 'string' ? detail : `Error ${status}`)
@@ -62,12 +71,12 @@ export async function apiFetch(path, { method = 'GET', body, headers = {} } = {}
       body: body !== undefined ? JSON.stringify(body) : undefined,
     })
   } catch {
-    throw new ApiError(0, 'No se pudo conectar con el servidor')
+    throw new ApiError(HTTP.SIN_CONEXION, 'No se pudo conectar con el servidor')
   }
 
-  const data = response.status === 204 ? null : await response.json().catch(() => null)
+  const data = response.status === HTTP.SIN_CONTENIDO ? null : await response.json().catch(() => null)
   if (!response.ok) {
-    if (response.status === 401 && token) {
+    if (response.status === HTTP.NO_AUTENTICADO && token) {
       borrarToken()
       alPerderSesion()
     }

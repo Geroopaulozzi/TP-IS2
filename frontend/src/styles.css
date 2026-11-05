@@ -364,7 +364,8 @@ a { color: var(--color-primario); }
 .ok { color: var(--color-ok); font-weight: 600; }
 .error { color: var(--color-error); font-weight: 600; }
 
-/* Pantallas más grandes */
+/* Pantallas más grandes. El corte de 768 px (PC) se repite en los @media de este archivo:
+   el CSS no deja usar variables dentro de un @media, así que si cambia, cambiarlo en todos. */
 
 @media (max-width: 767px) {
   /* En el celular la navegación pasa a pestañas debajo de la barra (como el wireframe) */

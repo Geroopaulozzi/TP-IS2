@@ -12,8 +12,23 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Equipamiento, Espacio, EstadoReserva, Reserva, Sede, TipoEspacio, Usuario
+from app.services.disponibilidad import HORA_APERTURA, HORA_CIERRE, MINUTOS_BLOQUE
 
 MOTIVOS = ["Clase especial", "Parcial", "Recuperatorio", "Otro"]
+CAPACIDADES = [6, 10, 20, 30, 40, 60, 80, 120]
+
+# Los horarios se generan en bloques de MINUTOS_BLOQUE contados desde las 0:00
+# (con bloques de 30 minutos, el 16 es las 8:00 y el 46 las 23:00)
+BLOQUES_POR_HORA = 60 // MINUTOS_BLOQUE
+PRIMER_BLOQUE = HORA_APERTURA.hour * BLOQUES_POR_HORA
+ULTIMO_BLOQUE = HORA_CIERRE.hour * BLOQUES_POR_HORA
+# Las reservas duran de 1 a 3 horas y empiezan, como tarde, una hora antes del cierre
+DURACION_MIN, DURACION_MAX = 1 * BLOQUES_POR_HORA, 3 * BLOQUES_POR_HORA
+ULTIMO_INICIO = ULTIMO_BLOQUE - BLOQUES_POR_HORA
+
+
+def hora_del_bloque(bloque: int) -> time:
+    return time(bloque // BLOQUES_POR_HORA, MINUTOS_BLOQUE * (bloque % BLOQUES_POR_HORA))
 
 
 def cargar_volumen(
@@ -36,7 +51,7 @@ def cargar_volumen(
             Espacio(
                 nombre=f"Espacio {numero + 1}",
                 tipo=azar.choice(list(TipoEspacio)),
-                capacidad=azar.choice([6, 10, 20, 30, 40, 60, 80, 120]),
+                capacidad=azar.choice(CAPACIDADES),
                 sede=azar.choice(sedes),
                 equipamiento=azar.sample(equipos, azar.randint(0, len(equipos))),
             )
@@ -50,9 +65,8 @@ def cargar_volumen(
     while creadas < cantidad_reservas:
         espacio = azar.choice(espacios)
         dia = desde + timedelta(days=azar.randrange(dias))
-        # En bloques de 30 minutos, entre las 8:00 y las 23:00 (de 1 a 3 horas)
-        inicio = azar.randrange(16, 44)
-        fin = min(inicio + azar.randint(2, 6), 46)
+        inicio = azar.randrange(PRIMER_BLOQUE, ULTIMO_INICIO)
+        fin = min(inicio + azar.randint(DURACION_MIN, DURACION_MAX), ULTIMO_BLOQUE)
         franjas = ocupados.setdefault((espacio.id, dia), [])
         if any(inicio < f and i < fin for i, f in franjas):
             continue
@@ -62,8 +76,8 @@ def cargar_volumen(
                 espacio_id=espacio.id,
                 usuario_id=azar.choice(usuarios).id,
                 fecha=dia,
-                hora_inicio=time(inicio // 2, 30 * (inicio % 2)),
-                hora_fin=time(fin // 2, 30 * (fin % 2)),
+                hora_inicio=hora_del_bloque(inicio),
+                hora_fin=hora_del_bloque(fin),
                 motivo=azar.choice(MOTIVOS),
                 estado=EstadoReserva.CONFIRMADA,
             )

@@ -4,7 +4,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import FormularioReserva, { validarReserva } from '../components/FormularioReserva.jsx'
 import ResumenReserva from '../components/ResumenReserva.jsx'
 import { useSesion } from '../context/SesionContext.jsx'
-import { crearReserva, crearReservasPeriodicas, getEspacio } from '../services/api.js'
+import { HTTP, crearReserva, crearReservasPeriodicas, getEspacio } from '../services/api.js'
 import { diaSemanaPlural, fechaCorta, hhmm } from '../services/horarios.js'
 import { leerUltimaBusqueda } from '../services/ultimaBusqueda.js'
 
@@ -68,7 +68,7 @@ export default function ReservaPage() {
       )
     } catch (e) {
       setError(e.message)
-      if (e.status === 409) setConflicto(true)
+      if (e.status === HTTP.CONFLICTO) setConflicto(true)
     } finally {
       setEnviando(false)
     }

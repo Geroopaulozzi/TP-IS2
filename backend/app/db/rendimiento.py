@@ -7,7 +7,7 @@ Uso (desde backend/):
 Arma una base aparte en un archivo temporal (no toca reserva.db), la carga con los datos de
 prueba más el volumen pedido y llama a la API como lo harían las pantallas: la búsqueda
 (GET /espacios/disponibles) y "Mis reservas" del admin (GET /reservas), que trae las
-reservas futuras de todos. Termina con error si alguna consulta tarda 2 segundos o más.
+reservas futuras de todos. Termina con error si alguna consulta tarda LIMITE_SEGUNDOS o más.
 """
 
 import argparse
@@ -108,7 +108,7 @@ def main() -> int:
     if peor >= LIMITE_SEGUNDOS:
         print(f"\nNO CUMPLE: la consulta más lenta tardó {peor:.2f} s.")
         return 1
-    print(f"\nCumple RNF2: la consulta más lenta tardó {peor * 1000:.0f} ms (menos de 2 s).")
+    print(f"\nCumple RNF2: la consulta más lenta tardó {peor * 1000:.0f} ms (menos de {LIMITE_SEGUNDOS:.0f} s).")
     return 0
 
 
