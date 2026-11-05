@@ -5,8 +5,9 @@ Uso (desde backend/):
     python -m app.db.rendimiento --espacios 500 --reservas 20000
 
 Arma una base aparte en un archivo temporal (no toca reserva.db), la carga con los datos de
-prueba más el volumen pedido y llama a GET /espacios/disponibles como lo haría la pantalla.
-Termina con error si alguna búsqueda tarda 2 segundos o más.
+prueba más el volumen pedido y llama a la API como lo harían las pantallas: la búsqueda
+(GET /espacios/disponibles) y "Mis reservas" del admin (GET /reservas), que trae las
+reservas futuras de todos. Termina con error si alguna consulta tarda 2 segundos o más.
 """
 
 import argparse
@@ -31,28 +32,31 @@ LIMITE_SEGUNDOS = 2.0
 REPETICIONES = 20
 
 
-def escenarios(db: Session, fecha: date) -> dict[str, dict]:
-    """Búsquedas a medir: sin filtros (la que más resultados devuelve) y con todos los filtros."""
+def escenarios(db: Session, fecha: date) -> dict[str, tuple[str, dict]]:
+    """Consultas a medir (ruta y parámetros): la búsqueda sin filtros (la que más resultados
+    devuelve), con todos los filtros, y la lista de todas las reservas del admin."""
     base = {"fecha": fecha.isoformat(), "hora_inicio": "10:00", "hora_fin": "12:00"}
     return {
-        "sin filtros": base,
-        "con todos los filtros": {
-            **base,
-            "capacidad_min": 20,
-            "sede_id": db.scalars(select(Sede.id)).first(),
-            "equipamiento": db.scalars(select(Equipamiento.id)).all(),
-            "tipo": "aula",
-        },
+        "búsqueda sin filtros": ("/espacios/disponibles", base),
+        "búsqueda con filtros": (
+            "/espacios/disponibles",
+            {
+                **base,
+                "capacidad_min": 20,
+                "sede_id": db.scalars(select(Sede.id)).first(),
+                "equipamiento": db.scalars(select(Equipamiento.id)).all(),
+                "tipo": "aula",
+            },
+        ),
+        "mis reservas (admin)": ("/reservas", {}),
     }
 
 
-def medir(client: TestClient, token: str, params: dict) -> list[float]:
+def medir(client: TestClient, token: str, ruta: str, params: dict) -> list[float]:
     tiempos = []
     for _ in range(REPETICIONES):
         inicio = time.perf_counter()
-        response = client.get(
-            "/espacios/disponibles", params=params, headers={"Authorization": f"Bearer {token}"}
-        )
+        response = client.get(ruta, params=params, headers={"Authorization": f"Bearer {token}"})
         tiempos.append(time.perf_counter() - inicio)
         response.raise_for_status()
     return tiempos
@@ -83,15 +87,15 @@ def main() -> int:
         app.dependency_overrides[get_db] = db_rendimiento
         try:
             client = TestClient(app)
-            # El admin ve los cuatro tipos de espacio: es la búsqueda que más trabaja
+            # El admin ve los cuatro tipos de espacio y todas las reservas: es el que más trabaja
             token = client.post(
                 "/auth/login", json={"username": "admin", "password": "Admin.2026"}
             ).json()["token"]
 
-            print(f"Cada búsqueda se repite {REPETICIONES} veces. Límite: {LIMITE_SEGUNDOS:.0f} s.\n")
+            print(f"Cada consulta se repite {REPETICIONES} veces. Límite: {LIMITE_SEGUNDOS:.0f} s.\n")
             peor = 0.0
-            for nombre, params in busquedas.items():
-                tiempos = medir(client, token, params)
+            for nombre, (ruta, params) in busquedas.items():
+                tiempos = medir(client, token, ruta, params)
                 peor = max(peor, max(tiempos))
                 print(
                     f"  {nombre:<22} promedio {mean(tiempos) * 1000:7.1f} ms"
@@ -102,9 +106,9 @@ def main() -> int:
             engine.dispose()
 
     if peor >= LIMITE_SEGUNDOS:
-        print(f"\nNO CUMPLE: la búsqueda más lenta tardó {peor:.2f} s.")
+        print(f"\nNO CUMPLE: la consulta más lenta tardó {peor:.2f} s.")
         return 1
-    print(f"\nCumple RNF2: la búsqueda más lenta tardó {peor * 1000:.0f} ms (menos de 2 s).")
+    print(f"\nCumple RNF2: la consulta más lenta tardó {peor * 1000:.0f} ms (menos de 2 s).")
     return 0
 
 

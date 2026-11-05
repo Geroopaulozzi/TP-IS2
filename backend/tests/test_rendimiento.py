@@ -84,6 +84,17 @@ def test_la_busqueda_tarda_menos_de_2_segundos(con_volumen, filtros):
     assert duracion < 2.0, f"La búsqueda tardó {duracion:.2f} s"
 
 
+def test_mis_reservas_del_admin_con_todo_el_volumen_tarda_menos_de_2_segundos(con_volumen):
+    token = login(con_volumen, "admin")["token"]
+
+    inicio = reloj.perf_counter()
+    response = con_volumen.get("/reservas", headers=auth(token))
+    duracion = reloj.perf_counter() - inicio
+
+    assert len(response.json()) == 5000
+    assert duracion < 2.0, f"Tardó {duracion:.2f} s"
+
+
 def test_la_busqueda_usa_el_indice_de_reservas_por_espacio_y_fecha(db):
     # Si alguien cambia la consulta o el índice y deja de usarse, la búsqueda escala mal (RNF2)
     consulta = select(Espacio.id).where(~reserva_que_solapa(MANANA, time(10), time(12)))
@@ -100,7 +111,8 @@ def test_el_script_de_medicion_informa_si_cumple(monkeypatch, capsys):
 
     assert rendimiento.main() == 0
     salida = capsys.readouterr().out
-    assert "con todos los filtros" in salida
+    assert "búsqueda con filtros" in salida
+    assert "mis reservas (admin)" in salida
     assert "Cumple RNF2" in salida
 
 

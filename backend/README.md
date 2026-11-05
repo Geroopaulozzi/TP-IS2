@@ -183,13 +183,14 @@ La lógica de las reservas está en [`app/api/routes/reservas.py`](app/api/route
 python -m app.db.rendimiento
 ```
 
-Mide cuánto tarda la búsqueda con un volumen realista (RNF2): 200 espacios y 5.000 reservas. Arma una base aparte en un archivo temporal, así **no toca tu `reserva.db`**, y llama a la API como la pantalla, con sesión iniciada. Busca sin filtros y con todos los filtros, 20 veces cada una, y termina con error si alguna búsqueda tarda 2 segundos o más.
+Mide cuánto tarda la API con un volumen realista (RNF2): 200 espacios y 5.000 reservas. Arma una base aparte en un archivo temporal, así **no toca tu `reserva.db`**, y llama a la API como las pantallas, con sesión iniciada. Mide la búsqueda sin filtros y con todos los filtros, y "Mis reservas" del admin (que trae las 5.000), 20 veces cada una. Termina con error si alguna consulta tarda 2 segundos o más.
 
 ```
-  sin filtros            promedio    13.8 ms   peor    24.2 ms
-  con todos los filtros  promedio     7.9 ms   peor    10.5 ms
+  búsqueda sin filtros   promedio    14.6 ms   peor    19.3 ms
+  búsqueda con filtros   promedio     8.9 ms   peor    14.5 ms
+  mis reservas (admin)   promedio   249.1 ms   peor   366.7 ms
 
-Cumple RNF2: la búsqueda más lenta tardó 24 ms (menos de 2 s).
+Cumple RNF2: la consulta más lenta tardó 367 ms (menos de 2 s).
 ```
 
 Para probar con más datos: `python -m app.db.rendimiento --espacios 1000 --reservas 50000`. Los datos salen de [`app/db/volumen.py`](app/db/volumen.py), con una semilla fija para que todos midamos sobre los mismos datos. La misma medición corre en los tests ([`tests/test_rendimiento.py`](tests/test_rendimiento.py)).

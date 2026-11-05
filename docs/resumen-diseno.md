@@ -83,6 +83,7 @@ Con esta comparación estricta, una reserva de 8 a 10 y otra de 10 a 12 no se so
 ### Rendimiento (RNF2)
 
 - **Se mide con 200 espacios y 5.000 reservas**, sin solapamientos y en horarios válidos, como en el uso real. Los datos se generan con una semilla fija, así todos medimos sobre lo mismo. Con ese volumen, la búsqueda más lenta tarda unos 25 ms. Con 1.000 espacios y 50.000 reservas, unos 40 ms.
+- **Prueba final (S4-05), con todo el sistema terminado:** la búsqueda sigue en unos 20 ms y "Mis reservas" del admin, con las 5.000 reservas, en unos 370 ms en el peor caso. Las dos quedan en el script y en los tests.
 - **No hizo falta agregar índices.** El índice `reservas(espacio_id, fecha)` que ya estaba en el modelo es el que usa la consulta para descartar los espacios ocupados. Hay un test que revisa el plan de la consulta (`EXPLAIN QUERY PLAN`) y falla si deja de usarlo.
 - **La medición se hace a través de la API**, con login y HTTP incluidos, y no solo de la consulta, porque lo que importa es lo que espera el usuario.
 - **Las reservas de prueba se cargan a partir de mañana**, en una función aparte del seed (`cargar_reservas_demo`), porque sus fechas dependen del día. Los tests no las usan, así no dependen de la fecha en que se corren.
