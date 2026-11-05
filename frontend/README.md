@@ -119,9 +119,15 @@ src/
 │   ├── ResultadosBusqueda.jsx  # Espacios libres con su botón "Reservar"
 │   ├── FormularioMail.jsx      # Un campo de mail (reenviar verificación, recuperar contraseña)
 │   ├── CamposPasswordNueva.jsx # Contraseña nueva, sus reglas y "repetir"
-│   └── ReglasPassword.jsx      # Reglas de contraseña que se tildan
+│   ├── ReglasPassword.jsx      # Reglas de contraseña que se tildan
+│   ├── Esqueleto.jsx           # Tarjetas grises animadas mientras se carga
+│   ├── EstadoVacio.jsx         # Cuando no hay nada: ícono, explicación y qué hacer
+│   ├── TipoIcono.jsx           # Ícono y color del tipo de espacio
+│   ├── Avatar.jsx              # Círculo con las iniciales del usuario
+│   └── PanelBienvenida.jsx     # Panel del login y el registro (solo en PC)
 ├── context/
-│   └── SesionContext.jsx   # Quién está logueado y sus permisos (useSesion)
+│   ├── SesionContext.jsx   # Quién está logueado y sus permisos (useSesion)
+│   └── AvisosContext.jsx   # Notificaciones flotantes (useAvisos)
 ├── pages/            # Una pantalla por archivo (LoginPage, RegistroPage, BusquedaPage...)
 └── services/
     ├── api.js            # Cliente de la API: todas las llamadas al backend pasan por acá
@@ -195,11 +201,24 @@ El token de la sesión se manda solo. Si el backend responde con error, `apiFetc
 | `btn` | Botón (sirve en `<button>` y en `<Link>`) |
 | `field` | Campo de formulario: envuelve un `<label>` y su `<input>` o `<select>` |
 | `btn-block` | Botón a todo el ancho |
+| `btn-secundario`, `btn-peligro`, `btn-chico` | Botón con borde, rojo (acciones que no se deshacen) o chico |
+| `chip` | Chip para elegir (con `aria-pressed` en un botón, o con un `<input>` adentro) |
 | `alert alert-error`, `alert alert-ok` | Mensaje destacado de error (rojo) o de éxito (verde) |
 | `auth` | Columna angosta centrada (login, registro) |
 | `muted`, `ok`, `error` | Texto gris, verde (éxito) o rojo (error) |
 
-Los colores y medidas están en variables al principio del archivo. Si una pantalla necesita estilos propios, van en un `.css` con el mismo nombre que la pantalla, importado desde ella.
+Para mostrar el resultado de una acción, usar las notificaciones flotantes:
+
+```jsx
+import { useAvisos } from '../context/AvisosContext.jsx'
+
+const avisar = useAvisos()
+avisar({ ok: true, texto: 'Reserva cancelada.' })   // ok: false para un error
+```
+
+Íconos: los de [lucide](https://lucide.dev/icons/), con `import { Search } from 'lucide-react'`. Si el ícono acompaña un texto, va con `aria-hidden="true"`.
+
+Los colores, espacios, sombras y medidas están en variables al principio del archivo. Si una pantalla necesita estilos propios, van en un `.css` con el mismo nombre que la pantalla, importado desde ella.
 
 ## Decisiones de diseño
 
