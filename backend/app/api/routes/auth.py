@@ -100,6 +100,8 @@ def login(datos: LoginIn, db: Session = Depends(get_db)):
             detail="Tenés que verificar tu mail antes de iniciar sesión. Revisá tu casilla.",
         )
 
+    # De paso se borran las sesiones vencidas, así la tabla no crece para siempre
+    db.execute(delete(Sesion).where(Sesion.expira_en < datetime.now()))
     sesion = Sesion(
         token=generar_token(), usuario=usuario, expira_en=datetime.now() + DURACION_SESION
     )

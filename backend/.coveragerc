@@ -1,0 +1,4 @@
+[report]
+# El arranque de los scripts (python -m app.db.seed) no se ejecuta desde los tests
+exclude_also =
+    if __name__ == .__main__.:

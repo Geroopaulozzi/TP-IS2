@@ -90,3 +90,15 @@ def test_logout_cierra_solo_esa_sesion(client):
 
 def test_logout_sin_sesion_responde_401(client):
     assert client.post("/auth/logout").status_code == 401
+
+
+def test_al_iniciar_sesion_se_borran_las_sesiones_vencidas(client, db):
+    usuario = db.scalars(select(Usuario).where(Usuario.username == "alumno")).one()
+    db.add(Sesion(token="vieja", usuario=usuario, expira_en=datetime.now() - timedelta(days=1)))
+    db.add(Sesion(token="vigente", usuario=usuario, expira_en=datetime.now() + timedelta(hours=1)))
+    db.commit()
+
+    login(client, "docente")
+
+    assert db.get(Sesion, "vieja") is None
+    assert db.get(Sesion, "vigente") is not None

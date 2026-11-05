@@ -125,20 +125,20 @@ def crear_reserva(
 
     validar_franja(datos)
     catedra = catedra_segun_rol(usuario.rol, datos)
-    rechazar_si_se_solapa(db, espacio, datos)
-
-    reserva = Reserva(
-        espacio=espacio,
-        usuario=usuario,
-        fecha=datos.fecha,
-        hora_inicio=datos.hora_inicio,
-        hora_fin=datos.hora_fin,
-        motivo=datos.motivo,
-        catedra=catedra,
-        estado=EstadoReserva.CONFIRMADA,
-    )
-    db.add(reserva)
-    db.commit()
+    with disponibilidad.GUARDAR_RESERVAS:
+        rechazar_si_se_solapa(db, espacio, datos)
+        reserva = Reserva(
+            espacio=espacio,
+            usuario=usuario,
+            fecha=datos.fecha,
+            hora_inicio=datos.hora_inicio,
+            hora_fin=datos.hora_fin,
+            motivo=datos.motivo,
+            catedra=catedra,
+            estado=EstadoReserva.CONFIRMADA,
+        )
+        db.add(reserva)
+        db.commit()
     db.refresh(reserva)
     return reserva
 
@@ -176,14 +176,14 @@ def modificar_reserva(
     reserva = reserva_gestionable(db, reserva_id, usuario, "modificar")
     validar_franja(datos)
     catedra = catedra_segun_rol(reserva.usuario.rol, datos)
-    rechazar_si_se_solapa(db, reserva.espacio, datos, excluir_id=reserva.id)
-
-    reserva.fecha = datos.fecha
-    reserva.hora_inicio = datos.hora_inicio
-    reserva.hora_fin = datos.hora_fin
-    reserva.motivo = datos.motivo
-    reserva.catedra = catedra
-    db.commit()
+    with disponibilidad.GUARDAR_RESERVAS:
+        rechazar_si_se_solapa(db, reserva.espacio, datos, excluir_id=reserva.id)
+        reserva.fecha = datos.fecha
+        reserva.hora_inicio = datos.hora_inicio
+        reserva.hora_fin = datos.hora_fin
+        reserva.motivo = datos.motivo
+        reserva.catedra = catedra
+        db.commit()
     return reserva
 
 
@@ -246,38 +246,39 @@ def crear_reservas_periodicas(
             f"Una reserva periódica puede tener hasta {MAX_SEMANAS} semanas.",
         )
 
-    choques = [
-        (fecha, choque)
-        for fecha in fechas
-        if (choque := disponibilidad.reserva_solapada(db, espacio.id, fecha, datos.hora_inicio, datos.hora_fin))
-    ]
-    if choques:
-        detalle = ", ".join(
-            f"{fecha:%d/%m} (reservado de {choque.hora_inicio:%H:%M} a {choque.hora_fin:%H:%M})"
-            for fecha, choque in choques
-        )
-        raise HTTPException(
-            status.HTTP_409_CONFLICT,
-            f"No se reservó ninguna fecha: el espacio {espacio.nombre} ya está ocupado el {detalle}.",
-        )
+    with disponibilidad.GUARDAR_RESERVAS:
+        choques = [
+            (fecha, choque)
+            for fecha in fechas
+            if (choque := disponibilidad.reserva_solapada(db, espacio.id, fecha, datos.hora_inicio, datos.hora_fin))
+        ]
+        if choques:
+            detalle = ", ".join(
+                f"{fecha:%d/%m} (reservado de {choque.hora_inicio:%H:%M} a {choque.hora_fin:%H:%M})"
+                for fecha, choque in choques
+            )
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                f"No se reservó ninguna fecha: el espacio {espacio.nombre} ya está ocupado el {detalle}.",
+            )
 
-    serie_id = uuid4().hex
-    reservas = [
-        Reserva(
-            espacio=espacio,
-            usuario=usuario,
-            fecha=fecha,
-            hora_inicio=datos.hora_inicio,
-            hora_fin=datos.hora_fin,
-            motivo=datos.motivo,
-            catedra=catedra,
-            estado=EstadoReserva.CONFIRMADA,
-            serie_id=serie_id,
-        )
-        for fecha in fechas
-    ]
-    db.add_all(reservas)
-    db.commit()
+        serie_id = uuid4().hex
+        reservas = [
+            Reserva(
+                espacio=espacio,
+                usuario=usuario,
+                fecha=fecha,
+                hora_inicio=datos.hora_inicio,
+                hora_fin=datos.hora_fin,
+                motivo=datos.motivo,
+                catedra=catedra,
+                estado=EstadoReserva.CONFIRMADA,
+                serie_id=serie_id,
+            )
+            for fecha in fechas
+        ]
+        db.add_all(reservas)
+        db.commit()
     return reservas
 
 

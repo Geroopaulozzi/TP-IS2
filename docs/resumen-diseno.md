@@ -28,6 +28,7 @@ Qué fuimos decidiendo y por qué. Cuando se tome una decisión nueva, se agrega
 - **Mails en local con Mailpit, o en la consola.** No se mandan mails reales. Mailpit los atrapa y los muestra en http://localhost:8025, que queda bien para la demo. Si no está instalado, el backend escribe el mail en la consola, así nadie del equipo queda trabado.
 - **Recuperar la contraseña (HU-16).** El link vence en 1 hora. Pedirlo responde lo mismo haya o no una cuenta con ese mail. Al cambiarla se cierran todas las sesiones abiertas, y el mail queda verificado, porque abrir el link prueba que es suyo. Si la contraseña nueva no cumple las reglas, el link no se gasta.
 - **Login con usuario o mail.** El username no puede tener `@`, así nunca se confunde con un mail.
+- **Las sesiones vencidas se borran al iniciar sesión**, así la tabla `sesiones` no crece para siempre.
 - **Mensaje de error genérico.** Si falla el login, la API responde "Usuario o contraseña incorrectos" sin decir cuál falló, y tarda lo mismo exista o no el usuario.
 - **401 y 403.** Sin sesión válida, 401. Con sesión pero sin el rol necesario, 403. Se resuelven con dependencias de FastAPI (`get_usuario_actual` y `requiere_rol`) que se agregan a cada endpoint.
 - **Los permisos de cada rol están en un solo lugar** (`app/services/permisos.py`). El login y `/auth/me` los devuelven, así el frontend no repite las reglas y solo muestra las opciones que el rol puede usar. Además de los tipos reservables, el backend manda `requiere_catedra`, así la pantalla de reserva tampoco pregunta por el rol.
@@ -59,6 +60,7 @@ Con esta comparación estricta, una reserva de 8 a 10 y otra de 10 a 12 no se so
 ## Reservas
 
 - **Crear una reserva (HU-06) valida todo en el backend:** el rol puede reservar ese tipo de espacio (403), la franja es válida y futura (422), y para el docente la cátedra es obligatoria y el motivo sale de la lista (422).
+- **Revisar choques y guardar pasa de a un pedido por vez** (`disponibilidad.GUARDAR_RESERVAS`, un candado). Sin eso, dos pedidos simultáneos para el mismo horario pasaban los dos el control y se creaban los dos: con 10 pedidos a la vez llegaron a crearse 4 reservas iguales. Lo detectó el test `test_concurrencia.py`. Alcanza con un candado porque el backend corre en **un solo proceso**. Si algún día se levantara con varios procesos (`uvicorn --workers`), habría que hacer el bloqueo en la base.
 - **Si se solapa, responde 409** con el horario que choca y no crea nada (HU-07). Usa la misma `se_solapan()` de la búsqueda, así la regla queda en un solo lugar.
 - **El motivo se guarda como texto**, no como enum, para que alumnos y centro de estudiantes puedan escribir el suyo; la lista de cuatro opciones (clase especial, parcial, recuperatorio, otro) es la del docente (HU-06).
 - **El motivo y la cátedra se validan en la API, no solo en la pantalla.** La pantalla usa `permisos.requiere_catedra` para mostrar el campo de cátedra y la lista de motivos.

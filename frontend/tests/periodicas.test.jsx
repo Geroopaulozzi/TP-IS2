@@ -211,3 +211,25 @@ describe('día de la semana en plural', () => {
     expect(diaSemanaPlural(fecha)).toBe(esperado)
   })
 })
+
+describe('error de la serie que no es un choque', () => {
+  it('muestra el motivo sin marcar los horarios', async () => {
+    mockApi({
+      ...conSesion(),
+      'GET /espacios/1': { json: AULA_101 },
+      'POST /reservas/periodicas': { status: 422, json: { detail: 'Una reserva periódica puede tener hasta 26 semanas.' } },
+    })
+    mostrar(RUTA, { token: DOCENTE.token })
+    await screen.findByText('Aula 101')
+    const user = userEvent.setup()
+
+    await user.type(screen.getByLabelText('Cátedra *'), 'IS2')
+    await user.selectOptions(screen.getByLabelText('Motivo *'), 'Parcial')
+    await user.click(screen.getByLabelText(/Repetir todas las semanas/))
+    fireEvent.change(screen.getByLabelText('Repetir hasta *'), { target: { value: '2027-10-01' } })
+    await user.click(screen.getByRole('button', { name: 'Confirmar reserva' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('hasta 26 semanas')
+    expect(screen.getByLabelText('Desde *')).toHaveAttribute('aria-invalid', 'false')
+  })
+})

@@ -161,3 +161,15 @@ describe('modificar una reserva (HU-11)', () => {
     expect(screen.getByRole('link', { name: 'Volver a mis reservas' })).toHaveAttribute('href', '/mis-reservas')
   })
 })
+
+describe('errores que no son un choque', () => {
+  it('muestra el motivo sin marcar los horarios', async () => {
+    backend({ cambio: { status: 422, json: { detail: 'La fecha y el horario ya pasaron.' } } })
+    const user = await abrir()
+
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('La fecha y el horario ya pasaron.')
+    expect(screen.getByLabelText('Desde *')).toHaveAttribute('aria-invalid', 'false')
+  })
+})
