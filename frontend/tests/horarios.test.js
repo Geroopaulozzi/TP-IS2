@@ -9,6 +9,7 @@ import {
   HORARIOS_INICIO,
   fechaCorta,
   fechaISO,
+  horaLegible,
   horaActual,
   horaCorta,
 } from '../src/services/horarios.js'
@@ -38,5 +39,7 @@ describe('horarios', () => {
     expect(fechaCorta('2026-11-03')).toBe('mar 3/11')
     expect(horaCorta('08:30')).toBe('8:30')
     expect(horaCorta('10:00')).toBe('10:00')
+    expect(horaLegible('08:00:00')).toBe('8:00')
+    expect(horaLegible('14:30:00')).toBe('14:30')
   })
 })

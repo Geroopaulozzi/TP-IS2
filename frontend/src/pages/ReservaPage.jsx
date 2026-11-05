@@ -5,7 +5,7 @@ import FormularioReserva, { validarReserva } from '../components/FormularioReser
 import ResumenReserva from '../components/ResumenReserva.jsx'
 import { useSesion } from '../context/SesionContext.jsx'
 import { HTTP, crearReserva, crearReservasPeriodicas, getEspacio } from '../services/api.js'
-import { diaSemanaPlural, fechaCorta, hhmm } from '../services/horarios.js'
+import { diaSemanaPlural, fechaCorta, horaLegible } from '../services/horarios.js'
 import { leerUltimaBusqueda } from '../services/ultimaBusqueda.js'
 
 export default function ReservaPage() {
@@ -98,8 +98,8 @@ export default function ReservaPage() {
             <p className="alert alert-ok" role="status">
               <strong>{confirmadas.length} reservas confirmadas ✓</strong><br />
               <strong>{confirmada.espacio.nombre}</strong> · {confirmada.espacio.sede.nombre}<br />
-              Todos los {diaSemanaPlural(confirmada.fecha)} de {hhmm(confirmada.hora_inicio)} a{' '}
-              {hhmm(confirmada.hora_fin)}, del {fechaCorta(confirmada.fecha)} al {fechaCorta(ultima.fecha)}<br />
+              Todos los {diaSemanaPlural(confirmada.fecha)} de {horaLegible(confirmada.hora_inicio)} a{' '}
+              {horaLegible(confirmada.hora_fin)}, del {fechaCorta(confirmada.fecha)} al {fechaCorta(ultima.fecha)}<br />
               {confirmada.motivo}
               {confirmada.catedra && ` · ${confirmada.catedra}`}
             </p>

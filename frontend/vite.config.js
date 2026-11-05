@@ -19,6 +19,8 @@ export default defineConfig({
   test: {
     // Simula el navegador para poder testear las pantallas
     environment: 'jsdom',
+    // Solo los tests de tests/; los de e2e/ son de Playwright (npm run e2e)
+    include: ['tests/**/*.test.{js,jsx}'],
     setupFiles: ['./tests/setup.js'],
     coverage: {
       enabled: true,

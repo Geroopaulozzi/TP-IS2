@@ -56,6 +56,11 @@ export function hhmm(hora) {
   return hora.slice(0, 5)
 }
 
+// '08:00:00' (como lo manda la API) -> '8:00', para mostrar
+export function horaLegible(hora) {
+  return horaCorta(hhmm(hora))
+}
+
 // '2026-11-03' -> 'Mar 3/11', para el principio de una línea
 export function fechaTitulo(iso) {
   const texto = fechaCorta(iso)

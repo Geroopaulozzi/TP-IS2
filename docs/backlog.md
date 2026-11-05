@@ -25,7 +25,7 @@ Historias de usuario con sus criterios de aceptación. Una historia está termin
 | HU-10 Cancelar una reserva | 4 | ✓ Hecha |
 | HU-11 Modificar una reserva | 4 | ✓ Hecha |
 | HU-12 Reservas periódicas | 4 | ✓ Hecha |
-| HU-13 Uso desde PC y celular | Todos | Falta revisar en un navegador real (S4-04) |
+| HU-13 Uso desde PC y celular | Todos | ✓ Hecha |
 
 Un criterio se tilda cuando está hecho y tiene tests que lo prueban.
 
@@ -206,10 +206,10 @@ Valen para todas las historias.
 - [x] Puedo cancelar todas las reservas de la serie juntas.
 
 ### HU-13 · Uso desde PC y celular
-**Tareas:** S1-06, S2-05, S2-06, S3-05, S4-04 · **Requisito:** RNF3 · **Prioridad:** Debe · **Estado:** Falta revisar las pantallas en un navegador real (S4-04)
+**Tareas:** S1-06, S2-05, S2-06, S3-05, S4-04 · **Requisito:** RNF3 · **Prioridad:** Debe · **Estado:** ✓ Hecha
 
 > Como usuario, quiero usar el sistema desde la PC o el celular sin problemas de visualización.
 
-- [ ] Todas las pantallas se ven y se usan bien a 360 px de ancho (celular) y a 1280 px (PC).
-- [ ] No aparece scroll horizontal en ninguna pantalla.
-- [ ] Los botones y campos se pueden tocar cómodamente en el celular.
+- [x] Todas las pantallas se ven y se usan bien a 360 px de ancho (celular) y a 1280 px (PC).
+- [x] No aparece scroll horizontal en ninguna pantalla.
+- [x] Los botones y campos se pueden tocar cómodamente en el celular.

@@ -80,6 +80,24 @@ vi.setSystemTime(new Date(2026, 10, 2, 9, 0))   // lunes 2/11/2026, 9:00
 
 La otra mitad de la conexión, que el backend responda en `/health`, la prueba el backend en [`tests/test_health.py`](../backend/tests/test_health.py).
 
+## Revisión de pantallas en celular y PC (Playwright)
+
+Recorre todas las pantallas en un navegador real, a **360 px** (celular) y a **1280 px** (PC). En cada una revisa que no haya scroll horizontal y que los botones tengan un tamaño cómodo para tocar, y saca una captura. Usa la app de verdad, así que antes hay que tener todo levantado y la base recién cargada:
+
+```bash
+# terminal del backend
+python -m app.db.seed && uvicorn app.main:app --port 8010
+# terminal del frontend
+npm run dev
+# otra terminal, en frontend/
+npx playwright install chromium     # la primera vez: descarga el navegador
+npm run e2e
+```
+
+Las capturas quedan en `e2e/capturas/celular/` y `e2e/capturas/pc/` (no se suben al repo). Si ya tenés Chrome, Brave o Chromium instalado, podés usarlo en vez de descargar otro: `NAVEGADOR=/ruta/al/navegador npm run e2e` (por ejemplo `/opt/brave.com/brave/brave`).
+
+No corre en `npm test` ni en GitHub Actions porque necesita los dos servidores levantados. Conviene correrlo después de tocar estilos o pantallas.
+
 ## Estructura
 
 ```
@@ -114,6 +132,7 @@ src/
     ├── roles.js          # Nombres para mostrar de los roles
     ├── ultimaBusqueda.js # La última búsqueda, para no perder los filtros
     └── urls.js           # Armar parámetros de URL
+e2e/                  # Revisión de pantallas con Playwright (npm run e2e)
 tests/                # Tests con Vitest
 └── helpers.jsx       # mockApi, mostrar, sesiones y espacios de prueba, usarHoraFija()
 ```

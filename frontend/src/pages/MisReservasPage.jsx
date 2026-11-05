@@ -5,7 +5,7 @@ import Aviso from '../components/Aviso.jsx'
 import Confirmar from '../components/Confirmar.jsx'
 import { useSesion } from '../context/SesionContext.jsx'
 import { cancelarReserva, cancelarSerie, getMisReservas } from '../services/api.js'
-import { fechaCorta, fechaTitulo, hhmm } from '../services/horarios.js'
+import { fechaCorta, fechaTitulo, horaLegible } from '../services/horarios.js'
 
 export default function MisReservasPage() {
   const { permisos } = useSesion()
@@ -126,12 +126,15 @@ export default function MisReservasPage() {
               <td>{reserva.espacio.nombre}<Semanal reserva={reserva} /></td>
               <td>{reserva.espacio.sede.nombre}</td>
               <td>{fechaTitulo(reserva.fecha)}</td>
-              <td>{hhmm(reserva.hora_inicio)} a {hhmm(reserva.hora_fin)}</td>
+              <td>{horaLegible(reserva.hora_inicio)} a {horaLegible(reserva.hora_fin)}</td>
               <td>{reserva.motivo}</td>
               {veTodas && <td>{reserva.usuario.nombre}</td>}
-              <td className="acciones-reserva">
-                <LinkModificar reserva={reserva} />
-                <BotonCancelar reserva={reserva} onClick={abrirCancelacion} />
+              <td>
+                {/* El flex va en un div: en la celda misma rompe las líneas de la tabla */}
+                <div className="acciones-reserva">
+                  <LinkModificar reserva={reserva} />
+                  <BotonCancelar reserva={reserva} onClick={abrirCancelacion} />
+                </div>
               </td>
             </tr>
           ))}
@@ -144,8 +147,8 @@ export default function MisReservasPage() {
             <strong>{reserva.espacio.nombre}<Semanal reserva={reserva} /></strong>
             <div className="muted">{reserva.espacio.sede.nombre}</div>
             <div>
-              {fechaTitulo(reserva.fecha)} · {hhmm(reserva.hora_inicio)} a{' '}
-              {hhmm(reserva.hora_fin)}
+              {fechaTitulo(reserva.fecha)} · {horaLegible(reserva.hora_inicio)} a{' '}
+              {horaLegible(reserva.hora_fin)}
             </div>
             <div className="muted">{reserva.motivo}</div>
             {veTodas && <div className="muted">Reservó: {reserva.usuario.nombre}</div>}
@@ -162,7 +165,7 @@ export default function MisReservasPage() {
 
 // "Aula 101 · mar 3/11, 8:00 a 10:00"
 function describir(reserva) {
-  return `${reserva.espacio.nombre} · ${fechaCorta(reserva.fecha)}, ${hhmm(reserva.hora_inicio)} a ${hhmm(reserva.hora_fin)}`
+  return `${reserva.espacio.nombre} · ${fechaCorta(reserva.fecha)}, ${horaLegible(reserva.hora_inicio)} a ${horaLegible(reserva.hora_fin)}`
 }
 
 // Marca de las reservas que son parte de una serie semanal (HU-12)

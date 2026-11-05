@@ -10,6 +10,10 @@ venv/
 htmlcov/
 coverage/
 
+# Playwright (revisión de pantallas)
+frontend/e2e/resultados/
+frontend/e2e/capturas/
+
 # Base de datos local
 *.db
 *.sqlite3

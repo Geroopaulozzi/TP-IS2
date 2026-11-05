@@ -254,6 +254,7 @@ a { color: var(--color-primario); }
 
 .acciones-reserva { display: flex; flex-wrap: wrap; gap: 8px; }
 .reserva-card .acciones-reserva { margin-top: 4px; }
+.tabla-reservas .acciones-reserva { flex-wrap: nowrap; }
 
 /* Usuarios (admin, HU-15) */
 
@@ -270,6 +271,7 @@ a { color: var(--color-primario); }
 /* Mis reservas (HU-09) */
 
 .reservas-cards { display: grid; gap: 12px; list-style: none; margin: 0; padding: 0; }
+.reservas-cards .card { margin: 0; }
 
 .reserva-card { display: flex; flex-direction: column; gap: 4px; }
 .reserva-card strong { font-size: 18px; }
@@ -329,7 +331,14 @@ a { color: var(--color-primario); }
   cursor: pointer;
 }
 
-.check input { width: 20px; height: 20px; }
+.check input,
+.field .check input {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  padding: 0;
+  flex-shrink: 0;
+}
 
 .resultados { list-style: none; margin: 0; padding: 0; }
 
@@ -371,9 +380,9 @@ a { color: var(--color-primario); }
   /* En el celular la navegación pasa a pestañas debajo de la barra (como el wireframe) */
   .nav {
     order: 3;
-    flex-basis: 100%;
+    flex-basis: calc(100% + 2 * var(--espacio));
     gap: 0;
-    margin: 4px -16px -8px;
+    margin: 4px calc(-1 * var(--espacio)) -8px;
     border-top: 1px solid rgba(255, 255, 255, 0.25);
   }
 

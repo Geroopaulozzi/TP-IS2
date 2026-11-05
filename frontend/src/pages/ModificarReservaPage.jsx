@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import FormularioReserva, { validarReserva } from '../components/FormularioReserva.jsx'
 import ResumenReserva from '../components/ResumenReserva.jsx'
 import { HTTP, getReserva, modificarReserva } from '../services/api.js'
-import { fechaTitulo, hhmm } from '../services/horarios.js'
+import { fechaTitulo, hhmm, horaLegible } from '../services/horarios.js'
 
 // Cambiar la fecha, el horario o el motivo de una reserva futura (HU-11).
 // El espacio no se cambia: para otro espacio se cancela y se hace una nueva.
@@ -98,8 +98,8 @@ export default function ModificarReservaPage() {
             {reserva.espacio.capacidad} personas
             <br />
             <span className="muted">
-              Ahora: {fechaTitulo(reserva.fecha)}, {hhmm(reserva.hora_inicio)} a{' '}
-              {hhmm(reserva.hora_fin)}
+              Ahora: {fechaTitulo(reserva.fecha)}, {horaLegible(reserva.hora_inicio)} a{' '}
+              {horaLegible(reserva.hora_fin)}
             </span>
           </p>
           <FormularioReserva

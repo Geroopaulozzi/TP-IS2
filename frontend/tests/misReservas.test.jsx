@@ -61,7 +61,7 @@ describe('ver mis reservas (HU-09)', () => {
     expect(filas[0]).toHaveTextContent('Aula 101')
     expect(filas[0]).toHaveTextContent('Paseo Colón')
     expect(filas[0]).toHaveTextContent('Mar 3/11')
-    expect(filas[0]).toHaveTextContent('08:00 a 10:00')
+    expect(filas[0]).toHaveTextContent('8:00 a 10:00')
     expect(filas[0]).toHaveTextContent('Parcial')
     expect(filas[1]).toHaveTextContent('Laboratorio de Computación 1')
   })
@@ -75,7 +75,7 @@ describe('ver mis reservas (HU-09)', () => {
 
     expect(tarjetas).toHaveLength(2)
     expect(tarjetas[0]).toHaveTextContent('Aula 101')
-    expect(tarjetas[0]).toHaveTextContent('Mar 3/11 · 08:00 a 10:00')
+    expect(tarjetas[0]).toHaveTextContent('Mar 3/11 · 8:00 a 10:00')
   })
 
   it('si no tiene reservas muestra un mensaje y un acceso a buscar', async () => {
@@ -152,7 +152,7 @@ describe('cancelar una reserva (HU-10)', () => {
     await user.click(cancelarDe('Aula 101'))
 
     const dialogo = screen.getByRole('dialog', { name: '¿Cancelar la reserva?' })
-    expect(dialogo).toHaveTextContent('Aula 101 · mar 3/11, 08:00 a 10:00')
+    expect(dialogo).toHaveTextContent('Aula 101 · mar 3/11, 8:00 a 10:00')
     expect(within(dialogo).getByRole('button', { name: 'No, volver' })).toHaveFocus()
     expect(huboCancelacion(fetchFalso)).toBe(false)
   })
@@ -165,7 +165,7 @@ describe('cancelar una reserva (HU-10)', () => {
     await user.click(cancelarDe('Aula 101'))
     await user.click(screen.getByRole('button', { name: 'Sí, cancelar' }))
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Reserva cancelada: Aula 101 · mar 3/11, 08:00 a 10:00.')
+    expect(await screen.findByRole('status')).toHaveTextContent('Reserva cancelada: Aula 101 · mar 3/11, 8:00 a 10:00.')
     expect(within(tabla()).queryByText('Aula 101')).not.toBeInTheDocument()
     expect(within(tabla()).getByText('Laboratorio de Computación 1')).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
