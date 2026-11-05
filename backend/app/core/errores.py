@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 # Cómo se llama cada campo en las pantallas
 NOMBRES = {
     "fecha": "la fecha",
+    "hasta": "la fecha de fin",
     "hora_inicio": "la hora de inicio",
     "hora_fin": "la hora de fin",
     "capacidad_min": "la capacidad mínima",

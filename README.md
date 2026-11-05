@@ -144,6 +144,7 @@ Más detalle de cada parte en [backend/README.md](backend/README.md) y [frontend
 | Rendimiento de la búsqueda (menos de 2 s) | Listo |
 | Reservas, solapamientos y mis reservas | Listo |
 | Cancelar y modificar reservas | Listo |
+| Reservas periódicas (docentes) | Listo |
 | Pantalla del admin para asignar roles | Listo |
 
 El detalle por tarea y responsable está en [docs/planificacion.html](docs/planificacion.html).

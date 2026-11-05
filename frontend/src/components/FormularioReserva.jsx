@@ -37,6 +37,7 @@ export default function FormularioReserva({
   textoEnviar,
   textoEnviando,
   cancelarA,
+  children,
 }) {
   function cambiar(evento) {
     onCambiar({ ...datos, [evento.target.name]: evento.target.value })
@@ -117,6 +118,9 @@ export default function FormularioReserva({
           />
         )}
       </Campo>
+
+      {/* Campos extra de cada pantalla (por ejemplo, repetir todas las semanas) */}
+      {children}
 
       <div className="acciones">
         <button type="submit" className="btn" disabled={enviando}>

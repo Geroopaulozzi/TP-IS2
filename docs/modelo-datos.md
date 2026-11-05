@@ -47,6 +47,7 @@ erDiagram
         string motivo
         string catedra "solo docentes, opcional"
         enum estado "confirmada | cancelada"
+        string serie_id "opcional: agrupa las reservas periódicas"
     }
     SESION {
         string token PK "al azar"

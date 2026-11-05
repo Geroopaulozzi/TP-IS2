@@ -36,3 +36,10 @@ export function fechaCorta(iso) {
 export function horaCorta(hora) {
   return hora.replace(/^0/, '')
 }
+
+// '2026-11-03' -> 'martes'. Para "todos los martes": sábado y domingo pasan a plural.
+export function diaSemanaPlural(iso) {
+  const [anio, mes, dia] = iso.split('-').map(Number)
+  const nombre = new Date(anio, mes - 1, dia).toLocaleDateString('es-AR', { weekday: 'long' })
+  return nombre.endsWith('o') ? `${nombre}s` : nombre
+}

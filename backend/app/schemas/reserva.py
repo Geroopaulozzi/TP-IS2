@@ -38,6 +38,12 @@ class ReservaIn(CambioReservaIn):
     espacio_id: int = Field(gt=0)
 
 
+class ReservaPeriodicaIn(ReservaIn):
+    """Una reserva por semana, el mismo día que `fecha`, hasta `hasta` inclusive (HU-12)."""
+
+    hasta: date
+
+
 class ReservaOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -48,6 +54,7 @@ class ReservaOut(BaseModel):
     motivo: str
     catedra: str | None
     estado: EstadoReserva
+    serie_id: str | None
     espacio: EspacioOut
     usuario: UsuarioOut
 

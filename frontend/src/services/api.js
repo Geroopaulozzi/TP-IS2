@@ -176,3 +176,14 @@ export function getReserva(id) {
 export function modificarReserva(id, cambios) {
   return apiFetch(`/reservas/${id}`, { method: 'PUT', body: cambios })
 }
+
+// Reservas periódicas (HU-12)
+
+// datos: los de crearReserva más `hasta` (fecha de fin, inclusive)
+export function crearReservasPeriodicas(datos) {
+  return apiFetch('/reservas/periodicas', { method: 'POST', body: datos })
+}
+
+export function cancelarSerie(serieId) {
+  return apiFetch(`/reservas/series/${serieId}/cancelar`, { method: 'POST' })
+}

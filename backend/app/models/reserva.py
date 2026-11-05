@@ -28,6 +28,8 @@ class Reserva(Base):
     estado: Mapped[EstadoReserva] = mapped_column(
         Enum(EstadoReserva), default=EstadoReserva.CONFIRMADA
     )
+    # Las reservas periódicas de una misma serie comparten este id (HU-12). Las sueltas, None.
+    serie_id: Mapped[str | None] = mapped_column(String(32), index=True)
 
     espacio: Mapped["Espacio"] = relationship(back_populates="reservas")
     usuario: Mapped["Usuario"] = relationship(back_populates="reservas")

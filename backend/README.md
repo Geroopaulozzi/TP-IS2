@@ -152,6 +152,8 @@ Todos piden sesión iniciada.
 | `GET /reservas` | Reservas futuras y confirmadas, ordenadas por fecha. Cada usuario ve las suyas y el admin las de todos, con quién reservó (HU-09) |
 | `GET /reservas/{id}` | Una reserva: la propia, o cualquiera si es admin. Trae `requiere_catedra` según quién la hizo |
 | `PUT /reservas/{id}` | Cambia fecha, horario, motivo y cátedra de una reserva futura (HU-11). Mismo body que crear, sin `espacio_id`. Se revalida el solapamiento **sin contar la propia reserva**; si choca responde 409 y no cambia nada |
+| `POST /reservas/periodicas` | Solo docentes: una reserva por semana, el mismo día que `fecha`, hasta `hasta` inclusive (máximo 26 semanas). Mismo body que crear, más `hasta`. **Todo o nada**: si alguna fecha choca responde 409 con las fechas que chocan y no crea ninguna (HU-12) |
+| `POST /reservas/series/{serie_id}/cancelar` | Cancela juntas las reservas futuras de una serie. Las que ya pasaron quedan como historial |
 | `POST /reservas/{id}/cancelar` | Cancela una reserva futura: la propia, o cualquiera si es admin (HU-10). Responde 403 si es ajena, 404 si no existe y 409 si ya estaba cancelada o ya empezó |
 
 El body de `POST /reservas`:

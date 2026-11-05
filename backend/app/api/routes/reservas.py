@@ -1,4 +1,5 @@
-from datetime import datetime
+from datetime import datetime, timedelta
+from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import and_, or_, select
@@ -7,7 +8,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.api.deps import get_usuario_actual
 from app.db.database import get_db
 from app.models import Espacio, EstadoReserva, Reserva, Rol, Usuario
-from app.schemas.reserva import CambioReservaIn, ReservaIn, ReservaOut
+from app.schemas.reserva import CambioReservaIn, ReservaIn, ReservaOut, ReservaPeriodicaIn
 from app.services import disponibilidad, permisos
 
 router = APIRouter(prefix="/reservas", tags=["reservas"])
@@ -197,3 +198,112 @@ def cancelar_reserva(
     reserva.estado = EstadoReserva.CANCELADA
     db.commit()
     return reserva
+
+
+# --- Reservas periódicas (HU-12) ---
+
+# Como mucho un cuatrimestre largo: que no se puedan bloquear aulas por años
+MAX_SEMANAS = 26
+
+
+@router.post("/periodicas", response_model=list[ReservaOut], status_code=status.HTTP_201_CREATED)
+def crear_reservas_periodicas(
+    datos: ReservaPeriodicaIn,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(get_usuario_actual),
+):
+    """Reserva el mismo espacio y horario todas las semanas hasta `hasta` (HU-12).
+
+    Todo o nada: si alguna fecha se pisa con otra reserva, no se crea ninguna y el
+    mensaje dice qué fechas chocan.
+    """
+    if not permisos.puede_reservar_periodicas(usuario.rol):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Solo los docentes pueden hacer reservas periódicas.")
+    espacio = db.scalars(
+        select(Espacio)
+        .where(Espacio.id == datos.espacio_id)
+        .options(selectinload(Espacio.sede), selectinload(Espacio.equipamiento))
+    ).one_or_none()
+    if espacio is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "El espacio no existe.")
+    if not permisos.puede_reservar(usuario.rol, espacio.tipo):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Tu rol no puede reservar este tipo de espacio.")
+
+    validar_franja(datos)
+    catedra = catedra_segun_rol(usuario.rol, datos)
+    if datos.hasta < datos.fecha:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY, "La fecha de fin tiene que ser posterior a la primera fecha."
+        )
+    fechas = []
+    fecha = datos.fecha
+    while fecha <= datos.hasta:
+        fechas.append(fecha)
+        fecha += timedelta(weeks=1)
+    if len(fechas) > MAX_SEMANAS:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            f"Una reserva periódica puede tener hasta {MAX_SEMANAS} semanas.",
+        )
+
+    choques = [
+        (fecha, choque)
+        for fecha in fechas
+        if (choque := disponibilidad.reserva_solapada(db, espacio.id, fecha, datos.hora_inicio, datos.hora_fin))
+    ]
+    if choques:
+        detalle = ", ".join(
+            f"{fecha:%d/%m} (reservado de {choque.hora_inicio:%H:%M} a {choque.hora_fin:%H:%M})"
+            for fecha, choque in choques
+        )
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            f"No se reservó ninguna fecha: el espacio {espacio.nombre} ya está ocupado el {detalle}.",
+        )
+
+    serie_id = uuid4().hex
+    reservas = [
+        Reserva(
+            espacio=espacio,
+            usuario=usuario,
+            fecha=fecha,
+            hora_inicio=datos.hora_inicio,
+            hora_fin=datos.hora_fin,
+            motivo=datos.motivo,
+            catedra=catedra,
+            estado=EstadoReserva.CONFIRMADA,
+            serie_id=serie_id,
+        )
+        for fecha in fechas
+    ]
+    db.add_all(reservas)
+    db.commit()
+    return reservas
+
+
+@router.post("/series/{serie_id}/cancelar", response_model=list[ReservaOut])
+def cancelar_serie(
+    serie_id: str,
+    db: Session = Depends(get_db),
+    usuario: Usuario = Depends(get_usuario_actual),
+):
+    """Cancela juntas las reservas de una serie que todavía no empezaron (HU-12).
+
+    Las que ya pasaron quedan como estaban: son historial.
+    """
+    reservas = db.scalars(
+        select(Reserva)
+        .where(Reserva.serie_id == serie_id, Reserva.estado == EstadoReserva.CONFIRMADA)
+        .options(*CARGAR_RESERVA)
+        .order_by(Reserva.fecha)
+    ).all()
+    ahora = disponibilidad.ahora()
+    futuras = [r for r in reservas if datetime.combine(r.fecha, r.hora_inicio) > ahora]
+    if not futuras:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "La serie no tiene reservas futuras para cancelar.")
+    if not permisos.puede_gestionar_reserva(usuario.rol, futuras[0].usuario_id == usuario.id):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Solo podés cancelar tus propias reservas.")
+    for reserva in futuras:
+        reserva.estado = EstadoReserva.CANCELADA
+    db.commit()
+    return futuras

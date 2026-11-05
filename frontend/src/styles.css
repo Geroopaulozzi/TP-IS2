@@ -217,6 +217,8 @@ a { color: var(--color-primario); }
 .acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .acciones > * { flex: 1 1 auto; }
 
+.repetir { border: none; padding: 0; margin: 0 0 12px; }
+
 .acciones-columna { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 
 /* Diálogo de confirmación (cancelar una reserva) */
@@ -238,6 +240,18 @@ a { color: var(--color-primario); }
 .btn-peligro:hover { background: #a2362f; }
 
 .btn-chico { min-height: 36px; padding: 0 12px; font-size: 14px; }
+.etiqueta {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #e8edf8;
+  color: var(--color-primario-oscuro);
+  font-size: 12px;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
 .acciones-reserva { display: flex; flex-wrap: wrap; gap: 8px; }
 .reserva-card .acciones-reserva { margin-top: 4px; }
 

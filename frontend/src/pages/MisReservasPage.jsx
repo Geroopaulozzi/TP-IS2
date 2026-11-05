@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 
 import Confirmar from '../components/Confirmar.jsx'
 import { useSesion } from '../context/SesionContext.jsx'
-import { cancelarReserva, getMisReservas } from '../services/api.js'
+import { cancelarReserva, cancelarSerie, getMisReservas } from '../services/api.js'
 import { fechaCorta } from '../services/horarios.js'
 
 const hhmm = (hora) => hora.slice(0, 5)
@@ -18,17 +18,35 @@ export default function MisReservasPage() {
   const [aCancelar, setACancelar] = useState(null)
   const [cancelando, setCancelando] = useState(false)
   const [aviso, setAviso] = useState(null)
+  // Si la reserva es de una serie semanal, se puede cancelar toda la serie (HU-12)
+  const [todaLaSerie, setTodaLaSerie] = useState(false)
 
   useEffect(() => {
     getMisReservas().then(setReservas).catch((e) => setError(e.message))
   }, [])
 
+  const deLaSerie = aCancelar?.serie_id ? reservas.filter((r) => r.serie_id === aCancelar.serie_id) : []
+
+  function abrirCancelacion(reserva) {
+    setTodaLaSerie(false)
+    setACancelar(reserva)
+  }
+
   async function confirmarCancelacion() {
     setCancelando(true)
     try {
-      await cancelarReserva(aCancelar.id)
-      setReservas(reservas.filter((r) => r.id !== aCancelar.id))
-      setAviso({ ok: true, texto: `Reserva cancelada: ${describir(aCancelar)}.` })
+      if (todaLaSerie) {
+        const canceladas = await cancelarSerie(aCancelar.serie_id)
+        setReservas(reservas.filter((r) => r.serie_id !== aCancelar.serie_id))
+        setAviso({
+          ok: true,
+          texto: `Se cancelaron ${canceladas.length} reservas de la serie de ${aCancelar.espacio.nombre}.`,
+        })
+      } else {
+        await cancelarReserva(aCancelar.id)
+        setReservas(reservas.filter((r) => r.id !== aCancelar.id))
+        setAviso({ ok: true, texto: `Reserva cancelada: ${describir(aCancelar)}.` })
+      }
     } catch (e) {
       setAviso({ ok: false, texto: e.message })
     } finally {
@@ -54,6 +72,12 @@ export default function MisReservasPage() {
           onVolver={() => setACancelar(null)}
         >
           <p>{describir(aCancelar)}. El espacio va a quedar libre para otros.</p>
+          {deLaSerie.length > 1 && (
+            <label className="check">
+              <input type="checkbox" checked={todaLaSerie} onChange={(e) => setTodaLaSerie(e.target.checked)} />
+              Cancelar toda la serie semanal ({deLaSerie.length} fechas)
+            </label>
+          )}
         </Confirmar>
       )}
     </>
@@ -105,7 +129,7 @@ export default function MisReservasPage() {
         <tbody>
           {reservas.map((reserva) => (
             <tr key={reserva.id}>
-              <td>{reserva.espacio.nombre}</td>
+              <td>{reserva.espacio.nombre}<Semanal reserva={reserva} /></td>
               <td>{reserva.espacio.sede.nombre}</td>
               <td>{capitalizar(fechaCorta(reserva.fecha))}</td>
               <td>{hhmm(reserva.hora_inicio)} a {hhmm(reserva.hora_fin)}</td>
@@ -113,7 +137,7 @@ export default function MisReservasPage() {
               {veTodas && <td>{reserva.usuario.nombre}</td>}
               <td className="acciones-reserva">
                 <LinkModificar reserva={reserva} />
-                <BotonCancelar reserva={reserva} onClick={setACancelar} />
+                <BotonCancelar reserva={reserva} onClick={abrirCancelacion} />
               </td>
             </tr>
           ))}
@@ -123,7 +147,7 @@ export default function MisReservasPage() {
       <ul className="reservas-cards">
         {reservas.map((reserva) => (
           <li key={reserva.id} className="card reserva-card">
-            <strong>{reserva.espacio.nombre}</strong>
+            <strong>{reserva.espacio.nombre}<Semanal reserva={reserva} /></strong>
             <div className="muted">{reserva.espacio.sede.nombre}</div>
             <div>
               {capitalizar(fechaCorta(reserva.fecha))} · {hhmm(reserva.hora_inicio)} a{' '}
@@ -133,7 +157,7 @@ export default function MisReservasPage() {
             {veTodas && <div className="muted">Reservó: {reserva.usuario.nombre}</div>}
             <div className="acciones-reserva">
               <LinkModificar reserva={reserva} />
-              <BotonCancelar reserva={reserva} onClick={setACancelar} />
+              <BotonCancelar reserva={reserva} onClick={abrirCancelacion} />
             </div>
           </li>
         ))}
@@ -145,6 +169,11 @@ export default function MisReservasPage() {
 // "Aula 101 · mar 3/11, 8:00 a 10:00"
 function describir(reserva) {
   return `${reserva.espacio.nombre} · ${fechaCorta(reserva.fecha)}, ${hhmm(reserva.hora_inicio)} a ${hhmm(reserva.hora_fin)}`
+}
+
+// Marca de las reservas que son parte de una serie semanal (HU-12)
+function Semanal({ reserva }) {
+  return reserva.serie_id ? <span className="etiqueta">Semanal</span> : null
 }
 
 function LinkModificar({ reserva }) {

@@ -24,7 +24,7 @@ Historias de usuario con sus criterios de aceptación. Una historia está termin
 | HU-09 Ver mis reservas | 3 | ✓ Hecha |
 | HU-10 Cancelar una reserva | 4 | ✓ Hecha |
 | HU-11 Modificar una reserva | 4 | ✓ Hecha |
-| HU-12 Reservas periódicas | 4 | Pendiente |
+| HU-12 Reservas periódicas | 4 | ✓ Hecha |
 | HU-13 Uso desde PC y celular | Todos | Falta revisar en un navegador real (S4-04) |
 
 Un criterio se tilda cuando está hecho y tiene tests que lo prueban.
@@ -197,13 +197,13 @@ Valen para todas las historias.
 - [x] Si el cambio genera un solapamiento, se rechaza y la reserva original queda como estaba.
 
 ### HU-12 · Reservas periódicas (docente)
-**Tarea:** S4-03 · **Requisito:** RF2 · RF3 · **Prioridad:** Podría · **Estado:** Pendiente (Sprint 4)
+**Tarea:** S4-03 · **Requisito:** RF2 · RF3 · **Prioridad:** Podría · **Estado:** ✓ Hecha
 
 > Como docente, quiero reservar el mismo espacio todas las semanas en un día y horario fijos hasta una fecha de fin.
 
-- [ ] Indico día de la semana, horario y fecha de fin, y se crea una reserva por cada semana.
-- [ ] Si alguna de las fechas se solapa, no se crea ninguna y veo qué fechas chocan (todo o nada).
-- [ ] Puedo cancelar todas las reservas de la serie juntas.
+- [x] Indico día de la semana, horario y fecha de fin, y se crea una reserva por cada semana.
+- [x] Si alguna de las fechas se solapa, no se crea ninguna y veo qué fechas chocan (todo o nada).
+- [x] Puedo cancelar todas las reservas de la serie juntas.
 
 ### HU-13 · Uso desde PC y celular
 **Tareas:** S1-06, S2-05, S2-06, S3-05, S4-04 · **Requisito:** RNF3 · **Prioridad:** Debe · **Estado:** Falta revisar las pantallas en un navegador real (S4-04)
