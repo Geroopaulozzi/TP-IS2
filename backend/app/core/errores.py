@@ -8,6 +8,7 @@ pantallas la muestran tal cual y nunca aparece un "Error 422" suelto.
 from fastapi import Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError
 
 # Cómo se llama cada campo en las pantallas
 NOMBRES = {
@@ -55,4 +56,17 @@ async def validacion_como_texto(request: Request, exc: RequestValidationError) -
     return JSONResponse(
         status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
         content={"detail": mensaje(exc.errors()[0])},
+    )
+
+
+async def base_ocupada(request: Request, exc: OperationalError) -> JSONResponse:
+    """Si la base sigue ocupada después de esperar (muchos pedidos guardando a la vez), 503 en vez de 500.
+
+    Cualquier otro error de la base se deja pasar como error del servidor.
+    """
+    if "database is locked" not in str(exc.orig):
+        raise exc
+    return JSONResponse(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        content={"detail": "Hay muchos pedidos a la vez. Probá de nuevo en unos segundos."},
     )

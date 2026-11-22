@@ -1,18 +1,12 @@
 """Búsqueda de espacios libres (HU-03, HU-04) y regla de solapamiento (la usa también S3-02)."""
 
 from datetime import date, datetime, time
-from threading import Lock
 
 from sqlalchemy import and_, exists, func, select
 from sqlalchemy.orm import Session
 
 from app.models import Espacio, EstadoReserva, Reserva, TipoEspacio, espacio_equipamiento
 from app.services.consultas import CON_SEDE_Y_EQUIPAMIENTO
-
-# Revisar si hay choque y guardar la reserva tiene que pasar de a un pedido por vez: si no,
-# dos pedidos simultáneos para el mismo horario pasan los dos el control y se crean los dos.
-# Alcanza con un candado porque el backend corre en un solo proceso (uvicorn sin --workers).
-GUARDAR_RESERVAS = Lock()
 
 # Horario de reservas (regla general del backlog): de 8 a 23, en bloques de 30 minutos.
 # El frontend tiene las mismas en src/services/horarios.js.
