@@ -48,7 +48,7 @@ def catedra_segun_rol(rol: Rol, datos: CambioReservaIn) -> str | None:
 def rechazar_si_se_solapa(
     db: Session, espacio: Espacio, datos: CambioReservaIn, excluir_id: int | None = None
 ) -> None:
-    """409 con el horario que choca (HU-07). Llamarla dentro de GUARDAR_RESERVAS."""
+    """409 con el horario que choca (HU-07). Llamarla dentro de escritura_exclusiva (app.db.database)."""
     choque = disponibilidad.reserva_solapada(
         db, espacio.id, datos.fecha, datos.hora_inicio, datos.hora_fin, excluir_id
     )

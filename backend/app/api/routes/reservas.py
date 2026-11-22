@@ -16,8 +16,8 @@ from app.api.reglas_reserva import (
     validar_franja,
     verificar_dueno,
 )
-from app.db.database import get_db
-from app.models import EstadoReserva, Reserva, Usuario
+from app.db.database import escritura_exclusiva, get_db
+from app.models import Espacio, EstadoReserva, Reserva, Usuario
 from app.schemas.reserva import CambioReservaIn, ReservaIn, ReservaOut, ReservaPeriodicaIn
 from app.services import disponibilidad, permisos
 from app.services.consultas import RESERVA_COMPLETA
@@ -63,7 +63,7 @@ def crear_reserva(
     espacio = espacio_reservable(db, datos.espacio_id, usuario)
     validar_franja(datos)
     catedra = catedra_segun_rol(usuario.rol, datos)
-    with disponibilidad.GUARDAR_RESERVAS:
+    with escritura_exclusiva(db, Espacio, espacio.id):
         rechazar_si_se_solapa(db, espacio, datos)
         reserva = Reserva(
             espacio=espacio,
@@ -75,7 +75,6 @@ def crear_reserva(
             catedra=catedra,
         )
         db.add(reserva)
-        db.commit()
     db.refresh(reserva)
     return reserva
 
@@ -98,7 +97,7 @@ def crear_reservas_periodicas(
     catedra = catedra_segun_rol(usuario.rol, datos)
     fechas = fechas_semanales(datos.fecha, datos.hasta)
 
-    with disponibilidad.GUARDAR_RESERVAS:
+    with escritura_exclusiva(db, Espacio, espacio.id):
         choques = [
             (fecha, choque)
             for fecha in fechas
@@ -129,7 +128,6 @@ def crear_reservas_periodicas(
             for fecha in fechas
         ]
         db.add_all(reservas)
-        db.commit()
     return reservas
 
 
@@ -161,14 +159,13 @@ def modificar_reserva(
     reserva = reserva_gestionable(db, reserva_id, usuario, "modificar")
     validar_franja(datos)
     catedra = catedra_segun_rol(reserva.usuario.rol, datos)
-    with disponibilidad.GUARDAR_RESERVAS:
+    with escritura_exclusiva(db, Espacio, reserva.espacio_id):
         rechazar_si_se_solapa(db, reserva.espacio, datos, excluir_id=reserva.id)
         reserva.fecha = datos.fecha
         reserva.hora_inicio = datos.hora_inicio
         reserva.hora_fin = datos.hora_fin
         reserva.motivo = datos.motivo
         reserva.catedra = catedra
-        db.commit()
     return reserva
 
 
