@@ -73,12 +73,14 @@ Para cortar cualquiera: `Ctrl+C` en su terminal.
 
 ### Usuarios de prueba
 
-Uno por rol. Se entra con el usuario o con el mail (`<usuario>@reserva.local`).
+Uno por rol, y un segundo docente y un segundo alumno para mostrar a dos personas reservando lo mismo a la vez (cada pestaña del navegador tiene su propia sesión). Se entra con el usuario o con el mail (`<usuario>@reserva.local`).
 
 | Usuario | Contraseña | Rol |
 |---|---|---|
 | `docente` | `Docente.2026` | Docente |
+| `docente2` | `Docente2.2026` | Docente |
 | `alumno` | `Alumno.2026` | Alumno |
+| `alumno2` | `Alumno2.2026` | Alumno |
 | `centro` | `Centro.2026` | Centro de estudiantes |
 | `admin` | `Admin.2026` | Administrador |
 

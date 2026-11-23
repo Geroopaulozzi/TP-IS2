@@ -44,13 +44,16 @@ ESPACIOS = [
     ("Ciudad Universitaria", "Sala de estudio grupal", TipoEspacio.SALA_ESTUDIO, 12, ["Proyector", "PCs"]),
 ]
 
-# Un usuario por rol para la demo (username, contraseña, nombre, rol).
+# Usuarios de la demo (username, contraseña, nombre, rol): uno por rol, y un segundo docente
+# y un segundo alumno para mostrar a dos personas reservando lo mismo a la vez.
 # Las contraseñas cumplen las reglas de app.core.seguridad.REGLAS_PASSWORD.
 # El mail es <username>@reserva.local y ya viene verificado.
 # Las credenciales están también en el README del backend.
 USUARIOS = [
     ("docente", "Docente.2026", "Laura Gómez", Rol.DOCENTE),
+    ("docente2", "Docente2.2026", "Carlos Ruiz", Rol.DOCENTE),
     ("alumno", "Alumno.2026", "Martín Pérez", Rol.ALUMNO),
+    ("alumno2", "Alumno2.2026", "Sofía Díaz", Rol.ALUMNO),
     ("centro", "Centro.2026", "Centro de Estudiantes", Rol.CENTRO_ESTUDIANTES),
     ("admin", "Admin.2026", "Administración", Rol.ADMIN),
 ]

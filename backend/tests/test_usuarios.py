@@ -2,6 +2,7 @@
 
 import pytest
 
+from app.db.seed import USUARIOS
 from app.models import Usuario
 from tests.conftest import auth, id_de, login
 
@@ -12,7 +13,7 @@ def test_admin_lista_los_usuarios(client):
     response = client.get("/usuarios", headers=auth(token))
 
     assert response.status_code == 200
-    assert {u["username"] for u in response.json()} == {"docente", "alumno", "centro", "admin"}
+    assert {u["username"] for u in response.json()} == {username for username, *_ in USUARIOS}
     assert all("password_hash" not in u for u in response.json())
 
 
@@ -70,3 +71,9 @@ def test_solo_el_admin_gestiona_usuarios(client, db, username):
 
 def test_sin_sesion_da_401(client):
     assert client.get("/usuarios").status_code == 401
+
+
+@pytest.mark.parametrize("username, password", [(u, p) for u, p, *_ in USUARIOS])
+def test_todos_los_usuarios_de_la_demo_pueden_entrar(client, username, password):
+    # Las credenciales del README: dos docentes y dos alumnos para mostrar reservas simultáneas
+    assert login(client, username, password)["usuario"]["username"] == username

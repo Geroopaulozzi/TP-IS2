@@ -29,7 +29,7 @@ export function mockApi(rutas = {}) {
 
 // Muestra la app completa en la ruta indicada. Con `token`, arranca con esa sesión guardada.
 export function mostrar(ruta, { token } = {}) {
-  if (token) localStorage.setItem('reserva.token', token)
+  if (token) sessionStorage.setItem('reserva.token', token)
   return render(
     <MemoryRouter initialEntries={[ruta]}>
       <SesionProvider>

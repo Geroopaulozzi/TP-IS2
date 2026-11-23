@@ -35,7 +35,7 @@ describe('rutas protegidas (HU-01)', () => {
     mostrar('/buscar', { token: 'vencido' })
 
     expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument()
-    expect(localStorage.getItem('reserva.token')).toBeNull()
+    expect(sessionStorage.getItem('reserva.token')).toBeNull()
   })
 
   it('si el backend no responde, pide login sin borrar el token', async () => {
@@ -44,7 +44,7 @@ describe('rutas protegidas (HU-01)', () => {
     mostrar('/buscar', { token: DOCENTE.token })
 
     expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument()
-    expect(localStorage.getItem('reserva.token')).toBe(DOCENTE.token)
+    expect(sessionStorage.getItem('reserva.token')).toBe(DOCENTE.token)
   })
 
   it('con sesión, login y registro llevan a la búsqueda', async () => {

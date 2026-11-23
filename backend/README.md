@@ -60,12 +60,14 @@ Borra las tablas de `reserva.db`, las vuelve a crear y las carga con datos de ej
 - 3 sedes: Paseo Colón, Las Heras y Ciudad Universitaria.
 - 20 espacios de los cuatro tipos (aulas, laboratorios, salas de estudio y espacios de lectura), con distintas capacidades.
 - Equipamiento: proyector y PCs, repartido entre los espacios.
-- Un usuario por rol para la demo:
+- Un usuario por rol para la demo, y un segundo docente y un segundo alumno:
 
   | Usuario | Contraseña | Rol |
   |---|---|---|
   | `docente` | `Docente.2026` | Docente |
+  | `docente2` | `Docente2.2026` | Docente |
   | `alumno` | `Alumno.2026` | Alumno |
+  | `alumno2` | `Alumno2.2026` | Alumno |
   | `centro` | `Centro.2026` | Centro de estudiantes |
   | `admin` | `Admin.2026` | Administrador |
 

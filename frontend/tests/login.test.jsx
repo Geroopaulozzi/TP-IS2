@@ -23,7 +23,9 @@ describe('login (HU-01)', () => {
     await ingresar('docente', 'Docente.2026')
 
     expect(await screen.findByRole('heading', { name: 'Buscar aulas' })).toBeInTheDocument()
-    expect(localStorage.getItem('reserva.token')).toBe(DOCENTE.token)
+    expect(sessionStorage.getItem('reserva.token')).toBe(DOCENTE.token)
+    // No en localStorage, que comparten las pestañas: cada pestaña puede tener otro usuario
+    expect(localStorage.getItem('reserva.token')).toBeNull()
     const [, opciones] = fetchFalso.mock.calls[0]
     expect(JSON.parse(opciones.body)).toEqual({ username: 'docente', password: 'Docente.2026' })
   })
@@ -66,7 +68,7 @@ describe('login (HU-01)', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Usuario o contraseña incorrectos')
     expect(screen.getByRole('button', { name: 'Ingresar' })).toBeEnabled()
-    expect(localStorage.getItem('reserva.token')).toBeNull()
+    expect(sessionStorage.getItem('reserva.token')).toBeNull()
   })
 
   it('con el mail sin verificar ofrece reenviar el mail (HU-15)', async () => {
@@ -105,7 +107,7 @@ describe('cerrar sesión (HU-01)', () => {
     await user.click(await screen.findByRole('button', { name: 'Salir' }))
 
     expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument()
-    expect(localStorage.getItem('reserva.token')).toBeNull()
+    expect(sessionStorage.getItem('reserva.token')).toBeNull()
     expect(fetchFalso.mock.calls.map(([url]) => url)).toContain('/api/auth/logout')
   })
 
@@ -117,7 +119,7 @@ describe('cerrar sesión (HU-01)', () => {
     await user.click(await screen.findByRole('button', { name: 'Salir' }))
 
     expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument()
-    expect(localStorage.getItem('reserva.token')).toBeNull()
+    expect(sessionStorage.getItem('reserva.token')).toBeNull()
   })
 })
 

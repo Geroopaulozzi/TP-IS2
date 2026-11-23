@@ -23,11 +23,13 @@ export class ApiError extends Error {
   }
 }
 
-// Token de la sesión. Se guarda en localStorage para que la sesión siga al recargar la página.
-// El navegador puede bloquear localStorage (modo privado estricto): en ese caso no se recuerda.
+// Token de la sesión. Va en sessionStorage, que es de cada pestaña: sigue al recargar la página,
+// pero cada pestaña tiene su propia sesión (se pueden tener dos usuarios en dos pestañas) y al
+// cerrar la pestaña se cierra la sesión, que conviene en computadoras compartidas.
+// El navegador puede bloquear el almacenamiento (modo privado estricto): en ese caso no se recuerda.
 export function getToken() {
   try {
-    return localStorage.getItem(CLAVE_TOKEN)
+    return sessionStorage.getItem(CLAVE_TOKEN)
   } catch {
     return null
   }
@@ -35,15 +37,15 @@ export function getToken() {
 
 export function setToken(token) {
   try {
-    localStorage.setItem(CLAVE_TOKEN, token)
+    sessionStorage.setItem(CLAVE_TOKEN, token)
   } catch {
-    // sin localStorage la sesión dura hasta recargar
+    // sin sessionStorage la sesión dura hasta recargar
   }
 }
 
 export function borrarToken() {
   try {
-    localStorage.removeItem(CLAVE_TOKEN)
+    sessionStorage.removeItem(CLAVE_TOKEN)
   } catch {
     // nada que borrar
   }
