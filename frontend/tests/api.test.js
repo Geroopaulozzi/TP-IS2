@@ -114,8 +114,8 @@ describe('token de la sesión', () => {
     expect(avisos).toEqual(['perdida'])
   })
 
-  it('funciona aunque el navegador bloquee localStorage', () => {
-    vi.stubGlobal('localStorage', {
+  it('funciona aunque el navegador bloquee sessionStorage', () => {
+    vi.stubGlobal('sessionStorage', {
       getItem: () => { throw new Error('bloqueado') },
       setItem: () => { throw new Error('bloqueado') },
       removeItem: () => { throw new Error('bloqueado') },

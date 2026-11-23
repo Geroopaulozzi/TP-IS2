@@ -13,7 +13,7 @@ Todas las fechas son relativas al día de la demo: "mañana" es el día siguient
    python -m app.db.seed
    ```
 
-   Tiene que decir `Base cargada: 3 sedes, 20 espacios, 4 usuarios y 6 reservas a partir de mañana.`
+   Tiene que decir `Base cargada: 3 sedes, 20 espacios, 6 usuarios y 6 reservas a partir de mañana.`
 
 2. **Levantar todo**, cada uno en su terminal (ver el [README](../README.md#2-todas-las-veces-levantar)):
 
@@ -23,14 +23,16 @@ Todas las fechas son relativas al día de la demo: "mañana" es el día siguient
    | 2 · frontend | `npm run dev` | http://localhost:5173 |
    | 3 · mails | `mailpit` | http://localhost:8025 |
 
-3. **Abrir en el navegador:** la app (http://localhost:5173) y, en otra pestaña, Mailpit (http://localhost:8025). Tener a mano una **ventana de incógnito** para entrar con un segundo usuario sin cerrar la sesión del primero.
+3. **Abrir en el navegador:** la app (http://localhost:5173) y, en otra pestaña, Mailpit (http://localhost:8025). Cada pestaña tiene su propia sesión, así que se puede entrar con otro usuario en otra pestaña sin cerrar la del primero (también sirve una ventana de incógnito).
 
 4. **Usuarios de prueba** (la contraseña es el usuario con mayúscula y `.2026`):
 
    | Usuario | Contraseña | Rol |
    |---|---|---|
    | `docente` | `Docente.2026` | Docente |
+   | `docente2` | `Docente2.2026` | Docente |
    | `alumno` | `Alumno.2026` | Alumno |
+   | `alumno2` | `Alumno2.2026` | Alumno |
    | `centro` | `Centro.2026` | Centro de estudiantes |
    | `admin` | `Admin.2026` | Administrador |
 
@@ -66,7 +68,11 @@ Todas las fechas son relativas al día de la demo: "mañana" es el día siguient
 2. Tocar **Reservar** en el Aula 201 y cambiar el horario a **11:00 a 13:00**. Completar cátedra y motivo, y confirmar. **Se ve:** "El espacio Aula 201 ya está reservado de 10:00 a 12:00. Elegí otro horario u otro espacio.", con los horarios marcados en rojo. No se crea nada.
 3. Volver a **12:00 a 14:00** y confirmar. **Se ve:** se acepta, porque es contigua.
 
-> Para contar: el control se hace en el backend, así que aunque se llame a la API directamente no se puede crear un solapamiento. Hay tests de todos los casos: mismo horario, se pisa al inicio, al final, una contiene a la otra, contiguas y otra aula. También hay uno de 10 pedidos simultáneos al mismo horario.
+4. **Dos personas a la vez.** Abrir dos pestañas: en una entrar como `docente` y en la otra como `docente2` (Carlos Ruiz). En las dos, buscar **pasado mañana de 8:00 a 10:00** y tocar **Reservar** en el **Aula 101**. Completar cátedra y motivo en las dos, pero todavía sin confirmar. **Se ve:** a los dos el aula les aparece libre.
+5. Confirmar en la pestaña de `docente`. **Se ve:** "Reserva confirmada".
+6. Confirmar en la pestaña de `docente2`. **Se ve:** "El espacio Aula 101 ya está reservado de 08:00 a 10:00…". No se crea la segunda. Lo mismo con `alumno` y `alumno2` en una sala de estudio.
+
+> Para contar: el control se hace en el backend, así que aunque se llame a la API directamente no se puede crear un solapamiento. Revisar y guardar pasa de a un pedido por vez y el bloqueo lo hace la base (transacción exclusiva), así que vale aunque los dos aprieten "Confirmar" en el mismo instante, y aunque el backend corra en varios procesos. Hay tests de todos los casos: mismo horario, se pisa al inicio, al final, una contiene a la otra, contiguas y otra aula, 10 pedidos simultáneos y pedidos desde procesos separados.
 
 ### 5. Mis reservas, modificar y cancelar (2 min)
 
