@@ -11,6 +11,7 @@ from app.models import Rol, TipoEspacio, Usuario
 from app.services.permisos import (
     TIPOS_RESERVABLES,
     gestiona_usuarios,
+    hace_reservas,
     puede_reservar,
     puede_reservar_periodicas,
     ve_todas_las_reservas,
@@ -27,7 +28,7 @@ SALA, LECTURA = TipoEspacio.SALA_ESTUDIO, TipoEspacio.ESPACIO_LECTURA
         (Rol.DOCENTE, {AULA, LAB}),
         (Rol.ALUMNO, {SALA, LECTURA}),
         (Rol.CENTRO_ESTUDIANTES, {SALA, LECTURA}),
-        (Rol.ADMIN, {AULA, LAB, SALA, LECTURA}),
+        (Rol.ADMIN, set()),
     ],
 )
 def test_que_espacios_puede_reservar_cada_rol(rol, permitidos):
@@ -37,6 +38,10 @@ def test_que_espacios_puede_reservar_cada_rol(rol, permitidos):
 
 def test_todos_los_roles_tienen_permisos_definidos():
     assert set(TIPOS_RESERVABLES) == set(Rol)
+
+
+def test_el_admin_es_el_unico_que_no_hace_reservas():
+    assert [r for r in Rol if not hace_reservas(r)] == [Rol.ADMIN]
 
 
 def test_solo_el_docente_hace_reservas_periodicas():
@@ -57,6 +62,7 @@ def test_me_devuelve_los_permisos_del_rol(client):
     permisos = client.get("/auth/me", headers=auth(token)).json()["permisos"]
 
     assert set(permisos["tipos_reservables"]) == {"sala_estudio", "espacio_lectura"}
+    assert permisos["hace_reservas"] is True
     assert permisos["reservas_periodicas"] is False
     assert permisos["ve_todas_las_reservas"] is False
     assert permisos["gestiona_usuarios"] is False
@@ -65,7 +71,8 @@ def test_me_devuelve_los_permisos_del_rol(client):
 def test_login_devuelve_los_permisos_del_admin(client):
     permisos = login(client, "admin")["permisos"]
 
-    assert set(permisos["tipos_reservables"]) == {t.value for t in TipoEspacio}
+    assert permisos["tipos_reservables"] == []
+    assert permisos["hace_reservas"] is False
     assert permisos["ve_todas_las_reservas"] is True
     assert permisos["gestiona_usuarios"] is True
 

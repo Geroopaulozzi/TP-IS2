@@ -48,7 +48,8 @@ function backend({ sesion = DOCENTE, reservas = [DOCENTE_RESERVA, DOCENTE_RESERV
 
 async function abrir(sesion = DOCENTE) {
   mostrar('/mis-reservas', { token: sesion.token })
-  await screen.findByRole('heading', { name: 'Mis reservas' })
+  // El admin ve las reservas de todos: la sección se llama "Reservas"
+  await screen.findByRole('heading', { name: sesion === ADMIN ? 'Reservas' : 'Mis reservas' })
   // Mientras carga se ve el título con tarjetas de carga: esperar a que lleguen las reservas
   await vi.waitFor(() => expect(screen.queryByText('Cargando reservas…')).toBeNull())
 }
@@ -102,6 +103,23 @@ describe('ver mis reservas (HU-09)', () => {
     expect(await screen.findByRole('columnheader', { name: 'Usuario' })).toBeInTheDocument()
     expect(screen.getAllByText('Laura Gómez').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Martín Pérez').length).toBeGreaterThan(0)
+  })
+
+  it('el admin tiene "Reservas" en la barra y no la búsqueda, porque no reserva', async () => {
+    backend({ sesion: ADMIN })
+    await abrir(ADMIN)
+
+    expect(screen.getByRole('link', { name: 'Reservas' })).toHaveAttribute('href', '/mis-reservas')
+    expect(screen.queryByRole('link', { name: 'Mis reservas' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Buscar aulas' })).not.toBeInTheDocument()
+  })
+
+  it('el admin sin reservas en el sistema no ve el botón de buscar', async () => {
+    backend({ sesion: ADMIN, reservas: [] })
+    await abrir(ADMIN)
+
+    expect(screen.getByText('Todavía no hay reservas.')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Buscar aulas' })).not.toBeInTheDocument()
   })
 
   it('el docente no ve la columna de usuario', async () => {

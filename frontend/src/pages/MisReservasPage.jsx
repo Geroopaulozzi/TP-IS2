@@ -10,6 +10,7 @@ import { useAvisos } from '../context/AvisosContext.jsx'
 import { useSesion } from '../context/SesionContext.jsx'
 import { cancelarReserva, cancelarSerie, getMisReservas } from '../services/api.js'
 import { fechaCorta, fechaTitulo, horaLegible, nombreDia } from '../services/horarios.js'
+import { nombreReservas } from '../services/roles.js'
 
 // Las reservas (ya ordenadas por fecha) agrupadas por día, para la agenda del celular
 function porDia(reservas) {
@@ -24,6 +25,7 @@ function porDia(reservas) {
 export default function MisReservasPage() {
   const { permisos } = useSesion()
   const veTodas = Boolean(permisos?.ve_todas_las_reservas)
+  const titulo = nombreReservas(permisos)
   const [reservas, setReservas] = useState(null)
   const [error, setError] = useState(null)
   // Reserva que se está por cancelar (el diálogo está abierto), y el resultado de la última
@@ -93,7 +95,7 @@ export default function MisReservasPage() {
   if (error) {
     return (
       <>
-        <h1>Mis reservas</h1>
+        <h1>{titulo}</h1>
         <p className="alert alert-error" role="alert">{error}</p>
       </>
     )
@@ -102,7 +104,7 @@ export default function MisReservasPage() {
   if (!reservas) {
     return (
       <>
-        <h1>Mis reservas</h1>
+        <h1>{titulo}</h1>
         <Esqueleto texto="Cargando reservas…" />
       </>
     )
@@ -111,14 +113,14 @@ export default function MisReservasPage() {
   if (reservas.length === 0) {
     return (
       <>
-        <h1>Mis reservas</h1>
+        <h1>{titulo}</h1>
         {dialogo}
         <EstadoVacio
           icono={CalendarX}
           titulo="Sin reservas"
-          accion={<Link to="/buscar" className="btn">Buscar aulas</Link>}
+          accion={permisos?.hace_reservas && <Link to="/buscar" className="btn">Buscar aulas</Link>}
         >
-          Todavía no tenés reservas.
+          {veTodas ? 'Todavía no hay reservas.' : 'Todavía no tenés reservas.'}
         </EstadoVacio>
       </>
     )
@@ -126,7 +128,7 @@ export default function MisReservasPage() {
 
   return (
     <>
-      <h1>Mis reservas</h1>
+      <h1>{titulo}</h1>
       {dialogo}
 
       <table className="tabla-reservas">

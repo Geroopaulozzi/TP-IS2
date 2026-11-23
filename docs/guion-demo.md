@@ -106,7 +106,7 @@ En una terminal del backend:
 python -m app.db.rendimiento
 ```
 
-**Se ve:** carga 200 espacios y 5.000 reservas en una base aparte, que no toca la de la demo. Muestra que la búsqueda tarda unos 20 ms y "Mis reservas" del admin, con las 5.000, unos 370 ms. El límite es 2 segundos.
+**Se ve:** carga 200 espacios y 5.000 reservas en una base aparte, que no toca la de la demo. Muestra que la búsqueda tarda unos 20 ms y "Reservas" del admin, con las 5.000, unos 370 ms. El límite es 2 segundos.
 
 ### 10. Uso desde el celular · RNF3 (1 min)
 

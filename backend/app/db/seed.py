@@ -64,7 +64,7 @@ RESERVAS_DEMO = [
     (1, "Laboratorio de Computación 1", "11:00", "13:00", "docente", "Recuperatorio", "Algoritmos y Programación I"),
     (1, "Sala de estudio A", "14:00", "16:00", "alumno", "Estudio grupal", None),
     (1, "Sala de estudio grupal", "10:00", "11:30", "centro", "Reunión del centro", None),
-    (2, "Aula Magna", "18:00", "21:00", "admin", "Otro", None),
+    (2, "Aula Magna", "18:00", "21:00", "docente", "Clase especial", "Física I"),
 ]
 
 

@@ -47,6 +47,7 @@ class PermisosOut(BaseModel):
     """Lo que el frontend necesita para no mostrar opciones que el rol no puede usar."""
 
     tipos_reservables: list[TipoEspacio]
+    hace_reservas: bool
     reservas_periodicas: bool
     ve_todas_las_reservas: bool
     requiere_catedra: bool

@@ -225,7 +225,7 @@ def test_sin_espacios_libres_devuelve_lista_vacia(client, token):
         ("docente", {"aula", "laboratorio"}),
         ("alumno", {"sala_estudio", "espacio_lectura"}),
         ("centro", {"sala_estudio", "espacio_lectura"}),
-        ("admin", {"aula", "laboratorio", "sala_estudio", "espacio_lectura"}),
+        ("admin", set()),  # no reserva: la búsqueda no le muestra nada
     ],
 )
 def test_solo_aparecen_los_tipos_que_el_rol_puede_reservar(client, username, tipos):
