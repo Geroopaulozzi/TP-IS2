@@ -109,8 +109,10 @@ src/
 ├── styles.css        # Estilos base de toda la app
 ├── components/       # Piezas reutilizables
 │   ├── Layout.jsx              # Barra superior (con el usuario y "Salir") + contenido
+│   ├── Inicio.jsx              # La ruta "/": a la pantalla de inicio del rol
 │   ├── RutaProtegida.jsx       # Sin sesión, manda al login
-│   ├── SoloSinSesion.jsx       # Login y registro: con sesión, manda a la búsqueda
+│   ├── SoloConPermiso.jsx      # Sin el permiso (ej. el admin en buscar), a su inicio
+│   ├── SoloSinSesion.jsx       # Login y registro: con sesión, manda a la pantalla de inicio
 │   ├── Campo.jsx               # Un campo de formulario: etiqueta, control y error
 │   ├── Aviso.jsx               # Cartel verde o rojo con el resultado de una acción
 │   ├── Confirmar.jsx           # Diálogo para confirmar (cancelar una reserva)
@@ -172,6 +174,7 @@ import { useSesion } from '../context/SesionContext.jsx'
 const { usuario, permisos } = useSesion()
 usuario.nombre, usuario.rol                 // 'docente' | 'alumno' | 'centro_estudiantes' | 'admin'
 permisos.tipos_reservables                  // ej. ['aula', 'laboratorio']
+permisos.hace_reservas                      // false solo para el admin: no ve buscar ni reservar
 permisos.reservas_periodicas                // true solo para docentes
 permisos.ve_todas_las_reservas              // true solo para el admin
 ```

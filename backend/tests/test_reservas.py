@@ -152,13 +152,13 @@ def test_mismo_horario_en_otra_aula_se_acepta(client, db, docente):
     assert response.status_code == 201, response.text
 
 
-def test_admin_puede_reservar_cualquier_tipo(client, db, admin):
-    response = crear(
-        client, admin, datos(db, espacio="Sala de estudio A", motivo="Reunión", catedra=None)
-    )
+@pytest.mark.parametrize("espacio", ["Aula 101", "Sala de estudio A"])
+def test_el_admin_no_hace_reservas(client, db, admin, espacio):
+    response = crear(client, admin, datos(db, espacio=espacio, motivo="Reunión", catedra=None))
 
-    assert response.status_code == 201, response.text
-    assert response.json()["catedra"] is None
+    assert response.status_code == 403
+    assert response.json()["detail"] == "El administrador no hace reservas: gestiona las de todos."
+    assert db.query(Reserva).filter_by(motivo="Reunión").count() == 0
 
 
 def test_sin_sesion_no_se_puede_reservar(client, db):

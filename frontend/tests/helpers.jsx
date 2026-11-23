@@ -8,7 +8,7 @@ import { SesionProvider } from '../src/context/SesionContext.jsx'
 export const DOCENTE = {
   token: 'token-docente',
   usuario: { id: 1, username: 'docente', nombre: 'Laura Gómez', email: 'docente@reserva.local', rol: 'docente' },
-  permisos: { tipos_reservables: ['aula', 'laboratorio'], reservas_periodicas: true, ve_todas_las_reservas: false, requiere_catedra: true, gestiona_usuarios: false },
+  permisos: { tipos_reservables: ['aula', 'laboratorio'], hace_reservas: true, reservas_periodicas: true, ve_todas_las_reservas: false, requiere_catedra: true, gestiona_usuarios: false },
 }
 
 // Simula el backend. `rutas` es { 'POST /auth/login': respuesta }, donde la respuesta es
@@ -50,14 +50,15 @@ export function conSesion(sesion = DOCENTE) {
 export const ALUMNO = {
   token: 'token-alumno',
   usuario: { id: 2, username: 'alumno', nombre: 'Martín Pérez', email: 'alumno@reserva.local', rol: 'alumno' },
-  permisos: { tipos_reservables: ['espacio_lectura', 'sala_estudio'], reservas_periodicas: false, ve_todas_las_reservas: false, requiere_catedra: false, gestiona_usuarios: false },
+  permisos: { tipos_reservables: ['espacio_lectura', 'sala_estudio'], hace_reservas: true, reservas_periodicas: false, ve_todas_las_reservas: false, requiere_catedra: false, gestiona_usuarios: false },
 }
 
 export const ADMIN = {
   token: 'token-admin',
   usuario: { id: 4, username: 'admin', nombre: 'Administración', email: 'admin@reserva.local', rol: 'admin' },
   permisos: {
-    tipos_reservables: ['aula', 'laboratorio', 'sala_estudio', 'espacio_lectura'],
+    tipos_reservables: [],
+    hace_reservas: false,
     reservas_periodicas: false,
     ve_todas_las_reservas: true,
     requiere_catedra: false,

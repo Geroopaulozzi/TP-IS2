@@ -3,7 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 
 import { AvisosProvider } from '../context/AvisosContext.jsx'
 import { useSesion } from '../context/SesionContext.jsx'
-import { NOMBRE_ROL } from '../services/roles.js'
+import { NOMBRE_ROL, nombreReservas } from '../services/roles.js'
 import Avatar from './Avatar.jsx'
 
 // Estructura común a todas las pantallas: barra superior, contenido y notificaciones.
@@ -29,13 +29,15 @@ export default function Layout() {
           {usuario && (
             <>
               <nav className="nav" aria-label="Secciones">
-                <NavLink to="/buscar">
-                  <Search size={22} className="icono" aria-hidden="true" />
-                  Buscar aulas
-                </NavLink>
+                {permisos?.hace_reservas && (
+                  <NavLink to="/buscar">
+                    <Search size={22} className="icono" aria-hidden="true" />
+                    Buscar aulas
+                  </NavLink>
+                )}
                 <NavLink to="/mis-reservas">
                   <CalendarDays size={22} className="icono" aria-hidden="true" />
-                  Mis reservas
+                  {nombreReservas(permisos)}
                 </NavLink>
                 {permisos?.gestiona_usuarios && (
                   <NavLink to="/usuarios">

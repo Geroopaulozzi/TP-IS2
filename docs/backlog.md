@@ -44,7 +44,7 @@ Valen para todas las historias.
   | Docente | Aulas y laboratorios | Reservas periódicas |
   | Alumno | Salas de estudio y espacios de lectura | — |
   | Centro de estudiantes | Salas de estudio y espacios de lectura | — |
-  | Administrador | Cualquier espacio | Ve y cancela todas las reservas |
+  | Administrador | Ninguno: no reserva | Ve, cancela y modifica todas las reservas; asigna roles |
 
 ---
 

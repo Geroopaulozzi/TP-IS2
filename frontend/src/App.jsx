@@ -1,7 +1,9 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 
+import Inicio from './components/Inicio.jsx'
 import Layout from './components/Layout.jsx'
 import RutaProtegida from './components/RutaProtegida.jsx'
+import SoloConPermiso from './components/SoloConPermiso.jsx'
 import SoloSinSesion from './components/SoloSinSesion.jsx'
 import BusquedaPage from './pages/BusquedaPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
@@ -31,13 +33,16 @@ export default function App() {
         <Route path="restablecer-password" element={<RestablecerPasswordPage />} />
 
         <Route element={<RutaProtegida />}>
-          {/* La primera pantalla después de entrar es la búsqueda (HU-01) */}
-          <Route index element={<Navigate to="/buscar" replace />} />
-          <Route path="buscar" element={<BusquedaPage />} />
+          {/* La primera pantalla después de entrar: la búsqueda, o las reservas para el admin (HU-01) */}
+          <Route index element={<Inicio />} />
+          {/* Buscar y reservar, solo para los roles que reservan (el admin no) */}
+          <Route element={<SoloConPermiso permiso="hace_reservas" />}>
+            <Route path="buscar" element={<BusquedaPage />} />
+            <Route path="reservar/:espacioId" element={<ReservaPage />} />
+          </Route>
           <Route path="mis-reservas" element={<MisReservasPage />} />
           <Route path="mis-reservas/:reservaId/modificar" element={<ModificarReservaPage />} />
           <Route path="usuarios" element={<UsuariosPage />} />
-          <Route path="reservar/:espacioId" element={<ReservaPage />} />
         </Route>
         <Route path="*" element={<NoEncontradaPage />} />
       </Route>

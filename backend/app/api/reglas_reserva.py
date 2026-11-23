@@ -22,6 +22,10 @@ MAX_SEMANAS = 26
 
 def espacio_reservable(db: Session, espacio_id: int, usuario: Usuario) -> Espacio:
     """El espacio, si existe y el rol del usuario puede reservar ese tipo (HU-02)."""
+    if not permisos.hace_reservas(usuario.rol):
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, "El administrador no hace reservas: gestiona las de todos."
+        )
     espacio = espacio_o_404(db, espacio_id)
     if not permisos.puede_reservar(usuario.rol, espacio.tipo):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Tu rol no puede reservar este tipo de espacio.")

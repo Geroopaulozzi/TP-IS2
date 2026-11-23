@@ -233,24 +233,16 @@ describe('espacio que no se puede cargar', () => {
   })
 })
 
-describe('reserva del administrador', () => {
-  it('no pide cátedra y escribe el motivo', async () => {
-    let enviado
-    backend({
-      sesion: ADMIN,
-      reserva: (cuerpo) => {
-        enviado = cuerpo
-        return { status: 201, json: { ...CONFIRMADA, motivo: 'Acto de colación', catedra: null } }
-      },
-    })
-    const user = await abrir(RUTA, ADMIN)
+describe('el administrador no reserva', () => {
+  it.each([
+    ['la reserva', RUTA],
+    ['la búsqueda', '/buscar'],
+    ['el inicio', '/'],
+  ])('si abre %s va a las reservas de todos', async (_, ruta) => {
+    mockApi({ ...conSesion(ADMIN), 'GET /reservas': { json: [] } })
+    mostrar(ruta, { token: ADMIN.token })
 
-    expect(screen.queryByLabelText('Cátedra *')).not.toBeInTheDocument()
-    await user.type(screen.getByLabelText('Motivo *'), 'Acto de colación')
-    await confirmar(user)
-
-    expect(await screen.findByText(/Reserva confirmada/)).toBeInTheDocument()
-    expect(enviado.motivo).toBe('Acto de colación')
-    expect(enviado.catedra).toBeUndefined()
+    expect(await screen.findByRole('heading', { name: 'Reservas' })).toBeInTheDocument()
+    expect(screen.queryByLabelText('Motivo *')).not.toBeInTheDocument()
   })
 })

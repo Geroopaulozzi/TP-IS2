@@ -4,13 +4,16 @@ import { Link, useParams } from 'react-router-dom'
 import FormularioReserva, { validarReserva } from '../components/FormularioReserva.jsx'
 import ResumenReserva from '../components/ResumenReserva.jsx'
 import TipoIcono from '../components/TipoIcono.jsx'
+import { useSesion } from '../context/SesionContext.jsx'
 import { HTTP, getReserva, modificarReserva } from '../services/api.js'
 import { fechaTitulo, hhmm, horaLegible } from '../services/horarios.js'
+import { nombreReservas } from '../services/roles.js'
 
 // Cambiar la fecha, el horario o el motivo de una reserva futura (HU-11).
 // El espacio no se cambia: para otro espacio se cancela y se hace una nueva.
 export default function ModificarReservaPage() {
   const { reservaId } = useParams()
+  const { permisos } = useSesion()
   const [reserva, setReserva] = useState(null)
   const [errorCarga, setErrorCarga] = useState(null)
   const [datos, setDatos] = useState(null)
@@ -73,7 +76,7 @@ export default function ModificarReservaPage() {
       <>
         <h1>Modificar reserva</h1>
         <p className="alert alert-error" role="alert">{errorCarga}</p>
-        <Link to="/mis-reservas" className="btn">Volver a mis reservas</Link>
+        <Link to="/mis-reservas" className="btn">Volver a {nombreReservas(permisos).toLowerCase()}</Link>
       </>
     )
   } else if (!reserva) {
@@ -84,14 +87,14 @@ export default function ModificarReservaPage() {
         <h1>Modificar reserva</h1>
         <div className="card">
           <ResumenReserva titulo="Reserva modificada ✓" reserva={guardada} />
-          <Link to="/mis-reservas" className="btn btn-block">Volver a mis reservas</Link>
+          <Link to="/mis-reservas" className="btn btn-block">Volver a {nombreReservas(permisos).toLowerCase()}</Link>
         </div>
       </>
     )
   } else {
     contenido = (
       <>
-        <p className="volver"><Link to="/mis-reservas">← Volver a mis reservas</Link></p>
+        <p className="volver"><Link to="/mis-reservas">← Volver a {nombreReservas(permisos).toLowerCase()}</Link></p>
         <h1>Modificar reserva</h1>
         <div className="card">
           <div className="resumen-espacio resumen-fijo">

@@ -152,10 +152,10 @@ def test_docente_busca_reserva_y_la_ve_en_mis_reservas(client):
     mias = client.get("/reservas", headers=auth(token)).json()
     assert [(r["espacio"]["nombre"], r["catedra"]) for r in mias] == [("Aula 101", "Ingeniería de Software 2")]
 
-    # 5. Otro docente no puede tomar el mismo horario; el alumno no ve la reserva ajena
-    token_admin = login(client, "admin")["token"]
-    choque = client.post("/reservas", json={**cuerpo, "hora_inicio": "11:00", "hora_fin": "13:00"}, headers=auth(token_admin))
+    # 5. Un horario que se pisa con el suyo se rechaza; el alumno no ve la reserva ajena
+    choque = client.post("/reservas", json={**cuerpo, "hora_inicio": "11:00", "hora_fin": "13:00"}, headers=auth(token))
     assert choque.status_code == 409
+    token_admin = login(client, "admin")["token"]
     assert client.get("/reservas", headers=auth(login(client, "alumno")["token"])).json() == []
 
     # 6. El admin la ve, con quién reservó
@@ -219,7 +219,7 @@ def test_todo_endpoint_nuevo_pide_sesion_salvo_los_publicos(client):
         ("docente", False, {"aula", "laboratorio"}),
         ("alumno", False, {"sala_estudio", "espacio_lectura"}),
         ("centro", False, {"sala_estudio", "espacio_lectura"}),
-        ("admin", True, {"aula", "laboratorio", "sala_estudio", "espacio_lectura"}),
+        ("admin", True, set()),
     ],
 )
 def test_cada_rol_puede_hacer_solo_lo_suyo(client, db, username, gestiona_usuarios, tipos):
