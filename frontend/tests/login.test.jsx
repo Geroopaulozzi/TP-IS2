@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 import App from '../src/App.jsx'
 import { SesionProvider } from '../src/context/SesionContext.jsx'
-import { DOCENTE, conSesion, mockApi, mostrar } from './helpers.jsx'
+import { ALUMNO, DOCENTE, conSesion, mockApi, mostrar } from './helpers.jsx'
 
 async function ingresar(usuario, password) {
   const user = userEvent.setup()
@@ -54,6 +54,8 @@ describe('login (HU-01)', () => {
     const [url, opciones] = fetchFalso.mock.calls[0]
     expect(url).toBe('/api/auth/me')
     expect(opciones.headers.Authorization).toBe(`Bearer ${DOCENTE.token}`)
+    // Sin caché del navegador: los datos dependen de quién está logueado
+    expect(opciones.cache).toBe('no-store')
   })
 
   it('con datos incorrectos muestra el mensaje genérico', async () => {
@@ -116,5 +118,71 @@ describe('cerrar sesión (HU-01)', () => {
 
     expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument()
     expect(localStorage.getItem('reserva.token')).toBeNull()
+  })
+})
+
+describe('al cambiar de usuario no queda nada del anterior', () => {
+  // El backend de prueba: cada login devuelve la sesión del usuario que se pide
+  function backendDeDos() {
+    let actual = DOCENTE
+    return mockApi({
+      'POST /auth/login': (cuerpo) => {
+        actual = cuerpo.username === 'alumno' ? ALUMNO : DOCENTE
+        return { json: actual }
+      },
+      'GET /auth/me': () => ({ json: { usuario: actual.usuario, permisos: actual.permisos } }),
+      'POST /auth/logout': { status: 204 },
+      'GET /reservas': { json: [] },
+    })
+  }
+
+  it.each([
+    ['otro usuario', 'alumno', 'Alumno.2026'],
+    ['el mismo usuario', 'docente', 'Docente.2026'],
+  ])('después de Salir, %s entra a su pantalla de inicio y no a la que estaba abierta', async (_, usuario, password) => {
+    backendDeDos()
+    mostrar('/mis-reservas', { token: DOCENTE.token })
+    const user = userEvent.setup()
+    await screen.findByRole('heading', { name: 'Mis reservas' })
+
+    await user.click(screen.getByRole('button', { name: 'Salir' }))
+    await screen.findByRole('heading', { name: 'Iniciar sesión' })
+    await ingresar(usuario, password)
+
+    expect(await screen.findByRole('heading', { name: 'Buscar aulas' })).toBeInTheDocument()
+  })
+
+  it('si la sesión vence en una pantalla, el próximo login va a la pantalla de inicio', async () => {
+    let vencida = false
+    mockApi({
+      'POST /auth/login': () => {
+        vencida = false
+        return { json: ALUMNO }
+      },
+      'GET /auth/me': () => ({ json: { usuario: ALUMNO.usuario, permisos: ALUMNO.permisos } }),
+      // La primera vez la sesión ya venció en el backend
+      'GET /reservas': () => (vencida ? { status: 401, json: { detail: 'Tenés que iniciar sesión' } } : { json: [] }),
+      'GET /sedes': { json: [] },
+      'GET /equipamiento': { json: [] },
+    })
+    vencida = true
+    mostrar('/mis-reservas', { token: DOCENTE.token })
+
+    await screen.findByRole('heading', { name: 'Iniciar sesión' })
+    await ingresar('alumno', 'Alumno.2026')
+
+    expect(await screen.findByRole('heading', { name: 'Buscar aulas' })).toBeInTheDocument()
+  })
+
+  it('la búsqueda que quedó guardada no se le muestra al que entra', async () => {
+    backendDeDos()
+    sessionStorage.setItem('reserva.ultimaBusqueda', 'fecha=2026-12-01&hora_inicio=10%3A00&hora_fin=12%3A00')
+    mostrar('/login')
+
+    await ingresar('alumno', 'Alumno.2026')
+
+    await screen.findByRole('heading', { name: 'Buscar aulas' })
+    expect(sessionStorage.getItem('reserva.ultimaBusqueda')).toBeNull()
+    expect(screen.getByLabelText('Fecha *')).toHaveValue('')
   })
 })

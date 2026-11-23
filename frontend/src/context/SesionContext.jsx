@@ -12,12 +12,19 @@ export function SesionProvider({ children }) {
   const [sesion, setSesion] = useState(null)
   // Si hay un token guardado, hasta confirmarlo con el backend no se sabe si hay sesión
   const [cargando, setCargando] = useState(() => Boolean(api.getToken()))
+  // true después de Salir o de perder la sesión: el próximo login arranca de cero, sin
+  // volver a la pantalla que tenía abierta el usuario anterior (ver RutaProtegida)
+  const [terminada, setTerminada] = useState(false)
+
+  // Lo que queda de un usuario en este navegador, para que el siguiente no lo vea
+  function olvidarUsuario() {
+    borrarUltimaBusqueda()
+    setTerminada(true)
+    setSesion(null)
+  }
 
   useEffect(() => {
-    api.onSesionPerdida(() => {
-      borrarUltimaBusqueda()
-      setSesion(null)
-    })
+    api.onSesionPerdida(olvidarUsuario)
     if (!api.getToken()) return
     api
       .getSesion()
@@ -30,7 +37,9 @@ export function SesionProvider({ children }) {
   async function iniciarSesion(username, password) {
     const { token, usuario, permisos } = await api.login(username, password)
     api.setToken(token)
+    borrarUltimaBusqueda()
     setSesion({ usuario, permisos })
+    setTerminada(false)
   }
 
   async function cerrarSesion() {
@@ -40,9 +49,8 @@ export function SesionProvider({ children }) {
       // aunque el backend no responda, en este navegador la sesión se cierra igual
     } finally {
       api.borrarToken()
-      // La próxima persona que use la compu no ve la búsqueda de la anterior
-      borrarUltimaBusqueda()
-      setSesion(null)
+      // La próxima persona que use la compu no ve la búsqueda ni las pantallas de la anterior
+      olvidarUsuario()
     }
   }
 
@@ -50,6 +58,7 @@ export function SesionProvider({ children }) {
     usuario: sesion?.usuario ?? null,
     permisos: sesion?.permisos ?? null,
     cargando,
+    terminada,
     iniciarSesion,
     cerrarSesion,
   }

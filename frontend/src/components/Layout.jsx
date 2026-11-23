@@ -15,7 +15,8 @@ export default function Layout() {
 
   async function salir() {
     await cerrarSesion()
-    navigate('/login')
+    // replace: con "atrás" no se vuelve a la pantalla del usuario que salió
+    navigate('/login', { replace: true })
   }
 
   return (
