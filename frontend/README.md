@@ -46,7 +46,7 @@ Los tests usan **Vitest** y no necesitan el backend levantado: el backend se sim
 - [`tests/api.test.js`](tests/api.test.js): el cliente de la API. Que llame a `/api/...`, que mande el body como JSON y que convierta los errores del backend (y el caso de backend apagado) en un `ApiError`.
 - [`tests/proxy.test.js`](tests/proxy.test.js): que el proxy apunte al backend en el puerto 8010 y saque el `/api` de la ruta.
 - [`tests/pantallas.test.jsx`](tests/pantallas.test.jsx): rutas protegidas (sin sesión, al login), sesión guardada y barra superior.
-- [`tests/login.test.jsx`](tests/login.test.jsx): iniciar y cerrar sesión, mensajes de error, mail sin verificar.
+- [`tests/login.test.jsx`](tests/login.test.jsx): iniciar y cerrar sesión, mensajes de error, mail sin verificar, y que al salir (o si vence la sesión) quien entre después arranque de cero, sin la pantalla ni la búsqueda del anterior.
 - [`tests/registro.test.jsx`](tests/registro.test.jsx) y [`tests/mails.test.jsx`](tests/mails.test.jsx): registro, verificar el mail, recuperar y restablecer la contraseña.
 - [`tests/password.test.js`](tests/password.test.js): las reglas de contraseña, con los mismos casos que el backend.
 - [`tests/busqueda.test.jsx`](tests/busqueda.test.jsx) y [`tests/horarios.test.js`](tests/horarios.test.js): la pantalla de búsqueda (validación, filtros, resultados) y los horarios de 8 a 23.

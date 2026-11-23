@@ -63,6 +63,8 @@ export async function apiFetch(path, { method = 'GET', body, headers = {} } = {}
   try {
     response = await fetch(`${BASE_URL}${path}`, {
       method,
+      // Nunca respuestas guardadas por el navegador: los datos dependen de quién está logueado
+      cache: 'no-store',
       headers: {
         ...(body !== undefined && { 'Content-Type': 'application/json' }),
         ...(token && { Authorization: `Bearer ${token}` }),
