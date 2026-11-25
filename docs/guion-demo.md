@@ -91,7 +91,7 @@ Todas las fechas son relativas al día de la demo: "mañana" es el día siguient
 
 ### 6. Mis reservas, modificar y cancelar (2 min) · pestaña A
 
-1. Ir a **Mis reservas**. **Se ve:** las reservas futuras ordenadas por fecha y hora: las tres de prueba (Aula 201 de 8 a 10, Aula 101 y Laboratorio de Computación 1) y el Aula 201 de 10 a 12 recién hecha. La del Aula 101 de pasado mañana ya no está: la canceló el admin.
+1. Ir a **Mis reservas**. **Se ve:** las reservas futuras ordenadas por fecha y hora: las cuatro de prueba (mañana: Aula 201 de 8 a 10, Aula 101 y Laboratorio de Computación 1; pasado mañana: Aula Magna de 18 a 21) y el Aula 201 de 10 a 12 recién hecha. La del Aula 101 de pasado mañana ya no está: la canceló el admin.
 2. En la del **Aula 201 de 10:00 a 12:00**, tocar **Modificar** y correrla a **10:30 a 12:30**. **Se ve:** "ya está reservado de 12:00 a 14:00": choca con la de Carlos. Modificar también revisa el solapamiento, y la reserva queda como estaba.
 3. Cambiar a **10:00 a 11:30**. **Se ve:** "Reserva modificada ✓". No choca consigo misma aunque se pise con su horario anterior.
 4. Tocar **Cancelar** en esa reserva. **Se ve:** primero un diálogo para confirmar, y al confirmar "Reserva cancelada". El espacio vuelve a quedar libre para la búsqueda.
