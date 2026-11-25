@@ -18,7 +18,7 @@ def test_seed_carga_sedes_y_espacios(db):
 def test_seed_asigna_equipamiento(db):
     cargar_datos(db)
 
-    lab = db.scalars(select(Espacio).where(Espacio.nombre == "Laboratorio de Computación 1")).one()
+    lab = db.scalars(select(Espacio).where(Espacio.nombre == "Laboratorio 101")).one()
     assert {e.nombre for e in lab.equipamiento} == {"Proyector", "PCs"}
     assert lab.sede.nombre == "Paseo Colón"
 

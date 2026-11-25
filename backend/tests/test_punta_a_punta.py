@@ -98,7 +98,7 @@ def test_docente_busca_con_filtros_sobre_las_reservas_de_la_demo(client, db):
     response = buscar(client, token, sede_id=sedes["Paseo Colón"])
     libres = [e["nombre"] for e in response.json()]
     assert "Aula 101" not in libres
-    assert "Laboratorio de Computación 1" not in libres
+    assert "Laboratorio 101" not in libres
     assert "Aula 201" in libres
 
     # Afinando: con proyector y lugar para 50 quedan solo las aulas grandes libres
@@ -119,8 +119,8 @@ def test_alumno_y_centro_ven_las_salas_ocupadas_de_la_demo(client, db):
         token = login(client, username)["token"]
         libres = {e["nombre"] for e in buscar(client, token).json()}
         # La sala grupal está reservada de 10 a 11:30 por el centro de estudiantes
-        assert "Sala de estudio grupal" not in libres
-        assert "Sala de estudio A" in libres
+        assert "Sala de estudio 4" not in libres
+        assert "Sala de estudio 1" in libres
         assert all("Aula" not in nombre for nombre in libres)
 
 

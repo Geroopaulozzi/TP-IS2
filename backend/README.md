@@ -73,7 +73,7 @@ Borra las tablas de `reserva.db`, las vuelve a crear y las carga con datos de ej
 
   Su mail es `<usuario>@reserva.local` y ya viene verificado. Se puede iniciar sesión con el usuario o con el mail.
 
-- 6 reservas a partir de **mañana**, para que la búsqueda muestre espacios ocupados. Por ejemplo, mañana de 10:00 a 12:00 el Aula 101 y el Laboratorio de Computación 1 están ocupados, y el Aula 201 aparece libre porque su reserva termina justo a las 10:00.
+- 6 reservas a partir de **mañana**, para que la búsqueda muestre espacios ocupados. Por ejemplo, mañana de 10:00 a 12:00 el Aula 101 y el Laboratorio 101 están ocupados, y el Aula 201 aparece libre porque su reserva termina justo a las 10:00.
 
 Como las reservas dependen del día en que se corre, **antes de la demo hay que correr el seed de nuevo**.
 

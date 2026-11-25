@@ -68,7 +68,7 @@ describe('ver mis reservas (HU-09)', () => {
     expect(filas[0]).toHaveTextContent('Mar 3/11')
     expect(filas[0]).toHaveTextContent('8:00 a 10:00')
     expect(filas[0]).toHaveTextContent('Parcial')
-    expect(filas[1]).toHaveTextContent('Laboratorio de Computación 1')
+    expect(filas[1]).toHaveTextContent('Laboratorio 101')
   })
 
   it('en el celular es una agenda: una tarjeta por reserva, agrupadas por día', async () => {
@@ -190,7 +190,7 @@ describe('cancelar una reserva (HU-10)', () => {
 
     expect(await screen.findByText('Reserva cancelada: Aula 101 · mar 3/11, 8:00 a 10:00.', { exact: false })).toBeInTheDocument()
     expect(within(tabla()).queryByText('Aula 101')).not.toBeInTheDocument()
-    expect(within(tabla()).getByText('Laboratorio de Computación 1')).toBeInTheDocument()
+    expect(within(tabla()).getByText('Laboratorio 101')).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     const [, opciones] = fetchFalso.mock.calls.find(([url]) => url === '/api/reservas/1/cancelar')
     expect(opciones.method).toBe('POST')
@@ -260,10 +260,10 @@ describe('cancelar una reserva (HU-10)', () => {
     await abrir(ADMIN)
     const user = userEvent.setup()
 
-    await user.click(cancelarDe('Sala de estudio A'))
+    await user.click(cancelarDe('Sala de estudio 1'))
     await user.click(screen.getByRole('button', { name: 'Sí, cancelar' }))
 
-    expect(await screen.findByText('Reserva cancelada: Sala de estudio A', { exact: false })).toBeInTheDocument()
+    expect(await screen.findByText('Reserva cancelada: Sala de estudio 1', { exact: false })).toBeInTheDocument()
   })
 
   it('en el celular cada tarjeta tiene su botón para cancelar', async () => {

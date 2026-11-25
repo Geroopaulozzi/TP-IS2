@@ -29,7 +29,7 @@ function backend({ sesion = DOCENTE, reserva = { status: 201, json: CONFIRMADA }
 async function abrir(ruta = RUTA, sesion = DOCENTE) {
   mostrar(ruta, { token: sesion.token })
   await screen.findByRole('heading', { name: 'Nueva reserva' })
-  await screen.findByText(/Aula 101|Sala de estudio A/)
+  await screen.findByText(/Aula 101|Sala de estudio 1/)
   return userEvent.setup()
 }
 

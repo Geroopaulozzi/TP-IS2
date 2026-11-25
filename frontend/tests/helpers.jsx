@@ -86,7 +86,7 @@ export const AULA_101 = {
 
 export const LAB_1 = {
   id: 5,
-  nombre: 'Laboratorio de Computación 1',
+  nombre: 'Laboratorio 101',
   tipo: 'laboratorio',
   capacidad: 30,
   sede: { id: 3, nombre: 'Paseo Colón' },
@@ -95,7 +95,7 @@ export const LAB_1 = {
 
 export const SALA_A = {
   id: 7,
-  nombre: 'Sala de estudio A',
+  nombre: 'Sala de estudio 1',
   tipo: 'sala_estudio',
   capacidad: 8,
   sede: { id: 3, nombre: 'Paseo Colón' },

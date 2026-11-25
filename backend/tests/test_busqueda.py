@@ -148,7 +148,7 @@ def test_capacidad_minima_tiene_que_ser_positiva(client, token):
 def test_cada_resultado_trae_nombre_tipo_sede_capacidad_y_equipamiento(client, token):
     response = buscar(client, token)
 
-    lab = next(e for e in response.json() if e["nombre"] == "Laboratorio de Computación 1")
+    lab = next(e for e in response.json() if e["nombre"] == "Laboratorio 101")
     assert lab["tipo"] == "laboratorio"
     assert lab["capacidad"] == 30
     assert lab["sede"]["nombre"] == "Paseo Colón"
@@ -255,23 +255,23 @@ def test_filtrar_por_capacidad_minima(client, token):
     capacidades = {e["capacidad"] for e in response.json()}
     assert capacidades and min(capacidades) >= 60
     # Incluye los que tienen justo esa capacidad
-    assert "Aula 1" in nombres(response)
+    assert "Aula 301" in nombres(response)
 
 
 def test_filtrar_por_sede(client, token, db):
     response = buscar(client, token, sede_id=id_de(db, Sede, "Las Heras"))
 
     assert {e["sede"]["nombre"] for e in response.json()} == {"Las Heras"}
-    assert nombres(response) == {"Aula 1", "Aula 2", "Aula 3", "Laboratorio de Física", "Laboratorio de Química"}
+    assert nombres(response) == {"Aula 301", "Aula 302", "Aula 303", "Laboratorio 301", "Laboratorio 302"}
 
 
 def test_filtrar_por_un_equipo(client, token, db):
     response = buscar(client, token, equipamiento=[id_de(db, Equipamiento, "PCs")])
 
     assert nombres(response) == {
-        "Laboratorio de Computación 1",
-        "Laboratorio de Computación 2",
-        "Laboratorio de Informática",
+        "Laboratorio 101",
+        "Laboratorio 102",
+        "Laboratorio 401",
     }
 
 
@@ -282,12 +282,12 @@ def test_con_varios_equipos_tiene_que_tener_todos(client, token, db):
         equipamiento=[id_de(db, Equipamiento, "PCs"), id_de(db, Equipamiento, "Proyector")],
     )
 
-    # El Laboratorio de Computación 2 tiene PCs pero no proyector
-    assert nombres(response) == {"Laboratorio de Computación 1", "Laboratorio de Informática"}
+    # El Laboratorio 102 tiene PCs pero no proyector
+    assert nombres(response) == {"Laboratorio 101", "Laboratorio 401"}
 
 
 def test_los_filtros_se_combinan(client, token, db):
-    reservar(db, "Laboratorio de Computación 1", "11:00", "13:00")
+    reservar(db, "Laboratorio 101", "11:00", "13:00")
 
     response = buscar(
         client,
@@ -297,7 +297,7 @@ def test_los_filtros_se_combinan(client, token, db):
         equipamiento=[id_de(db, Equipamiento, "Proyector")],
     )
 
-    # El Laboratorio de Computación 1 cumple los filtros, pero está reservado
+    # El Laboratorio 101 cumple los filtros, pero está reservado
     assert nombres(response) == {"Aula 101", "Aula 201", "Aula Magna"}
 
 
