@@ -114,7 +114,7 @@ def test_alumno_reserva_una_sala_sin_catedra(client, db, alumno):
     response = crear(
         client,
         alumno,
-        datos(db, espacio="Sala de estudio A", motivo="Estudio grupal", catedra=None),
+        datos(db, espacio="Sala de estudio 1", motivo="Estudio grupal", catedra=None),
     )
 
     assert response.status_code == 201, response.text
@@ -152,7 +152,7 @@ def test_mismo_horario_en_otra_aula_se_acepta(client, db, docente):
     assert response.status_code == 201, response.text
 
 
-@pytest.mark.parametrize("espacio", ["Aula 101", "Sala de estudio A"])
+@pytest.mark.parametrize("espacio", ["Aula 101", "Sala de estudio 1"])
 def test_el_admin_no_hace_reservas(client, db, admin, espacio):
     response = crear(client, admin, datos(db, espacio=espacio, motivo="Reunión", catedra=None))
 
@@ -223,7 +223,7 @@ def test_mis_reservas_devuelve_solo_las_propias_y_ordenadas(client, db, docente)
     guardar(
         db,
         username="alumno",
-        espacio="Sala de estudio A",
+        espacio="Sala de estudio 1",
         motivo="Estudio grupal",
         catedra=None,
     )
@@ -255,7 +255,7 @@ def test_admin_ve_las_reservas_de_todos(client, db, admin):
     guardar(
         db,
         username="alumno",
-        espacio="Sala de estudio A",
+        espacio="Sala de estudio 1",
         motivo="Estudio grupal",
         catedra=None,
     )
@@ -331,14 +331,14 @@ def test_centro_reserva_un_espacio_de_lectura(client, db, centro):
     response = crear(
         client,
         centro,
-        datos(db, espacio="Biblioteca - Sala de lectura", motivo="Reunión del centro", catedra=None),
+        datos(db, espacio="Sala de lectura 1", motivo="Reunión del centro", catedra=None),
     )
 
     assert response.status_code == 201, response.text
     assert response.json()["espacio"]["tipo"] == "espacio_lectura"
 
 
-@pytest.mark.parametrize("espacio", ["Aula 101", "Laboratorio de Computación 1"])
+@pytest.mark.parametrize("espacio", ["Aula 101", "Laboratorio 101"])
 def test_centro_no_puede_reservar_aulas_ni_laboratorios(client, db, centro, espacio):
     response = crear(client, centro, datos(db, espacio=espacio, motivo="Reunión", catedra=None))
 
@@ -347,14 +347,14 @@ def test_centro_no_puede_reservar_aulas_ni_laboratorios(client, db, centro, espa
 
 
 def test_docente_no_puede_reservar_una_sala_de_estudio(client, db, docente):
-    assert crear(client, docente, datos(db, espacio="Sala de estudio A")).status_code == 403
+    assert crear(client, docente, datos(db, espacio="Sala de estudio 1")).status_code == 403
 
 
 def test_la_catedra_que_mande_un_alumno_se_ignora(client, db, alumno):
     response = crear(
         client,
         alumno,
-        datos(db, espacio="Sala de estudio A", motivo="Estudio grupal", catedra="Física I"),
+        datos(db, espacio="Sala de estudio 1", motivo="Estudio grupal", catedra="Física I"),
     )
 
     assert response.status_code == 201
@@ -362,14 +362,14 @@ def test_la_catedra_que_mande_un_alumno_se_ignora(client, db, alumno):
 
 
 def test_las_salas_tambien_controlan_solapamientos(client, db, alumno, centro):
-    sala = datos(db, espacio="Sala de estudio A", motivo="Estudio grupal", catedra=None)
+    sala = datos(db, espacio="Sala de estudio 1", motivo="Estudio grupal", catedra=None)
     assert crear(client, alumno, sala).status_code == 201
 
     # El centro intenta la misma sala media hora después
     response = crear(client, centro, {**sala, "hora_inicio": "10:30", "hora_fin": "11:30"})
 
     assert response.status_code == 409
-    assert "Sala de estudio A" in response.json()["detail"]
+    assert "Sala de estudio 1" in response.json()["detail"]
 
 
 # --- HU-10 · Cancelar una reserva (S4-01) ---
@@ -560,7 +560,7 @@ def test_el_docente_sigue_necesitando_catedra_y_motivo_de_la_lista(client, db, d
 
 
 def test_el_alumno_modifica_su_motivo_libre(client, db, alumno):
-    reserva = guardar(db, username="alumno", espacio="Sala de estudio A", motivo="Estudio", catedra=None)
+    reserva = guardar(db, username="alumno", espacio="Sala de estudio 1", motivo="Estudio", catedra=None)
 
     response = modificar(client, alumno, reserva.id, motivo="Estudio para el final", catedra="Física")
 

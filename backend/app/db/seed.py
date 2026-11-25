@@ -21,27 +21,31 @@ SEDES = ["Paseo Colón", "Las Heras", "Ciudad Universitaria"]
 EQUIPAMIENTO = ["Proyector", "PCs"]
 
 # (sede, nombre, tipo, capacidad, equipamiento)
+# Nombres: tipo + número, sin repetirse entre sedes. Aulas y laboratorios llevan número de tres
+# cifras, cuya primera cifra indica la sede (1 y 2 Paseo Colón, 3 Las Heras, 4 Ciudad
+# Universitaria); salas de estudio y de lectura se numeran 1, 2, 3... La única excepción es el
+# Aula Magna, que es un nombre propio.
 ESPACIOS = [
     ("Paseo Colón", "Aula 101", TipoEspacio.AULA, 40, ["Proyector"]),
     ("Paseo Colón", "Aula 102", TipoEspacio.AULA, 40, []),
     ("Paseo Colón", "Aula 201", TipoEspacio.AULA, 80, ["Proyector"]),
     ("Paseo Colón", "Aula Magna", TipoEspacio.AULA, 300, ["Proyector"]),
-    ("Paseo Colón", "Laboratorio de Computación 1", TipoEspacio.LABORATORIO, 30, ["Proyector", "PCs"]),
-    ("Paseo Colón", "Laboratorio de Computación 2", TipoEspacio.LABORATORIO, 25, ["PCs"]),
-    ("Paseo Colón", "Sala de estudio A", TipoEspacio.SALA_ESTUDIO, 8, []),
-    ("Paseo Colón", "Sala de estudio B", TipoEspacio.SALA_ESTUDIO, 6, ["Proyector"]),
-    ("Paseo Colón", "Biblioteca - Sala de lectura", TipoEspacio.ESPACIO_LECTURA, 50, []),
-    ("Las Heras", "Aula 1", TipoEspacio.AULA, 60, ["Proyector"]),
-    ("Las Heras", "Aula 2", TipoEspacio.AULA, 35, []),
-    ("Las Heras", "Aula 3", TipoEspacio.AULA, 120, ["Proyector"]),
-    ("Las Heras", "Laboratorio de Física", TipoEspacio.LABORATORIO, 20, []),
-    ("Las Heras", "Laboratorio de Química", TipoEspacio.LABORATORIO, 20, ["Proyector"]),
-    ("Las Heras", "Sala de estudio 1", TipoEspacio.SALA_ESTUDIO, 10, []),
-    ("Las Heras", "Sala de lectura", TipoEspacio.ESPACIO_LECTURA, 30, []),
-    ("Ciudad Universitaria", "Aula 10", TipoEspacio.AULA, 50, ["Proyector"]),
-    ("Ciudad Universitaria", "Aula 11", TipoEspacio.AULA, 50, []),
-    ("Ciudad Universitaria", "Laboratorio de Informática", TipoEspacio.LABORATORIO, 35, ["Proyector", "PCs"]),
-    ("Ciudad Universitaria", "Sala de estudio grupal", TipoEspacio.SALA_ESTUDIO, 12, ["Proyector", "PCs"]),
+    ("Paseo Colón", "Laboratorio 101", TipoEspacio.LABORATORIO, 30, ["Proyector", "PCs"]),
+    ("Paseo Colón", "Laboratorio 102", TipoEspacio.LABORATORIO, 25, ["PCs"]),
+    ("Paseo Colón", "Sala de estudio 1", TipoEspacio.SALA_ESTUDIO, 8, []),
+    ("Paseo Colón", "Sala de estudio 2", TipoEspacio.SALA_ESTUDIO, 6, ["Proyector"]),
+    ("Paseo Colón", "Sala de lectura 1", TipoEspacio.ESPACIO_LECTURA, 50, []),
+    ("Las Heras", "Aula 301", TipoEspacio.AULA, 60, ["Proyector"]),
+    ("Las Heras", "Aula 302", TipoEspacio.AULA, 35, []),
+    ("Las Heras", "Aula 303", TipoEspacio.AULA, 120, ["Proyector"]),
+    ("Las Heras", "Laboratorio 301", TipoEspacio.LABORATORIO, 20, []),
+    ("Las Heras", "Laboratorio 302", TipoEspacio.LABORATORIO, 20, ["Proyector"]),
+    ("Las Heras", "Sala de estudio 3", TipoEspacio.SALA_ESTUDIO, 10, []),
+    ("Las Heras", "Sala de lectura 2", TipoEspacio.ESPACIO_LECTURA, 30, []),
+    ("Ciudad Universitaria", "Aula 401", TipoEspacio.AULA, 50, ["Proyector"]),
+    ("Ciudad Universitaria", "Aula 402", TipoEspacio.AULA, 50, []),
+    ("Ciudad Universitaria", "Laboratorio 401", TipoEspacio.LABORATORIO, 35, ["Proyector", "PCs"]),
+    ("Ciudad Universitaria", "Sala de estudio 4", TipoEspacio.SALA_ESTUDIO, 12, ["Proyector", "PCs"]),
 ]
 
 # Usuarios de la demo (username, contraseña, nombre, rol): uno por rol, y un segundo docente
@@ -64,9 +68,9 @@ USUARIOS = [
 RESERVAS_DEMO = [
     (1, "Aula 101", "10:00", "12:00", "docente", "Parcial", "Ingeniería de Software 2"),
     (1, "Aula 201", "08:00", "10:00", "docente", "Clase especial", "Análisis Matemático II"),
-    (1, "Laboratorio de Computación 1", "11:00", "13:00", "docente", "Recuperatorio", "Algoritmos y Programación I"),
-    (1, "Sala de estudio A", "14:00", "16:00", "alumno", "Estudio grupal", None),
-    (1, "Sala de estudio grupal", "10:00", "11:30", "centro", "Reunión del centro", None),
+    (1, "Laboratorio 101", "11:00", "13:00", "docente", "Recuperatorio", "Algoritmos y Programación I"),
+    (1, "Sala de estudio 1", "14:00", "16:00", "alumno", "Estudio grupal", None),
+    (1, "Sala de estudio 4", "10:00", "11:30", "centro", "Reunión del centro", None),
     (2, "Aula Magna", "18:00", "21:00", "docente", "Clase especial", "Física I"),
 ]
 

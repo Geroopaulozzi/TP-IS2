@@ -99,14 +99,14 @@ def test_una_reserva_contigua_en_alguna_semana_no_choca(client, db, docente):
 def test_solo_los_docentes_hacen_reservas_periodicas(client, db, username):
     token = login(client, username)["token"]
 
-    response = serie(client, token, db, espacio="Sala de estudio A", motivo="Estudio", catedra=None)
+    response = serie(client, token, db, espacio="Sala de estudio 1", motivo="Estudio", catedra=None)
 
     assert response.status_code == 403
     assert db.query(Reserva).count() == 0
 
 
 def test_el_docente_no_puede_hacer_periodica_de_una_sala(client, db, docente):
-    assert serie(client, docente, db, espacio="Sala de estudio A").status_code == 403
+    assert serie(client, docente, db, espacio="Sala de estudio 1").status_code == 403
 
 
 @pytest.mark.parametrize(

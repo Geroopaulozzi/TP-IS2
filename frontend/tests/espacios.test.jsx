@@ -9,7 +9,7 @@ const HERAS = { id: 2, nombre: 'Las Heras' }
 const PROYECTOR = { id: 1, nombre: 'Proyector' }
 const PCS = { id: 2, nombre: 'PCs' }
 const AULA_101 = { id: 10, nombre: 'Aula 101', tipo: 'aula', capacidad: 40, sede: PASEO, equipamiento: [PROYECTOR] }
-const SALA = { id: 11, nombre: 'Sala de estudio A', tipo: 'sala_estudio', capacidad: 8, sede: HERAS, equipamiento: [] }
+const SALA = { id: 11, nombre: 'Sala de estudio 1', tipo: 'sala_estudio', capacidad: 8, sede: HERAS, equipamiento: [] }
 
 function backend(rutas = {}) {
   return mockApi({

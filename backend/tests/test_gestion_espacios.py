@@ -10,7 +10,7 @@ from tests.conftest import auth, id_de, login
 
 def nuevo(db, **cambios) -> dict:
     datos = {
-        "nombre": "Aula 301",
+        "nombre": "Aula 501",
         "tipo": "aula",
         "capacidad": 50,
         "sede_id": id_de(db, Sede, "Paseo Colón"),
@@ -31,11 +31,11 @@ def test_admin_lista_todos_los_espacios(client, db, admin):
 
 
 def test_admin_crea_un_espacio(client, db, admin):
-    response = client.post("/espacios", json=nuevo(db, nombre="  Aula 301  "), headers=auth(admin))
+    response = client.post("/espacios", json=nuevo(db, nombre="  Aula 501  "), headers=auth(admin))
 
     assert response.status_code == 201
     creado = response.json()
-    assert creado["nombre"] == "Aula 301"
+    assert creado["nombre"] == "Aula 501"
     assert creado["sede"]["nombre"] == "Paseo Colón"
     assert [e["nombre"] for e in creado["equipamiento"]] == ["Proyector"]
 
@@ -50,7 +50,7 @@ def test_el_espacio_nuevo_aparece_en_la_busqueda(client, db, admin, docente):
         headers=auth(docente),
     ).json()
 
-    assert "Aula 301" in {e["nombre"] for e in libres}
+    assert "Aula 501" in {e["nombre"] for e in libres}
 
 
 def test_admin_modifica_un_espacio(client, db, admin):

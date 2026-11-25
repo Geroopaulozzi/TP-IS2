@@ -36,7 +36,7 @@ describe('pedir una reserva periódica (HU-12)', () => {
       ...rutas,
     })
     mostrar(ruta, { token: sesion.token })
-    await screen.findByText(/Aula 101|Sala de estudio A/)
+    await screen.findByText(/Aula 101|Sala de estudio 1/)
     return { fetchFalso, user: userEvent.setup() }
   }
 

@@ -40,7 +40,7 @@ describe('buscar espacios libres (HU-03)', () => {
 
     expect(await screen.findByText('2 espacios libres')).toBeInTheDocument()
     expect(screen.getByText('· mar 3/11, 10:00 a 12:00')).toBeInTheDocument()
-    const lab = screen.getByRole('heading', { name: 'Laboratorio de Computación 1' }).closest('li')
+    const lab = screen.getByRole('heading', { name: 'Laboratorio 101' }).closest('li')
     expect(within(lab).getByText('Laboratorio')).toBeInTheDocument()
     expect(within(lab).getByText('Paseo Colón')).toBeInTheDocument()
     expect(within(lab).getByText('30 personas')).toBeInTheDocument()

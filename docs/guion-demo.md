@@ -33,7 +33,7 @@ Todas las fechas son relativas al día de la demo: "mañana" es el día siguient
 
 ### 1. Las dos docentes buscan el mismo horario · pestañas A y B
 
-1. En **A** y en **B**, buscar **mañana de 10:00 a 12:00**, sede **Paseo Colón**. **Se ve:** en las dos aparece el **Aula 201**. No aparecen el Aula 101 ni el Laboratorio de Computación 1, porque ya están reservados en ese horario.
+1. En **A** y en **B**, buscar **mañana de 10:00 a 12:00**, sede **Paseo Colón**. **Se ve:** en las dos aparece el **Aula 201**. No aparecen el Aula 101 ni el Laboratorio 101, porque ya están reservados en ese horario.
 2. En las dos pestañas, tocar **Reservar** en el **Aula 201** y completar los datos: cátedra `Ingeniería de Software 2` y motivo **Parcial**. **Todavía no confirmar.**
 
 ### 2. Laura reserva primero · pestaña A
