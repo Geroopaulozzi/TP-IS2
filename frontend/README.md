@@ -164,6 +164,7 @@ Los bocetos de cada pantalla, con lo que tiene que mostrar en PC y en celular, e
 | `/reservar/:espacioId?fecha=...&hora_inicio=...&hora_fin=...` | Nueva reserva, con la fecha y el horario que vienen de "Reservar" en la búsqueda. El docente puede tildar "Repetir todas las semanas" | Sí |
 | `/mis-reservas/:id/modificar` | Cambiar fecha, horario o motivo de una reserva. Usa el mismo formulario que la nueva reserva (`components/FormularioReserva.jsx`) | Sí |
 | `/usuarios` | Solo el admin: lista de usuarios, con un buscador y un selector para cambiarles el rol | Sí (admin) |
+| `/espacios` | Solo el admin: lista de espacios, con un formulario para crear uno nuevo o modificarlo. No se pueden borrar | Sí (admin) |
 | `/mis-reservas` | Reservas futuras: tabla en PC y tarjetas en el celular. Cada una se puede cancelar, después de confirmar en un diálogo | Sí |
 
 ### Usuario logueado y permisos
@@ -177,6 +178,7 @@ permisos.tipos_reservables                  // ej. ['aula', 'laboratorio']
 permisos.hace_reservas                      // false solo para el admin: no ve buscar ni reservar
 permisos.reservas_periodicas                // true solo para docentes
 permisos.ve_todas_las_reservas              // true solo para el admin
+permisos.gestiona_espacios                  // true solo para el admin: pantalla Espacios
 ```
 
 Para no mostrar opciones que el rol no puede usar (HU-02), se pregunta a `permisos` y no al rol: así las reglas quedan solo en el backend.

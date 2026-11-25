@@ -20,6 +20,7 @@ def resumen(rol: Rol) -> dict:
         "ve_todas_las_reservas": ve_todas_las_reservas(rol),
         "requiere_catedra": requiere_catedra(rol),
         "gestiona_usuarios": gestiona_usuarios(rol),
+        "gestiona_espacios": gestiona_espacios(rol),
     }
 
 
@@ -48,6 +49,11 @@ def ve_todas_las_reservas(rol: Rol) -> bool:
 
 def gestiona_usuarios(rol: Rol) -> bool:
     """Ver los usuarios y cambiarles el rol (HU-15): solo el administrador."""
+    return rol == Rol.ADMIN
+
+
+def gestiona_espacios(rol: Rol) -> bool:
+    """Dar de alta y modificar aulas y demás espacios: solo el administrador. Borrar no se puede."""
     return rol == Rol.ADMIN
 
 

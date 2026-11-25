@@ -6,6 +6,7 @@ import RutaProtegida from './components/RutaProtegida.jsx'
 import SoloConPermiso from './components/SoloConPermiso.jsx'
 import SoloSinSesion from './components/SoloSinSesion.jsx'
 import BusquedaPage from './pages/BusquedaPage.jsx'
+import EspaciosPage from './pages/EspaciosPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import MisReservasPage from './pages/MisReservasPage.jsx'
 import ModificarReservaPage from './pages/ModificarReservaPage.jsx'
@@ -43,6 +44,7 @@ export default function App() {
           <Route path="mis-reservas" element={<MisReservasPage />} />
           <Route path="mis-reservas/:reservaId/modificar" element={<ModificarReservaPage />} />
           <Route path="usuarios" element={<UsuariosPage />} />
+          <Route path="espacios" element={<EspaciosPage />} />
         </Route>
         <Route path="*" element={<NoEncontradaPage />} />
       </Route>

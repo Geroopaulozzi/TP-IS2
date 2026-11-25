@@ -746,3 +746,4 @@ a { color: var(--color-primario); }
   .usuario-fila { flex-direction: row; align-items: center; justify-content: space-between; }
   .usuario-fila select { min-width: 220px; }
 }
+.espacios-lista { margin-top: var(--espacio-3); }

@@ -63,6 +63,7 @@ export const ADMIN = {
     ve_todas_las_reservas: true,
     requiere_catedra: false,
     gestiona_usuarios: true,
+    gestiona_espacios: true,
   },
 }
 

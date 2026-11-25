@@ -197,3 +197,18 @@ export function crearReservasPeriodicas(datos) {
 export function cancelarSerie(serieId) {
   return apiFetch(`/reservas/series/${serieId}/cancelar`, { method: 'POST' })
 }
+
+// Espacios: alta y modificación, solo el administrador. No hay baja.
+
+export function getEspacios() {
+  return apiFetch('/espacios')
+}
+
+// datos: { nombre, tipo, capacidad, sede_id, equipamiento_ids: [ids] }
+export function crearEspacio(datos) {
+  return apiFetch('/espacios', { method: 'POST', body: datos })
+}
+
+export function modificarEspacio(id, datos) {
+  return apiFetch(`/espacios/${id}`, { method: 'PUT', body: datos })
+}
