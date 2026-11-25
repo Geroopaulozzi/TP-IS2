@@ -5,14 +5,16 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.cargas import espacio_o_404
-from app.api.deps import get_usuario_actual
+from app.api.deps import get_usuario_actual, requiere_rol
 from app.db.database import get_db
-from app.models import Equipamiento, Sede, TipoEspacio, Usuario
-from app.schemas.espacio import EquipamientoOut, EspacioOut, SedeOut
+from app.models import Equipamiento, Espacio, Rol, Sede, TipoEspacio, Usuario
+from app.schemas.espacio import EquipamientoOut, EspacioIn, EspacioOut, SedeOut
+from app.services.consultas import CON_SEDE_Y_EQUIPAMIENTO
 from app.services import disponibilidad
 from app.services.permisos import TIPOS_RESERVABLES
 
 router = APIRouter(tags=["espacios"])
+solo_admin = requiere_rol(Rol.ADMIN)
 
 
 @router.get("/espacios/disponibles", response_model=list[EspacioOut])
@@ -75,3 +77,55 @@ def obtener_espacio(
 ):
     """Datos del espacio elegido, para la pantalla de nueva reserva (S3-05)."""
     return espacio_o_404(db, espacio_id)
+
+
+# --- Gestión de espacios del administrador: alta y modificación. No hay baja, para no
+# perder el historial de reservas de un espacio. ---
+
+
+@router.get("/espacios", response_model=list[EspacioOut])
+def listar_espacios(db: Session = Depends(get_db), _: Usuario = Depends(solo_admin)):
+    return db.scalars(
+        select(Espacio).join(Espacio.sede).order_by(Sede.nombre, Espacio.nombre).options(*CON_SEDE_Y_EQUIPAMIENTO)
+    ).all()
+
+
+@router.post("/espacios", response_model=EspacioOut, status_code=status.HTTP_201_CREATED)
+def crear_espacio(datos: EspacioIn, db: Session = Depends(get_db), _: Usuario = Depends(solo_admin)):
+    espacio = Espacio()
+    _cargar_datos(db, espacio, datos)
+    db.add(espacio)
+    db.commit()
+    return espacio_o_404(db, espacio.id)
+
+
+@router.put("/espacios/{espacio_id}", response_model=EspacioOut)
+def modificar_espacio(
+    espacio_id: int, datos: EspacioIn, db: Session = Depends(get_db), _: Usuario = Depends(solo_admin)
+):
+    espacio = espacio_o_404(db, espacio_id)
+    _cargar_datos(db, espacio, datos)
+    db.commit()
+    return espacio_o_404(db, espacio.id)
+
+
+def _cargar_datos(db: Session, espacio: Espacio, datos: EspacioIn) -> None:
+    """Valida contra la base (sede, equipamiento, nombre repetido) y copia los datos al espacio."""
+    if db.get(Sede, datos.sede_id) is None:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "La sede no existe.")
+    ids = set(datos.equipamiento_ids)
+    equipamiento = db.scalars(select(Equipamiento).where(Equipamiento.id.in_(ids))).all() if ids else []
+    if len(equipamiento) != len(ids):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Hay equipamiento que no existe.")
+    repetido = db.scalar(
+        select(Espacio.id).where(
+            Espacio.sede_id == datos.sede_id, Espacio.nombre == datos.nombre, Espacio.id != espacio.id
+        )
+    )
+    if repetido is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, f"Ya hay un espacio llamado {datos.nombre} en esa sede.")
+    espacio.nombre = datos.nombre
+    espacio.tipo = datos.tipo
+    espacio.capacidad = datos.capacidad
+    espacio.sede_id = datos.sede_id
+    espacio.equipamiento = list(equipamiento)

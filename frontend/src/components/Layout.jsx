@@ -1,4 +1,4 @@
-import { CalendarDays, CalendarCheck, LogOut, Search, Users } from 'lucide-react'
+import { Building2, CalendarDays, CalendarCheck, LogOut, Search, Users } from 'lucide-react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 
 import { AvisosProvider } from '../context/AvisosContext.jsx'
@@ -44,6 +44,12 @@ export default function Layout() {
                   <NavLink to="/usuarios">
                     <Users size={22} className="icono" aria-hidden="true" />
                     Usuarios
+                  </NavLink>
+                )}
+                {permisos?.gestiona_espacios && (
+                  <NavLink to="/espacios">
+                    <Building2 size={22} className="icono" aria-hidden="true" />
+                    Espacios
                   </NavLink>
                 )}
               </nav>

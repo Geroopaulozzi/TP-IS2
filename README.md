@@ -150,6 +150,7 @@ Más detalle de cada parte en [backend/README.md](backend/README.md) y [frontend
 | Cancelar y modificar reservas | Listo |
 | Reservas periódicas (docentes) | Listo |
 | Pantalla del admin para asignar roles | Listo |
+| Pantalla del admin para crear y modificar espacios | Listo |
 
 El detalle por tarea y responsable está en [docs/planificacion.html](docs/planificacion.html).
 

@@ -104,6 +104,18 @@ En `username` va el usuario o el mail.
 
 El admin ve los usuarios con `GET /usuarios` y les cambia el rol con `PATCH /usuarios/{id}/rol` (por ejemplo, `{"rol": "docente"}`). En el frontend es la pantalla **Usuarios**, que solo ve quien tiene el permiso `gestiona_usuarios`.
 
+### Espacios
+
+El admin da de alta y modifica aulas, laboratorios y salas. No se pueden borrar, para no perder el historial de reservas de un espacio.
+
+| Endpoint | Qué hace |
+|---|---|
+| `GET /espacios` | Todos los espacios, ordenados por sede y nombre, con su equipamiento |
+| `POST /espacios` | Crea un espacio: `{"nombre", "tipo", "capacidad", "sede_id", "equipamiento_ids": [ids]}` |
+| `PUT /espacios/{id}` | Modifica un espacio con los mismos datos. Sus reservas no cambian |
+
+Responde **409** si ya hay un espacio con ese nombre en la sede, y **422** si la sede o el equipamiento no existen o la capacidad no es mayor a 0. En el frontend es la pantalla **Espacios**, con el permiso `gestiona_espacios`.
+
 Sin token (o con uno vencido o cerrado) la API responde **401**. Si el rol no alcanza, responde **403**.
 
 Para proteger un endpoint nuevo, usar las dependencias de [`app/api/deps.py`](app/api/deps.py):
