@@ -49,9 +49,8 @@ Desde la raíz del repo, sin activar el venv. `make` solo lista todos los comand
 | Comando | Qué hace |
 |---|---|
 | `make instalar` | La primera vez: crea el venv, instala las dependencias y carga la base |
-| `make demo` | Recarga la base y levanta backend y frontend juntos. `Ctrl+C` corta los dos |
-| `make levantar` | Levanta los dos sin tocar la base |
-| `make seed` | Solo recarga la base con los datos de prueba |
+| `make start` | Levanta la aplicación: backend y frontend juntos. `Ctrl+C` corta los dos |
+| `make seed` | Recarga la base con los datos de prueba (borra lo que haya). Para recargar y levantar: `make seed start` |
 | `make test` | Tests del backend y del frontend, con cobertura |
 
 Los pasos de abajo son lo mismo, a mano.
