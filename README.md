@@ -42,6 +42,20 @@ Sin Mailpit todo funciona igual: los mails, con su link, aparecen en la terminal
 
 Listo. Seguí con el paso 2 para levantarlo.
 
+## Atajo: `make`
+
+Desde la raíz del repo, sin activar el venv. `make` solo lista todos los comandos.
+
+| Comando | Qué hace |
+|---|---|
+| `make instalar` | La primera vez: crea el venv, instala las dependencias y carga la base |
+| `make demo` | Recarga la base y levanta backend y frontend juntos. `Ctrl+C` corta los dos |
+| `make levantar` | Levanta los dos sin tocar la base |
+| `make seed` | Solo recarga la base con los datos de prueba |
+| `make test` | Tests del backend y del frontend, con cobertura |
+
+Los pasos de abajo son lo mismo, a mano.
+
 ## 2. Todas las veces: levantar
 
 Se necesitan dos terminales abiertas al mismo tiempo (tres si usás Mailpit).
