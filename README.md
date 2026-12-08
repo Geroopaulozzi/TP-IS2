@@ -8,6 +8,17 @@ Equipo: Jonathan, Flor, Lucia, Jose y Geronimo.
 
 Todo corre en una sola computadora: no hay deploy ni servicios en la nube.
 
+## Planning & process
+
+Built by a team of 5 in 8 weeks (4 two-week sprints). Tests run on GitHub Actions for every pull request and push to main, with a minimum of 80% coverage.
+
+- [Sprint planning and task breakdown](https://geroopaulozzi.github.io/TP-IS2/planificacion.html)
+- [Wireframes](https://geroopaulozzi.github.io/TP-IS2/wireframes.html)
+- [Product backlog and acceptance criteria](docs/backlog.md)
+- [Design decisions](docs/resumen-diseno.md)
+- [Data model](docs/modelo-datos.md)
+- [Git workflow](CONTRIBUTING.md)
+
 ## Requisitos
 
 - Python 3.10 o superior (`python3 --version`)
